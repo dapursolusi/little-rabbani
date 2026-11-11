@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import * as classSessionService from '@/features/class-session/services';
-import MonthlyReportClient from '@/features/report/month/components/client';
+import MonthlyReportListClient from '@/features/report/month/components/client';
 import * as monthlyReportService from '@/features/report/month/services';
 import { buildReportableMonths } from '@/features/report/utils';
 import * as termService from '@/features/term/services';
@@ -14,7 +14,7 @@ export const metadata = { ...baseMetadata, title: 'Laporan Bulanan' };
 // same bounded generation budget as the individual page.
 export const maxDuration = 120;
 
-export default async function MonthlyReportPage({
+export default async function MonthlyReportListPage({
   searchParams,
 }: {
   searchParams: Promise<{
@@ -100,7 +100,7 @@ export default async function MonthlyReportPage({
       <p className="pb-4 text-center font-semibold">
         Laporan Bulanan Orang Tua
       </p>
-      <MonthlyReportClient
+      <MonthlyReportListClient
         terms={terms ?? []}
         classSessions={classSessions ?? []}
         currentTermId={term.id}

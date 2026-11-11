@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 
-import KidReportClient from '@/features/report/kid/components/client';
-import * as kidReportService from '@/features/report/kid/services';
+import { MonthlyKidReportClient } from '@/features/report/kid/monthly/components/client';
+import * as kidReportService from '@/features/report/kid/monthly/services';
+import { Metadata } from 'next';
 
 import { EmptyState } from '@/components/empty-state';
 
@@ -11,14 +12,17 @@ import {
 } from '@/lib/errors';
 import { baseMetadata } from '@/lib/metadata';
 
-export const metadata = { ...baseMetadata, title: 'Laporan Bulanan Anak' };
+export const metadata: Metadata = {
+  ...baseMetadata,
+  title: 'Laporan Bulanan Anak',
+};
 
 // Server Actions inherit this page's function budget. Generation bounds the
 // provider call at 90s; 120s leaves room for the DB reads and the write.
-// Keep in sync with `PROVIDER_TIMEOUT_MS` in features/report/kid/ai/generate.
+// Keep in sync with `PROVIDER_TIMEOUT_MS` in features/report/kid/monthly/ai/generate.
 export const maxDuration = 120;
 
-export default async function KidReportPage({
+export default async function MonthlyKidReportPage({
   params,
   searchParams,
 }: {
@@ -79,7 +83,7 @@ export default async function KidReportPage({
 
   return (
     <div>
-      <KidReportClient
+      <MonthlyKidReportClient
         key={`${kidId}-${selectedTerm.id}-${selectedMonth}`}
         currentKidId={kidId}
         currentTermId={selectedTerm.id}

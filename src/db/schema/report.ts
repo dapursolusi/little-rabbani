@@ -1,7 +1,7 @@
 import {
   MONTHLY_REPORT_STATUS,
   MONTHLY_REPORT_STATUS_VALUES,
-} from '@/features/report/constants';
+} from '@/features/report/kid/monthly/constants';
 import { relations } from 'drizzle-orm';
 import {
   boolean,

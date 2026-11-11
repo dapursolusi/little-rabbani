@@ -6,10 +6,10 @@ import { leanKidColumnSelection } from '@/features/kid/repositories/kid';
 import {
   MONTHLY_REPORT_STATUS,
   MonthlyReportStatus,
-} from '@/features/report/constants';
+} from '@/features/report/kid/monthly/constants';
 import { and, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm';
 
-import { MonthlyKidReportParams } from '../types';
+import { MonthlyKidReportParams } from './types';
 
 const monthlyReportColumns = {
   id: true,

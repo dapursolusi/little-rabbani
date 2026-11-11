@@ -1,5 +1,5 @@
-import { MONTHLY_REPORT_STATUS } from '@/features/report/constants';
-import * as kidReportAction from '@/features/report/kid/actions';
+import * as kidReportAction from '@/features/report/kid/monthly/actions';
+import { MONTHLY_REPORT_STATUS } from '@/features/report/kid/monthly/constants';
 import MonthlyReportClient from '@/features/report/month/components/client';
 import { ClassReportKid, ClassReportOverview } from '@/features/report/types';
 import {
@@ -20,7 +20,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/contexts/ongoing-term', () => ({
   useOngoingTerm: () => ({ ongoingTerm: null, isLoading: false }),
 }));
-vi.mock('@/features/report/kid/actions', () => ({
+vi.mock('@/features/report/kid/monthly/actions', () => ({
   generateMonthlyReportForBatch: vi.fn(),
 }));
 vi.mock('sonner', () => ({

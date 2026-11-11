@@ -1,4 +1,4 @@
-import { MonthlyReportOutput } from '@/features/report/kid/ai/output.schema';
+import { MonthlyReportOutput } from '@/features/report/kid/monthly/ai/output.schema';
 
 /**
  * Format a structured AI report output into the narrative text persisted in

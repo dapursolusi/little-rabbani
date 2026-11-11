@@ -77,7 +77,7 @@ function TermSelector({
   );
 }
 
-export default function KidReportClient({
+export function MonthlyKidReportClient({
   currentKidId,
   currentTermId,
   currentMonth,

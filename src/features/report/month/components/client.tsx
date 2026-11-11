@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { ClassSession } from '@/features/class-session/types';
-import * as kidReportAction from '@/features/report/kid/actions';
+import * as kidReportAction from '@/features/report/kid/monthly/actions';
 import { ClassReportKid, ClassReportOverview } from '@/features/report/types';
 import { buildReportableMonths } from '@/features/report/utils';
 import { Term } from '@/features/term/types';
@@ -192,7 +192,7 @@ function ChildItem({
   onRetry?: () => void;
   retryDisabled?: boolean;
 }) {
-  const href = `/dashboard/report/kid/${kid.kidId}?termId=${termId}&month=${month}`;
+  const href = `/dashboard/report/kid/${kid.kidId}/monthly?termId=${termId}&month=${month}`;
   const generatedInBatch =
     batchEntry?.status === 'success' || batchEntry?.status === 'skipped';
 
@@ -266,7 +266,7 @@ function ChildItem({
   );
 }
 
-export default function MonthlyReportClient({
+export default function MonthlyReportListClient({
   terms,
   classSessions,
   currentTermId,

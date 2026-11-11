@@ -1,9 +1,9 @@
+import { MonthlyReportOutput } from '@/features/report/kid/monthly/ai/output.schema';
 import {
   MONTHLY_REPORT_STATUS,
   MonthlyReportStatus,
-} from '@/features/report/constants';
-import { MonthlyReportOutput } from '@/features/report/kid/ai/output.schema';
-import * as kidReportService from '@/features/report/kid/services';
+} from '@/features/report/kid/monthly/constants';
+import * as kidReportService from '@/features/report/kid/monthly/services';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -34,7 +34,7 @@ const mocks = vi.hoisted(() => ({
   getDcrsByMonth: vi.fn(),
 }));
 
-vi.mock('@/features/report/kid/repositories', () => ({
+vi.mock('@/features/report/kid/monthly/repositories', () => ({
   findMonthlyReportRow: mocks.findMonthlyReportRow,
   findMonthlyReport: mocks.findMonthlyReport,
   createMonthlyReport: mocks.createMonthlyReport,
@@ -56,7 +56,7 @@ vi.mock('@/features/kid-enrollment/services', () => ({
   verifyKidEnrollment: vi.fn(),
 }));
 
-vi.mock('@/features/report/kid/ai/generate', () => ({
+vi.mock('@/features/report/kid/monthly/ai/generate', () => ({
   generateMonthlyReportDraft: mocks.generateMonthlyReportDraft,
 }));
 

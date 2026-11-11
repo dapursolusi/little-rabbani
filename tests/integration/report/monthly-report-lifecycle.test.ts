@@ -1,11 +1,11 @@
-import { MONTHLY_REPORT_STATUS } from '@/features/report/constants';
 import {
   generateMonthlyReport,
   generateMonthlyReportForBatch,
   reviewMonthlyReport,
   saveMonthlyReportNarrative,
   sendMonthlyReport,
-} from '@/features/report/kid/actions';
+} from '@/features/report/kid/monthly/actions';
+import { MONTHLY_REPORT_STATUS } from '@/features/report/kid/monthly/constants';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { MonthlyReportStore } from '../../helpers/monthly-report-store';
@@ -29,7 +29,7 @@ vi.mock('next/headers', () => ({ headers: () => new Headers() }));
 vi.mock('@/lib/auth', () => ({
   auth: { api: { getSession: mocks.getSession } },
 }));
-vi.mock('@/features/report/kid/repositories', () => ({
+vi.mock('@/features/report/kid/monthly/repositories', () => ({
   findMonthlyReportRow: (
     input: Parameters<MonthlyReportStore['findMonthlyReportRow']>[0]
   ) => mocks.store.findMonthlyReportRow(input),
@@ -54,7 +54,7 @@ vi.mock('@/features/kid-enrollment/services', () => ({
   getKidEnrolledTerms: vi.fn(),
   verifyKidEnrollment: vi.fn(),
 }));
-vi.mock('@/features/report/kid/ai/generate', () => ({
+vi.mock('@/features/report/kid/monthly/ai/generate', () => ({
   generateMonthlyReportDraft: mocks.generateMonthlyReportDraft,
 }));
 // Pin "today" so month guards are deterministic.
@@ -229,7 +229,7 @@ describe('monthly report lifecycle integration', () => {
 
     // The module exposes no delete action; the full action surface is checked
     // so a future delete route cannot slip in unnoticed.
-    const actions = await import('@/features/report/kid/actions');
+    const actions = await import('@/features/report/kid/monthly/actions');
     expect(
       Object.keys(actions).filter((name) => /delete|remove/i.test(name))
     ).toEqual([]);

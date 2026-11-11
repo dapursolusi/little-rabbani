@@ -1,7 +1,7 @@
-import { MONTHLY_REPORT_STATUS } from '@/features/report/constants';
-import * as kidReportAction from '@/features/report/kid/actions';
-import KidReportClient from '@/features/report/kid/components/client';
-import { MonthlyKidReportDetail } from '@/features/report/kid/types';
+import * as kidReportAction from '@/features/report/kid/monthly/actions';
+import { MonthlyKidReportClient } from '@/features/report/kid/monthly/components/client';
+import { MONTHLY_REPORT_STATUS } from '@/features/report/kid/monthly/constants';
+import { MonthlyKidReportDetail } from '@/features/report/kid/monthly/types';
 import { Term } from '@/features/term/types';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { toast } from 'sonner';
@@ -12,7 +12,7 @@ const PLACEHOLDER = 'Buat draft dengan AI, atau tulis manual di sini';
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
-vi.mock('@/features/report/kid/actions', () => ({
+vi.mock('@/features/report/kid/monthly/actions', () => ({
   generateMonthlyReport: vi.fn(),
   saveMonthlyReportNarrative: vi.fn(),
   reviewMonthlyReport: vi.fn(),
@@ -50,9 +50,11 @@ const KID_DETAILS = {
 
 const ACADEMIC_DETAILS = { dcrs: [], isFinalMonth: false };
 
-function renderClient(props: Partial<Parameters<typeof KidReportClient>[0]>) {
+function renderClient(
+  props: Partial<Parameters<typeof MonthlyKidReportClient>[0]>
+) {
   return render(
-    <KidReportClient
+    <MonthlyKidReportClient
       currentKidId="k1"
       currentTermId={TERM.id}
       currentMonth="2026-09"

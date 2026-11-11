@@ -1,10 +1,4 @@
-import { MonthlyReportStatus } from './constants';
-
-export interface MonthlyKidReportParams {
-  termId: string;
-  kidId: string;
-  yearMonth: string;
-}
+import { MonthlyReportStatus } from './kid/monthly/constants';
 
 // ============================================
 // CLASS OVERVIEW (readiness + lifecycle, side by side)

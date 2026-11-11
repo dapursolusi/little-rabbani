@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import KidReportPage from '@/app/(auth)/dashboard/report/kid/[id]/page';
+import KidReportPage from '@/app/(auth)/dashboard/report/kid/[id]/monthly/page';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -18,10 +18,10 @@ vi.mock('next/navigation', () => ({
     throw Object.assign(new Error('NEXT_REDIRECT'), { url });
   }),
 }));
-vi.mock('@/features/report/kid/services', () => ({
+vi.mock('@/features/report/kid/monthly/services', () => ({
   getKidMonthlyReportPage: mocks.getKidMonthlyReportPage,
 }));
-vi.mock('@/features/report/kid/components/client', () => ({
+vi.mock('@/features/report/kid/monthly/components/client', () => ({
   default: () => null,
 }));
 

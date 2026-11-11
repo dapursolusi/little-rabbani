@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import {
   MONTHLY_REPORT_STATUS,
   MonthlyReportStatus,
-} from '@/features/report/constants';
+} from '@/features/report/kid/monthly/constants';
 import { formatDate } from '@/utils/date';
 import {
   AiBrain01Icon,

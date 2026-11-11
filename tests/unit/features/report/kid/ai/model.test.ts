@@ -16,7 +16,7 @@ describe('generateReportModel configuration', () => {
     vi.resetModules();
 
     const { generateReportModel } =
-      await import('@/features/report/kid/ai/model');
+      await import('@/features/report/kid/monthly/ai/model');
 
     expect(generateReportModel.modelId).toBe('vendor/model-from-env');
   });
@@ -27,7 +27,7 @@ describe('generateReportModel configuration', () => {
     vi.resetModules();
 
     const { generateReportModel } =
-      await import('@/features/report/kid/ai/model');
+      await import('@/features/report/kid/monthly/ai/model');
 
     // Same default as env.mjs / .env.example.
     expect(generateReportModel.modelId).toBe('deepseek/deepseek-v4-flash');

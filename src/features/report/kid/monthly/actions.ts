@@ -2,7 +2,7 @@
 
 import { headers } from 'next/headers';
 
-import * as kidReportService from '@/features/report/kid/services';
+import * as kidReportService from '@/features/report/kid/monthly/services';
 import { ActionResult } from '@/types';
 import { z } from 'zod';
 
@@ -12,7 +12,7 @@ import { auth } from '@/lib/auth';
 import { ReportAlreadyExistsError } from '@/lib/errors';
 import { isoYearMonthSchema, uuidSchema } from '@/lib/validation/common.schema';
 
-import { MonthlyKidReportParams } from '../types';
+import { MonthlyKidReportParams } from './types';
 
 const generateInputSchema = z.object({
   kidId: uuidSchema,

@@ -1,10 +1,10 @@
 import { dcrService } from '@/features/daily-class-report/services';
 import * as kidEnrollmentService from '@/features/kid-enrollment/services';
 import * as monthlyReportService from '@/features/report/month/services';
-import { formatDraft } from '@/features/report/utils';
 import {
   buildEligibleMonths,
   buildReportableMonths,
+  formatDraft,
   hasMonthStarted,
   resolveTermForMonth,
   termsOverlappingMonth,
@@ -24,10 +24,10 @@ import {
   ReportNotReviewedError,
 } from '@/lib/errors';
 
-import { MONTHLY_REPORT_STATUS, MonthlyReportStatus } from '../constants';
-import { MonthlyKidReportParams } from '../types';
 import { generateMonthlyReportDraft } from './ai/generate';
+import { MONTHLY_REPORT_STATUS, MonthlyReportStatus } from './constants';
 import * as kidReportRepo from './repositories';
+import { MonthlyKidReportParams } from './types';
 
 type MonthlyReportRow = NonNullable<
   Awaited<ReturnType<typeof kidReportRepo.findMonthlyReportRow>>

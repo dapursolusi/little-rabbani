@@ -1,4 +1,4 @@
-import { MONTHLY_REPORT_STATUS } from '@/features/report/constants';
+import { MONTHLY_REPORT_STATUS } from '@/features/report/kid/monthly/constants';
 import { getClassMonthlyReportOverview } from '@/features/report/month/services';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -23,7 +23,7 @@ vi.mock('@/features/daily-class-report/services', () => ({
     getObservationCountsByKidForMonth: mocks.getObservationCountsByKidForMonth,
   },
 }));
-vi.mock('@/features/report/kid/repositories', () => ({
+vi.mock('@/features/report/kid/monthly/repositories', () => ({
   findManyByTermMonth: mocks.findManyByTermMonth,
 }));
 
