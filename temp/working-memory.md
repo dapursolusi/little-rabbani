@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-10 (monthly report MVP shipped, PR #102)
+Last updated: 2026-11-18 (termly report scaffold + shared report page context)
 
 ## 1. Project Status
 
@@ -34,19 +34,26 @@ Last updated: 2026-11-10 (monthly report MVP shipped, PR #102)
 - **Deferred:** Human smoke test (generate → edit → undo → review → send) still pending; persistence edge cases, rate limiting (see NEXT).
 - **Won't Have:** [Explicit exclusions]
 
-#### 5. Term
+#### 5. Termly Report
+
+- **MVP:** Scaffolded, not shipped. Route renders a list shell only.
+- **Built:** `/dashboard/report/term` page resolves term + class scope via `resolveReportPageContext` (`report/loaders/page-context.ts`, shared with the monthly page); `TermAndClassSessionSelector` composes both selectors; `SelectTermMessage` is the shared empty-scope state. `ClassSessionSelector` defaults to `all`.
+- **Deferred:** Termly list content, generation, editor, lifecycle, kid term page (`report/kid/[id]/termly` is a "belum tersedia" placeholder).
+- **Won't Have:** [Explicit exclusions]
+
+#### 6. Term
 
 - **Built:** CRUD, overlap check, auto-create current term + chained next term (no gaps), `OngoingTermProvider`/`TermSelector`, 20 tests.
 - **Deferred:** School-year/sequence columns (name parsed at create time only).
 - **Won't Have:** [Explicit exclusions]
 
-#### 6. Class Session
+#### 7. Class Session
 
 - **Built:** CRUD, overlap validation, last-session-delete guard, owner gating.
 - **Deferred:** Tests (zero), teacher assignment.
 - **Won't Have:** [Explicit exclusions]
 
-#### 7. Teacher
+#### 8. Teacher
 
 - **MVP:** Role only — `roleEnum` owner|teacher + proxy route gate + dev preview bypass.
 - **Built:** Role enum, proxy read-gate, demo session.
@@ -59,7 +66,7 @@ Last updated: 2026-11-10 (monthly report MVP shipped, PR #102)
 - **Dashboard page is a stub** (`<div>Dashboard</div>`); 5 pages missing `metadata` (dashboard, term, daily, class-session, registration).
 - **Auth gating in 4 places, no single policy:** proxy route gate (`src/proxy.ts:81`), `requireOwner` inside services, action-level inline (`report/kid/actions.ts:34`), page-level inline (settings pages).
 - **Duplicate confirmation components:** `src/components/confirmation-dialog.tsx` (new, kid client only) vs `src/components/sections/confirm-dialog.tsx:25` (older, month client).
-- **Test coverage uneven:** 32 unit/integration files; zero for class-session, kid-enrollment services, theme; 1 e2e spec (placeholder homepage).
+- **Test coverage uneven:** 33 unit/integration files; **4 failing tests pre-date the termly work** (`tests/unit/app/report/kid/page.test.tsx` ×2 — stale mock; `tests/unit/features/report/month/client.test.tsx` ×2 — child links); zero for class-session, kid-enrollment services, theme; 1 e2e spec (placeholder homepage).
 - **`console.error` in server services** violating logger rule: kid ×4, kid-enrollment ×3, term, class-session.
 - **`src/lib/action/` is singular** — AGENTS.md documents `src/lib/actions/`.
 - **`[id]` route params are not UUID-validated** on any dynamic route; a non-uuid reaches Postgres and 500s on the uuid compare.
@@ -68,26 +75,25 @@ Last updated: 2026-11-10 (monthly report MVP shipped, PR #102)
 
 ## 2. Current Priorities
 
-### NOW — Next slice (monthly report shipped)
+### NOW — Termly report
 
 **Why are we doing this?**
 
-Monthly reports are live. Close the remaining quality gaps before starting the next feature.
+Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
 **Next action:**
 
-1. Human smoke test the kid report page: generate → edit → undo → review → send.
-2. Decide whether to validate `[id]` route params as UUIDs project-wide (currently unvalidated on every `[id]` route; a non-uuid 500s at the Postgres uuid compare).
-3. Pick the next slice: monthly report persistence edge cases / rate limiting, or hide the 5 dead nav links.
+1. Build the termly report list/content on `/dashboard/report/term`.
+2. Fix the 4 pre-existing failing tests (`report/kid/page.test.tsx`, `report/month/client.test.tsx`).
+3. Human smoke test the kid monthly report page: generate → edit → undo → review → send (still pending from PR #102).
 
 ### NEXT
 
-1. Monthly report persistence edge cases.
-2. Monthly report rate limiting.
+1. `[id]` route params UUID validation (unvalidated on every `[id]` route; non-uuid 500s at Postgres).
+2. Monthly report persistence edge cases / rate limiting.
 3. Dead nav links — hide or build (5 entries).
 4. Duplicate confirmation dialog components — unify.
 5. Missing `metadata` on 5 pages; `console.error` → logger in services.
-6. Termly/quarterly report MVP.
 
 ### LATER
 
@@ -104,4 +110,6 @@ Monthly reports are live. Close the remaining quality gaps before starting the n
 - Every completed feature slice requires automated verification, evidence-based review, and human smoke testing.
 - Guardian lives inside `kid` vertical — no standalone guardian module (ADR-0002 identity-only kid, 1 guardian : N kids).
 - Daily report editable only within 7 days (`EDIT_WINDOW_DAYS`); monthly reports immutable once sent.
+- `src/features/report/` is the single report vertical; per-report-type code lives in `report/{kid/monthly,kid/termly,month,term}` and shared pieces in `report/components/` + `report/loaders/` (page context).
+- `resolveReportPageContext` is the shared scope resolver for report routes: validates `classSessionId` against real sessions, redirects to the current term when `termId` is missing. Both month and term report pages use it.
 - `docs/patterns/violations.md` is accurate — check it before touching term/class-session/kid services.
