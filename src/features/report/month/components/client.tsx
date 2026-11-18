@@ -21,8 +21,6 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { toast } from 'sonner';
 
 import { EmptyState } from '@/components/empty-state';
-import ClassSessionSelector from '@/components/features/class-session/class-session-selector';
-import TermSelector from '@/components/features/term/term-selector';
 import { getStatusBadge } from '@/components/get-status-badge';
 import { ConfirmDialog } from '@/components/sections/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -44,6 +42,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+
+import { TermAndClassSessionSelector } from '../../components/term-class-selector';
 
 interface MonthlyReportClientProps {
   terms: Term[];
@@ -402,24 +402,16 @@ export default function MonthlyReportListClient({
 
   return (
     <div>
-      <TermSelector
-        terms={terms}
-        value={currentTermId || undefined}
-        onValueChange={(termId) => {
-          // A month and class belong to a term; drop stale selections with it.
-          const params = new URLSearchParams(window.location.search);
-          params.delete('month');
-          params.delete('classSessionId');
-          params.set('termId', termId);
-          router.push(`?${params.toString()}`);
+      <TermAndClassSessionSelector
+        termProps={{
+          terms,
+          value: currentTermId,
         }}
-      />
-      <ClassSessionSelector
-        classSessions={classSessions}
-        value={currentClassSessionId}
-        onValueChange={(classSessionId) =>
-          pushParam({ key: 'classSessionId', value: classSessionId, router })
-        }
+        csProps={{
+          classSessions,
+          value: currentClassSessionId,
+        }}
+        router={router}
       />
       {term && <MonthSelector term={term} currentMonth={currentMonth} />}
 
