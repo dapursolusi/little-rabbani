@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-18 (termly report scaffold + shared report page context)
+Last updated: 2026-11-18 (termly report V1 contract written)
 
 ## 1. Project Status
 
@@ -36,10 +36,12 @@ Last updated: 2026-11-18 (termly report scaffold + shared report page context)
 
 #### 5. Termly Report
 
-- **MVP:** Scaffolded, not shipped. Route renders a list shell only.
-- **Built:** `/dashboard/report/term` page resolves term + class scope via `resolveReportPageContext` (`report/loaders/page-context.ts`, shared with the monthly page); `TermAndClassSessionSelector` composes both selectors; `SelectTermMessage` is the shared empty-scope state. `ClassSessionSelector` defaults to `all`.
-- **Deferred:** Termly list content, generation, editor, lifecycle, kid term page (`report/kid/[id]/termly` is a "belum tersedia" placeholder).
-- **Won't Have:** [Explicit exclusions]
+- **MVP:** Contract specified (`docs/specs/009-termly-report-v1.md`), not implemented.
+- **Built:** `/dashboard/report/term` page resolves term + class scope via `resolveReportPageContext` (shared with the monthly page); `TermAndClassSessionSelector`; `SelectTermMessage` empty state. `ClassSessionSelector` defaults to `all`.
+- **Contract decided (rev. 2):** 4 top-level narrative sections (school/home recommendations are subsections); guardian-facing deterministic quantitative block rendered from snapshot, separate from AI text; deterministic mood×appetite co-occurrence counts (no inference); **observation capture coverage** (kid observation days / recorded DCR days — not term coverage); eligibility = percentage gate (75/50, provisional) **and** absolute present-day floor (value pending Chunk B data review); `aggregation jsonb` snapshot persisted at generation and replaced on regeneration; generation allowed during final month, sending blocked until term ends.
+- **Deferred:** Chunk B onward — schema/migration, aggregation, AI, lifecycle, kid page, list page; guardian co-occurrence display top-N decision.
+- **Won't Have:** Developmental assessment (DTO leaves an optional extension seam only), co-occurrence/correlation statistics.
+
 
 #### 6. Term
 
@@ -83,9 +85,10 @@ Monthly reports are live. Termly report is scaffolded (route + shared page conte
 
 **Next action:**
 
-1. Build the termly report list/content on `/dashboard/report/term`.
-2. Fix the 4 pre-existing failing tests (`report/kid/page.test.tsx`, `report/month/client.test.tsx`).
-3. Human smoke test the kid monthly report page: generate → edit → undo → review → send (still pending from PR #102).
+1. **Schema shape approved 2026-11-18** (`termly_kid_report` + `aggregation jsonb`, spec §7). Remaining decisions: volume floor value (after Chunk B data review), assisted-tier review gate, guardian co-occurrence display.
+2. Implement Chunk B (data layer) + read-only volume distribution analysis to propose the absolute floor.
+3. Fix the 4 pre-existing failing tests (`report/kid/page.test.tsx`, `report/month/client.test.tsx`).
+4. Human smoke test the kid monthly report page: generate → edit → undo → review → send (still pending from PR #102).
 
 ### NEXT
 
@@ -113,3 +116,4 @@ Monthly reports are live. Termly report is scaffolded (route + shared page conte
 - `src/features/report/` is the single report vertical; per-report-type code lives in `report/{kid/monthly,kid/termly,month,term}` and shared pieces in `report/components/` + `report/loaders/` (page context).
 - `resolveReportPageContext` is the shared scope resolver for report routes: validates `classSessionId` against real sessions, redirects to the current term when `termId` is missing. Both month and term report pages use it.
 - `docs/patterns/violations.md` is accurate — check it before touching term/class-session/kid services.
+- Termly report decisions (2026-11-18, rev. 2 of spec): aggregate from `dcr_observation`, never from monthly narratives; "recorded opportunity days" = DCR days (no calendar table exists); own `termly_kid_report` table + `termly_report_status` enum + `aggregation jsonb` snapshot (replaced on regeneration); mood/appetite denominators exclude absent/excused/sick days (DB CHECK makes present rows always complete); co-occurrence counts allowed, inferential statistics not.
