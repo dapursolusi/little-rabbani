@@ -65,6 +65,7 @@ If blocked after two materially different attempts, stop, record evidence and th
 ## Task and delivery workflow
 
 - Follow the global agent protocol and the `engineering-delivery` workflow when available.
+- Every non-trivial engineering task, including every sequential backlog packet, MUST invoke `engineering-delivery` before investigation or implementation. Other workflow skills are subordinate and may only provide techniques within its approved execution plan. They must not replace or bypass its gates.
 - For non-trivial feature work, prepare a scoped task packet using [`docs/engineering/templates/TASK_PACKET_TEMPLATE.md`](docs/engineering/templates/TASK_PACKET_TEMPLATE.md).
 - For a multi-slice phase, use [`docs/engineering/templates/SEQUENTIAL_BACKLOG_TEMPLATE.md`](docs/engineering/templates/SEQUENTIAL_BACKLOG_TEMPLATE.md) after the scope and feature order are agreed.
 - The 13-layer project quality matrix is not instantiated yet. Do not invent its canonical layer names. Use the canonical source when it is supplied.

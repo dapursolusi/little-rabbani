@@ -21,9 +21,10 @@ report to draft. AI-generated unedited reports show the regenerate path instead.
 ### In scope
 
 - `src/features/report/kid/termly/components/report-panel.tsx` — add:
-  - refresh button visible only when: term ended, report exists, not sent, `isEdited = true`
-    (teacher-authored or teacher-edited), snapshot not already full-term **or** always available
-    for deliberate refresh (per approved UX);
+  - refresh button **Perbarui bukti** visible when: term ended, report exists, not sent,
+    `isEdited = true` — **regardless of snapshot completeness** (TR-04 R-4, owner-ratified
+    2026-11-20: a complete snapshot may still be deliberately refreshed; it replaces the
+    evidence and resets review);
   - for `isEdited = false` and not sent after term end: a banner pointing to regeneration
     ("Laporan hasil AI perlu dibuat ulang agar mencakup seluruh periode batch") instead of the
     refresh button;
@@ -53,8 +54,9 @@ report to draft. AI-generated unedited reports show the regenerate path instead.
 
 ## Acceptance criteria
 
-- [ ] Refresh shown only for edited, unsent reports in an ended term; confirmation explains the
-      review reset and narrative preservation.
+- [ ] Refresh shown for any edited, unsent report in an ended term, including when the snapshot
+      is already complete (TR-04 R-4 override); confirmation explains the review reset and
+      narrative preservation.
 - [ ] Unedited AI reports after term end show the regenerate banner, never the refresh button.
 - [ ] Success adopts draft status and the refreshed as-of date in the live/snapshot display.
 - [ ] Sent reports show neither control.
@@ -76,7 +78,7 @@ report to draft. AI-generated unedited reports show the regenerate path instead.
 | Gate | Required? | Owner | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | Intent and scope | Yes | Human | This packet | approved (TR-00/TR-00A) |
-| UX | Yes | Human | `termly-report-ux.md` (TR-04) | pending |
+| UX | Yes | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
 | Domain/data | N/A | — | Approved (D3) | not_applicable |
 | Execution authorization | Yes | Agent | Plan | pending |
 | Quality evidence | Yes | Agent | Tests | pending |
@@ -87,8 +89,9 @@ report to draft. AI-generated unedited reports show the regenerate path instead.
 - Dependencies: TR-10A, TR-10D, TR-09D.
 - Verification: component tests for the visibility matrix; dev run: manual report before term end →
   term ends → refresh → narrative unchanged, review reset.
-- Stop and ask if: the approved UX wants refresh available at any time after term end even when
-  the snapshot is already full-term (product choice — follow the approved artifact; do not guess).
+- Stop and ask if: the server refuses a refresh the visibility rule allows (TR-09D and TR-10E
+  must agree; surface the mismatch, do not hide the control). The "always available after term
+  end" question is settled by TR-04 R-4 (owner, 2026-11-20); do not re-litigate it.
 
 ## Completion
 

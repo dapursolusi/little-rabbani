@@ -93,7 +93,7 @@ status, and a read-only view of the narrative and snapshot block. No mutations i
 | Gate | Required? | Owner | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | Intent and scope | Yes | Human | This packet | approved (TR-00/TR-00A) |
-| UX | Yes | Human | `termly-report-ux.md` (TR-04) | pending |
+| UX | Yes | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
 | Domain/data | N/A | — | No contract change | not_applicable |
 | Execution authorization | Yes | Agent | Plan | pending |
 | Quality evidence | Yes | Agent | Tests, typecheck, manual dev run | pending |

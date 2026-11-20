@@ -87,11 +87,10 @@ Approval of this artifact is the G3 gate for TR-10A–TR-10F, TR-11B, TR-12B and
 ## UX approval record
 
 - Artifact path/version: `docs/specs/termly-report-ux.md` (first revision, 2026-11-20)
-- Approved by / date: **awaiting owner** — G3 gate open
-- Conditions: owner to ratify or override resolutions R-1 … R-7 in the artifact's §7
-  (send-reason precedence, single D1 copy, no list tier, refresh visibility, run-date prose,
-  hidden controls without a report, live-vs-persisted tier labeling). None changes a backend
-  contract; each selects a UX rule the packets left conflicting or open.
+- Approved by / date: **Sena / 2026-11-20** — G3 approved
+- Conditions: R-1…R-7 ratified, **except R-4**: refresh (**Perbarui bukti**) stays available for
+  any unsent report after term end, including a complete snapshot; sent reports remain immutable.
+  Artifact body, §7 R-4, and TR-10E were updated to the override.
 
 ## Project constraints
 
@@ -104,7 +103,7 @@ Approval of this artifact is the G3 gate for TR-10A–TR-10F, TR-11B, TR-12B and
 | Gate | Required? | Owner | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | Intent and scope | Yes | Human | This packet | approved (TR-00/TR-00A) |
-| UX proposal | Yes | Human | `docs/specs/termly-report-ux.md` | awaiting_human |
+| UX proposal | Yes | Human | `docs/specs/termly-report-ux.md` | approved 2026-11-20 |
 | Domain/data | N/A | — | No contract change | not_applicable |
 | Implementation | N/A | — | Proposal only | not_applicable |
 | Human acceptance | Yes | Human | Recorded approval | pending |
@@ -118,7 +117,7 @@ Approval of this artifact is the G3 gate for TR-10A–TR-10F, TR-11B, TR-12B and
 
 ## Completion
 
-- Status: `awaiting_human` (agent work complete; G3 approval open)
+- Status: `accepted`
 - Delivery evidence: `docs/specs/termly-report-ux.md` — all three surfaces, desktop + mobile,
   A1–A18 workspace states, five send-blocked reasons in server-guard order, guardian block/share
   layout and copy, four batch outcomes, plus §7 resolutions R-1…R-7 for owner ratification.

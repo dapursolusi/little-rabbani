@@ -185,14 +185,14 @@ lifecycle step, not the last button.
 | A14 | Provider failure | Toast with the server message; fallback "Terjadi kesalahan. Silahkan coba lagi." | Editor untouched; no optimistic replacement |
 | A15 | Invalid persisted snapshot | Guardian card replaced by: title "Ringkasan data tidak tersedia", body "Data ringkasan laporan tidak valid. Buat ulang laporan untuk memperbaikinya." | Share disabled with reason "Ringkasan data tidak tersedia."; review/send disabled per §2.5. Page renders; no crash |
 | A16 | Post-term, snapshot incomplete, AI unedited | Banner above the editor: "Batch sudah berakhir. Data laporan ini belum mencakup seluruh periode batch. Buat ulang laporan sebelum dikirim." | Regenerate action inside the banner; no refresh button |
-| A17 | Post-term, snapshot incomplete, edited | Muted helper near refresh: "Data laporan belum mencakup seluruh periode batch." | Refresh button "Perbarui Data" (confirmation in §2.6); regenerate also available |
-| A18 | Post-term, snapshot complete | No banner; sent allowed once reviewed | Bulk is silent — no "already fresh" badge needed |
+| A17 | Post-term, edited, unsent | Muted helper near refresh: "Perbarui bukti untuk menghitung ulang ringkasan dari seluruh periode batch." | Refresh button **Perbarui bukti** (confirmation in §2.6); regenerate also available |
+| A18 | Post-term, snapshot already complete | Helper: "Data sudah mencakup seluruh periode batch · data per {date}." | Refresh **still available** (R-4 override) — it recomputes the snapshot and resets review; sent reports are immutable |
 
-Refresh visibility rule (decision R-4, §7): the refresh control appears only for reports that are
-**edited, unsent, term ended, and `snapshotComplete === false`**. Once the snapshot covers the
-term, refreshing would reproduce the same data; the control disappears and the helper line reads
-"Data sudah mencakup seluruh periode batch · data per {date}." The unedited-AI banner follows the
-same completeness condition.
+Refresh visibility rule (owner-ratified R-4 override, §7): the refresh control appears for **any
+unsent report after term end**, regardless of snapshot completeness. A refresh recomputes the
+snapshot from the full term, replaces the stored evidence and resets the report to draft — that is
+the point of the control, not a side effect. The unedited-AI regenerate banner (A16) remains tied
+to an incomplete snapshot because regeneration is the only correct path for AI-authored text.
 
 ### 2.5 Send-blocked reasons (single derived value)
 
@@ -237,13 +237,13 @@ optimistically changed.
   regenerate}. Perubahan yang sedang Anda tulis akan hilang."
 - Confirm: "Ya, Batalkan Perubahan".
 
-**Refresh evidence**:
+**Refresh evidence** (owner-ratified R-4 override: available for any unsent report after term end):
 
-- Title: "Perbarui data laporan?"
+- Title: "Perbarui bukti laporan?"
 - Description: "Ringkasan data akan dihitung ulang untuk seluruh periode batch. Narasi yang Anda
   tulis tetap dipertahankan, tetapi status laporan kembali menjadi Draft dan perlu direview ulang.
   Tanggal data akan diperbarui menjadi hari ini."
-- Confirm: "Ya, Perbarui Data".
+- Confirm: "Ya, Perbarui Bukti".
 
 **Send** (monthly copy, termly scope):
 
@@ -517,11 +517,14 @@ not change the product contract; they choose which existing rule wins.
   and no tier field at all. **Resolution:** the list shows evidence/status/validity, never a tier
   (matches the truthful-metric policy). The workspace shows the live tier; the persisted tier
   drives the review gate only.
-- **R-4 — Refresh availability.** TR-10E leaves "incomplete snapshot only" vs. "always after term
-  end" to this artifact. **Resolution:** show refresh only when the snapshot is not full-term
-  (`snapshotComplete === false`); hide it once complete. Rationale: a refresh that recomputes the
-  same term window is a destructive no-op (it resets review). The unedited-AI regenerate banner
-  follows the same condition.
+- **R-4 — Refresh availability (owner-overridden).** TR-10E leaves "incomplete snapshot only" vs.
+  "always after term end" to this artifact. The proposal originally recommended hiding refresh
+  once the snapshot was complete. **Owner decision (2026-11-20):** keep **Perbarui bukti**
+  available for **any unsent report after term end**, including a complete snapshot. Refreshing
+  replaces the evidence snapshot and resets review; sent reports remain immutable. TR-10E's
+  visibility rule is therefore: term ended + report exists + not sent + `isEdited === true`
+  (unedited AI drafts use regeneration). A16's unedited-AI banner still keys off snapshot
+  incompleteness.
 - **R-5 — Run dates in guardian output.** Snapshot runs carry `from`/`to`. **Resolution:** the
   guardian block and copied text render runs as prose ("Senang 4 hari berturut-turut") without
   observation dates, consistent with the rule that individual observation dates are not shown to
@@ -544,6 +547,6 @@ contract.
 ## 8. Owner approval record
 
 - Artifact path/version: `docs/specs/termly-report-ux.md` (this file, first revision)
-- Approved by / date: —
+- Approved by / date: Sena / 2026-11-20
 - Conditions: —
-- Ratified resolutions (R-1 … R-7): —
+- Ratified resolutions (R-1 … R-7): Approved R1-R7, except R4. R4: Keep **Perbarui bukti** available for any unsent report after term end. Refreshing might replaces the evidence snapshot and resets review. Sent reports remain immutable. The current R-4 is safe only if source observations are effectively frozen once a full-term snapshot exists, and I haven't seen that established as a rule.

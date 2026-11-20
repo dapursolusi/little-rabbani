@@ -74,7 +74,7 @@ draft. The dirty state, tabs and toasts behave like the monthly panel.
 | Gate | Required? | Owner | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | Intent and scope | Yes | Human | This packet | approved (TR-00A D5) |
-| UX | Yes | Human | `termly-report-ux.md` (TR-04) | pending |
+| UX | Yes | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
 | Domain/data | N/A | — | Approved (TR-09A) | not_applicable |
 | Execution authorization | Yes | Agent | Plan | pending |
 | Quality evidence | Yes | Agent | Tests | pending |

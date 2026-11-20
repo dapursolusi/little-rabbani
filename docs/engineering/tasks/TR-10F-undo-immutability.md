@@ -95,7 +95,7 @@ sent-report immutability is preserved. Recorded in `TR-00-reconciliation.md` §5
 | Gate | Required? | Owner | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | Intent and scope | Yes | Human | This packet + §5.1 evidence | approved (TR-00A D7) |
-| UX | Yes | Human | `termly-report-ux.md` (TR-04) | pending |
+| UX | Yes | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
 | Domain/data | N/A | — | No transition added | not_applicable |
 | Execution authorization | Yes | Agent | Plan | pending |
 | Quality evidence | Yes | Agent | Tests | pending |
