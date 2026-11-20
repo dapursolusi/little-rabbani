@@ -148,7 +148,8 @@ R-1…R-7). Until that decision, the next executable slice without a UX dependen
 
 | # | Decision | Owner input needed at | Default if unanswered |
 | - | --- | --- | --- |
-| — | None. The absolute present-day floor (`MIN_PRESENT_OBSERVATIONS = 10`) was approved 2026-11-20 as a provisional operational minimum. | — | — |
+| G3 | Approve the termly UX artifact (`docs/specs/termly-report-ux.md`), ratifying or overriding R-1…R-7. | Before TR-10A–F / TR-11B / TR-12B / TR-13B start | None — those slices do not start without approval (rule 4: never infer approval from silence). TR-07 is unaffected. |
+| — | No other decision pending. The absolute present-day floor (`MIN_PRESENT_OBSERVATIONS = 10`) was approved 2026-11-20 as a provisional operational minimum. | — | — |
 
 **Scheduled revisit (not a pending decision):** re-evaluate `MIN_PRESENT_OBSERVATIONS`
 in January 2027 after Batch II 2026 completes, against a complete-term distribution

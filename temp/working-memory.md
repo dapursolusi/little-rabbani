@@ -89,14 +89,16 @@ Last updated: 2026-11-20 (TR-04 UX proposal delivered)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-04 UX proposal (`docs/engineering/tasks/TR-04-ux-proposal.md`) in a fresh
-session — TR-01 accepted 2026-11-20, floor `MIN_PRESENT_OBSERVATIONS = 10` approved
-(provisional; revisit Jan 2027). Sequence after TR-04: TR-07 → TR-05A → TR-08 (applies the
-approved floor) → … in the backlog's order.
+**Next action:** owner G3 decision on `docs/specs/termly-report-ux.md` (ratify or override
+R-1…R-7). TR-04's artifact is delivered (2026-11-20). Do not start TR-10A–F, TR-11B, TR-12B or
+TR-13B before that decision (backlog rule 4). TR-07 has no UX dependency and is the next
+executable slice if the owner wants work to continue first; its place in the sequence is
+TR-07 → TR-05A → TR-08 (applies the approved floor) → … in the backlog's order.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-04 UX proposal → UX approval gate (G3) before dependent UI work.
+1. Owner G3 decision on the TR-04 UX artifact (ratify/override R-1…R-7) → then UI slices; TR-07
+   can proceed independently meanwhile.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.

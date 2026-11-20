@@ -27,11 +27,11 @@ snapshot or an invalid snapshot.
     is disabled; server refusal messages are surfaced verbatim.
   - **Send** button (`sendTermlyReport`, TR-09C) with a confirmation dialog; enabled only when
     every guard passes; otherwise disabled with the **first failing guard's** message, evaluated
-    client-side in the same order as the server (TR-09C):
-    1. not reviewed → "Tandai laporan sudah direview terlebih dahulu…"
-    2. term not ended → `TermNotEndedError` message
-    3. snapshot not full-term → `TermlySnapshotStaleError` message
-    4. invalid persisted snapshot → `TermlySnapshotInvalidError` message
+    client-side in the same order as the server (TR-09C; corrected 2026-11-20 by TR-04 R-1):
+    1. term not ended → `TermNotEndedError` message
+    2. not reviewed → "Tandai laporan sudah direview terlebih dahulu…"
+    3. invalid persisted snapshot → `TermlySnapshotInvalidError` message
+    4. snapshot not full-term → `TermlySnapshotStaleError` message
     5. unsaved edits → save-first note (UI-only guard; never sent to the server)
   - After a successful send: status/sentAt adopt the returned row; the panel renders the sent
     state (TR-10F owns the terminal-state presentation details).
@@ -60,8 +60,8 @@ snapshot or an invalid snapshot.
 
 - [ ] Review disabled (with explanation) for assisted-unedited; enabled otherwise; sent never
       shows review.
-- [ ] Send disabled reason follows the exact precedence above; each fixture state produces its
-      own message.
+- [ ] Send disabled reason follows the exact precedence above (server order correction from
+      TR-04 R-1); each fixture state produces its own message.
 - [ ] Unsaved edits block send with the save-first note and never call the action.
 - [ ] Review success and send success adopt the returned lifecycle state; failures show the
       server message.
