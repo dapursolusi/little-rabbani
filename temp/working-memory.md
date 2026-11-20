@@ -89,7 +89,15 @@ Last updated: 2026-11-20 (TR-07 AI layer complete; next TR-05A/TR-08)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-05A (snapshot parser) then TR-08 (generation), in a fresh session.
+**Next action:** TR-08 (generation) in a fresh session; TR-05A is complete.
+**TR-05A snapshot parser complete 2026-11-20** (commit `8c86f36`): `src/features/report/kid/termly/validation.ts`
+adds `termlyReportSnapshotSchema` (zod, mirrors `TermlyReportSnapshot` incl. `coverage.tier`,
+`coOccurrence.pairs`, `patterns` runs, `provenance`) and
+`parseTermlyReportSnapshot` — never throws, `{ ok: true; snapshot } | { ok: false }`, logs only the
+failing schema path. `TermlySnapshotInvalidError` added to `business-error.ts`. `TermlyEligibilityTier`
+moved to `termly/constants.ts` as `TERMLY_ELIGIBILITY_TIER`/`_VALUES` (re-exported by `types.ts`).
+69 tests green in `tests/unit/features/report/termly`; typecheck/lint/prettier exit 0. Consumer
+packets (TR-09B/09C/10A/11B/12A) already reference the parser; none wired yet — they own that work.
 **TR-07 AI layer complete 2026-11-20:** `generateReportModel` moved to
 `src/features/report/ai/model.ts` (monthly now imports it there); `termly/ai/{output.schema,prompt,generate}.ts`
 built (`TERMLY_PROVIDER_TIMEOUT_MS = 90_000`, `maxRetries: 1`); `formatTermlyDraft` added to
@@ -101,7 +109,7 @@ are unblocked once TR-05A → TR-08 land.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-07 AI layer **complete** — next TR-05A then TR-08; UI slices (TR-10A–F, TR-11B, TR-12B, TR-13B) are unblocked by G3.
+1. TR-07 AI layer and TR-05A snapshot parser **complete** — next TR-08 (generation); UI slices (TR-10A–F, TR-11B, TR-12B, TR-13B) are unblocked by G3.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.

@@ -100,8 +100,20 @@ of them parses ad hoc and none of them can crash a page on malformed JSONB.
 
 ## Completion
 
-- Status:
+- Status: **complete** (2026-11-20, commit `8c86f36`)
 - Delivery evidence:
+  - `src/features/report/kid/termly/validation.ts` — `termlyReportSnapshotSchema` +
+    `parseTermlyReportSnapshot` (never throws; `{ ok: true; snapshot } | { ok: false }`; logs only
+    the failing schema path).
+  - `TermlySnapshotInvalidError` in `src/lib/errors/business-error.ts`.
+  - `TermlyEligibilityTier` moved to `termly/constants.ts` (`TERMLY_ELIGIBILITY_TIER`/`_VALUES`),
+    re-exported by `types.ts`, so the schema references constants per the TS pattern.
+  - `tests/unit/features/report/termly/validation.test.ts` — 8 tests: real builder snapshot (with
+    populated runs + co-occurrence pairs), null, missing block, extra-typed field, wrong version,
+    arrays-as-objects, mocked-logger path.
+  - Verified: `bunx vitest run tests/unit/features/report/termly` — 69 passed (8 files);
+    `tsc --noEmit` exit 0; eslint exit 0; prettier clean. Full suite: 413 passed, 4 pre-existing
+    failures (stale link/mock tests, identical on clean tree).
 - Human verification handoff: none (no user-visible behavior in this slice).
 - Working-memory update: parser built; snapshot consumers may proceed.
 - Next action: TR-08 (after TR-01 floor approval), or TR-09B once TR-09A lands.
