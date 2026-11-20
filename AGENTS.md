@@ -8,165 +8,68 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-## Project Context
+# Little Rabbani — Agent Instructions
 
-> **Phase:** Active dev — V2 rebuild (kid module shipped)
-> **Team size:** Solo
-> **Primary users:** Preschool owner-operator (Hanifah)
+These are the project's high-impact, agent-neutral rules. Read only the linked project documentation relevant to the task. Do not treat this file as a complete project specification.
 
-## Stack
+## Project context
 
-- **Package manager:** bun (never npm/pnpm/yarn — `bun run`, `bunx`, `bun add`)
-- **Styling:** Tailwind CSS 4 (CSS-first — no `tailwind.config.ts`) + shadcn/ui (style: base-nova, primitives: `@base-ui/react`, icons: `hugeicons`)
-- **Architecture:** Next.js App Router. Server Components by default. `"use client"` only when hooks/event handlers are needed.
-- **Key libs:** zod for all I/O boundaries (`env.mjs`). sonner for toasts. clsx for class merging (no CVA outside auto-generated `ui/`). `@tanstack/react-table` v9 for DataTable.
-- **Testing:** Vitest (unit, native `tsconfigPaths` resolution). Playwright for E2E.
-- **Data layer:** Drizzle ORM + Neon Postgres (`@neondatabase/serverless`, WS `Pool` driver — required for transactions).
-- **Auth:** Better Auth (better-auth + `@better-auth/drizzle-adapter`), Google OAuth + dev-session bypass. Roles: `owner` | `teacher`. Auth gating placement (requireOwner / future roleGate) is **undecided** — see `docs/patterns/violations.md`.
+- Product context, current phase, primary users, stack, architecture and commands: [`docs/engineering/PROJECT_PROFILE.md`](docs/engineering/PROJECT_PROFILE.md).
+- Domain vocabulary and business rules: [`CONTEXT.md`](CONTEXT.md).
+- Visual/UI direction: [`DESIGN.md`](DESIGN.md).
+- Settled architecture decisions: [`docs/adr/`](docs/adr/).
+- Implementation patterns: [`docs/patterns/`](docs/patterns/). Read only the relevant pattern.
+- Known issues and unresolved technical decisions: [`docs/known-issues.md`](docs/known-issues.md) and [`docs/patterns/violations.md`](docs/patterns/violations.md).
+- Current project status and priorities: existing [`temp/working-memory.md`](temp/working-memory.md). This is the single working-memory file; do not create a competing one.
 
-## Architecture
+## Non-negotiable project rules
 
-```
-Server Component / Client form → Service → Repository → Drizzle → Neon
-                                        ↑
-Server Actions (mutations, parse-only) ──┘
-```
+1. Inspect the relevant source, tests, configuration and project documentation before changing code. Source and tests show current implementation; requirements and ADRs show intended behavior. Report conflicts instead of silently choosing one.
+2. Use **Bun only**: `bun run`, `bunx`, and `bun add`. Never use `npm`, `npx`, `pnpm` or `yarn`.
+3. Use the existing shadcn/ui base-nova components and custom registries for UI. Prefer existing project components. Do not introduce another component system without approval.
+4. Responsive behavior is required. Check mobile and desktop layouts for user-facing UI changes.
+5. Use Sonner toast feedback for user-facing mutations.
+6. Check `env.mjs` before adding or changing environment variables. Add only variables required by the approved feature.
+7. Every page must export `metadata`, using `baseMetadata` from `@/lib/metadata`.
+8. Never use `any`; use `unknown` or a proper type.
+9. In server code, use the project logger (`src/lib/logger.ts`, Pino with redaction). Do not use `console.log` or `console.error`.
+10. Do not use `@apply` in CSS; this project uses Tailwind CSS 4.
+11. Do not edit `src/components/ui/`; these base-nova shadcn components are auto-generated.
+12. Do not refactor working, unrelated legacy code. Make the smallest complete change within the approved task.
+13. Follow established project patterns. Promote a new pattern into `docs/patterns/` only after it proves reusable; promote it into this file only when it becomes a high-impact project-wide invariant.
+14. When a task changes project behavior or implementation status, update only the relevant parts of `temp/working-memory.md` before ending the session. Do not turn it into a session diary.
 
-- **API:** Server Actions only. No `api/` routes except Better Auth's `api/auth/[...all]` and the dev-session helper. Auth traffic routes via `src/proxy.ts` (session + role-based route guard).
-- **Data flow:** Server Components call **services** (`import * as xxxService from '@/features/<e>/services'`), which call repositories. Mutations are Server Actions returning a **discriminated-union result** (`{ success: true, message?, data } | { success: false, message, error? }`, `as const`) so client forms narrow with `if (!result.success)`.
-- **Action I/O:** every Server Action parses `unknown` input with `parseInput()` (zod, `src/lib/actions/`). Actions are parse-and-forward shells — they never touch `db`.
+## Architecture guardrails
 
-## Rules
+The normal data path is:
 
-1. Inspect source and relevant docs rather than assuming the docs are exhaustive.
-2. After commit / PR / task done, suggest to update stale or outdated contexts, docs, or rules.
-3. Responsive design is non-negotiable, shadcn already support this. Focus on mobile and desktop.
-4. Must use shadcn components at all times. Prefer components from custom registries first then the standard shadcn.
-5. Toast feedback (sonner) required on all user-facing mutations.
-6. Check `env.mjs` before adding env vars. Add only when needed — don't pre-add "just in case".
-7. Every page must export a `metadata` object. Use `baseMetadata` from `@/lib/metadata`.
-
-## Forbidden
-
-- ❌ NO `npm run` / `npx` — use `bun run` / `bunx`
-- ❌ NO `any` types — use `unknown` or a proper interface
-- ❌ NO `console.log`/`console.error` in server code — use `logger` (`src/lib/logger.ts`, pino + redaction)
-- ❌ NO refactoring working legacy code unless told to
-- ❌ NO `@apply` in CSS — Tailwind v4 doesn't support it
-- ❌ NO editing `src/components/ui/` — shadcn base-nova components are auto-generated
-
-## Project Structures & File Placement
-
-| Item                            | Notes                                                                                                                                                                                                                                                                                                                           |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/`                          | App codebase lives here                                                                                                                                                                                                                                                                                                         |
-| `├──app/`                       | Next.js router pages. Route groups `(group)/` for auth/public splits. `api/` only for auth framework routes                                                                                                                                                                                                                     |
-| `├──components/`                | Shared components only — nothing entity-specific                                                                                                                                                                                                                                                                                |
-| `│  ├──features/<feature>/`     | Components shared by 2+ feature verticals, e.g. `term/term-selector.tsx`. Not `src/features/` (vertical code) — components extracted from them                                                                                                                                                                                  |
-| `│  ├──layout/`                 | Global shell: sidebar, header, breadcrumbs                                                                                                                                                                                                                                                                                      |
-| `│  ├──sections/`               | Shared section blocks: confirm-dialog, empty-state, pagination, search-input                                                                                                                                                                                                                                                    |
-| `│  ├──<concern>/`              | Shared logic-heavy concern specific: form engine (`forms/`), table (`tables/`)                                                                                                                                                                                                                                                  |
-| `│  └──ui/`                     | shadcn UI primitives (auto-generated, never hand-edited)                                                                                                                                                                                                                                                                        |
-| `├──config/`                    | App config: navigation, constants                                                                                                                                                                                                                                                                                               |
-| `├──contexts/`                  | React contexts (e.g. ongoing term context)                                                                                                                                                                                                                                                                                      |
-| `├──db/`                        | Drizzle: `schema/` (one file per entity), `selections/` (column selections), `seeds/`                                                                                                                                                                                                                                           |
-| `├──features/<module>/`         | Feature vertical — one dir per module (at least 1 entity). One flat file manages ONE entity's concern by default: e.g. `actions.ts`, `services.ts`, `validation.ts`, `types.ts`, `columns.tsx`, `fields.tsx`, `constants.ts`, `navigation.ts`. Split to directory + index barrel on concerns when operate more than one entity. |
-| `├──features/<module>/<layer>/` | Domain with sub-modules splits into nested dirs, e.g. `report/kid/`, `report/month/` — same file layout per sub                                                                                                                                                                                                                 |
-| `│  ├──actions`                 | Controller / Actions                                                                                                                                                                                                                                                                                                            |
-| `│  ├──columns`                 | Data table columns constants, `.ts` by default. `.tsx` when need rendering.                                                                                                                                                                                                                                                     |
-| `│  ├──components/`             | Feature client components                                                                                                                                                                                                                                                                                                       |
-| `│  ├──constants.ts`            | Feature constants                                                                                                                                                                                                                                                                                                               |
-| `│  ├──fields`                  | Data table columns constants, `.ts` by default. `.tsx` when need rendering.                                                                                                                                                                                                                                                     |
-| `│  ├──repositories`            | Feature db repositories                                                                                                                                                                                                                                                                                                         |
-| `│  ├──services`                | Feature business logic                                                                                                                                                                                                                                                                                                          |
-| `│  └──validations`             | Feature I/O validation                                                                                                                                                                                                                                                                                                          |
-| `├──hooks/`                     | Shared React hooks                                                                                                                                                                                                                                                                                                              |
-| `├──lib/`                       | Framework/infra glue: `actions/` (parseInput, requireOwner),`ai/`, `validation/`, `auth.ts`, `pii.ts`                                                                                                                                                                                                                           |
-| `├──types/`                     | Per-project shared types                                                                                                                                                                                                                                                                                                        |
-| `└──utils/`                     | Pure helpers                                                                                                                                                                                                                                                                                                                    |
-| `tests/`                        | Vitest tests. Mirrors `src/`: `tests/features/<feature>/`, `tests/lib/`, `tests/utils/`. Shared fakes in `tests/helpers/`                                                                                                                                                                                                       |
-
-## Commands
-
-See [package.json](package.json). Use `bun run xxx`. Additional:
-
-```bash
-bunx shadcn@latest add <component>   # Add base-nova component (NOT in package.json)
-bunx playwright install              # First-time browser binary setup
+```text
+Server Component / Client Form
+          -> Service -> Repository -> Drizzle -> Neon
+Server Action (mutation, parse-only) ------^
 ```
 
-## Graphify & CodeGraph
+- Server Components that need feature data call feature services; services call repositories.
+- Server Actions are parse-and-forward shells. They parse `unknown` input with `parseInput()` from `src/lib/actions/`, call the appropriate service, and return the project's discriminated-union result. They do not access `db` or call repositories directly.
+- Preserve the existing result contract: `{ success: true, message?, data } | { success: false, message, error? }` (`as const`) unless an approved contract change says otherwise.
+- Do not invent new API routes. Server Actions are the application mutation/API mechanism except Better Auth's `api/auth/[...all]` and the existing dev-session helper.
+- Auth traffic and route guarding currently use `src/proxy.ts`. Authentication gating placement inside actions/services is an unresolved design decision. Check `docs/patterns/violations.md`; do not establish a new convention or expand auth enforcement placement without approval.
+- Consult `docs/engineering/PROJECT_PROFILE.md` for detailed architecture and file-placement guidance.
 
-This project uses both graphify and CodeGraph for code intelligence. See `docs/patterns/graphify-codegraph.md` for usage and reindexing.
+## Before asking the human
 
-## Gotchas
+Ask or escalate when a decision materially changes user-visible behavior, business rules, authorization, data semantics, schema, environment management, dependencies, architecture or production safety. For ordinary reversible implementation choices, follow established patterns, state a reasonable assumption when useful, and proceed.
 
-- ⚠️ **React Compiler is ON** (`reactCompiler: true` in next.config, React 19). Auto-memoizes everything. Stable-identity trap: TanStack Table's `table` instance returns same object identity every render → compiler memoizes getter calls stale. **Fix:** mirror state into `useState`, derive UI values from that. `"use no memo"` escapes one component.
-- ⚠️ **`'use server'` must be line 1 of every `actions.ts` / `actions/<name>.ts`.** Missing it compiles fine — the action silently becomes a plain function, Turbopack bundles the whole server chain (services → repos → `db` → Neon driver) into the client, and it fails at runtime with a misleading DB error (`No database host or connection string was set` wrapped in "Failed query"). Do NOT put it on a barrel `index.ts` that re-exports (`export * as ...`) — only async function exports are allowed there; build error: `Only async functions are allowed to be exported in a "use server" file`.
-- ⚠️ See `docs/known-issues.md` for CI/env/ESLint/DB migration gotchas.
+If blocked after two materially different attempts, stop, record evidence and the blocker, and ask for direction. Do not repeat minor variations indefinitely.
 
-## When to Ask
+## Task and delivery workflow
 
-- If stuck after **2 attempts** → log blockers and ask.
-- Any decision that adds a new npm package or changes the data layer.
-- Any decision that changes how env vars are managed or validated.
-- Anything irreversible against the live Neon DB (migrations, drops) or a production deploy.
+- Follow the global agent protocol and the `engineering-delivery` workflow when available.
+- For non-trivial feature work, prepare a scoped task packet using [`docs/engineering/templates/TASK_PACKET_TEMPLATE.md`](docs/engineering/templates/TASK_PACKET_TEMPLATE.md).
+- For a multi-slice phase, use [`docs/engineering/templates/SEQUENTIAL_BACKLOG_TEMPLATE.md`](docs/engineering/templates/SEQUENTIAL_BACKLOG_TEMPLATE.md) after the scope and feature order are agreed.
+- The 13-layer project quality matrix is not instantiated yet. Do not invent its canonical layer names. Use the canonical source when it is supplied.
+- Report exact checks actually run, relevant diff findings, unverified behavior and the human verification steps. Never claim verification that was not performed.
 
-## References
+## Claude Code-specific instructions
 
-- Backlog: GitHub Issues in `narasena/little-rabbani`
-- Agent protocols: `CLAUDE.md`, UI: `DESIGN.md`, Domain vocab: `CONTEXT.md`, Patterns: `docs/patterns/`, Known issues: `docs/known-issues.md`
-- Runbooks: `docs/runbooks/incident-response.md`, Deploy: [Vercel dashboard](https://vercel.com/narasena/little-rabbani)
-- ADRs: `docs/adr/` (0001 kid+guardian form, 0002 identity-only kid, 0003 form engine)
-- PII handling: `src/lib/pii.ts` (`detectPiiField`/`maskPiiFields`/`maskPiiValue`)
-- Env: `env.mjs` (all vars registered here)
-
-## Code Patterns
-
-Two rule layers — don't intertwine them:
-
-- **General project rules** live here in AGENTS.md (architecture, conventions, gotchas, locked decisions).
-- **Per-stack/task/dep specifics** live in `docs/patterns/<topic>.md`: Read only the relevant stack file when working in that specific stack.
-- Follow `docs/patterns/` for new code. Code wins if doc disagrees. **Extract new pattern** after a repeatable shape lands.
-
-### Settled hard rules (locked here)
-
-These are decisions, not in-flux patterns:
-
-- Brand customization via `globals.css` tokens or per-call classNames.
-- **Auth gating placement is undecided** (requireOwner action-level vs service-level vs future `roleGate()`). Don't write new call-site guidance; track in `docs/patterns/violations.md`.
-
-## Subagent Driven Development (locked rule)
-
-**When calling the Agent tool for any code task, always pass `subagent_type` — never omit it.** The default `general-purpose` is reserved for non-code tasks only (architecture questions, research, multi-step non-code work).
-
-| Task                                           | `subagent_type`         |
-| ---------------------------------------------- | ----------------------- |
-| Code search / discovery / "where is X"         | `cavecrew-investigator` |
-| Edit (≤2 files, scope known)                   | `cavecrew-builder`      |
-| Diff/branch/file review for bugs               | `cavecrew-reviewer`     |
-| Everything else (research, planning, non-code) | `general-purpose`       |
-
-### Issue tracker
-
-Issues live as GitHub issues in `narasena/little-rabbani` via the `gh` CLI. External PRs are not a triage surface. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Five canonical roles, each role's string equals its name (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
-
-## Documentation map
-
-- `CONTEXT.md`: domain vocabulary, business rules, and product context.
-- `DESIGN.md`: visual/UI direction.
-- `docs/adr/`: settled architectural decisions and rationale.
-- `docs/patterns/`: project-specific implementation patterns. Read only the relevant pattern for the task.
-- `docs/known-issues.md` and `docs/patterns/violations.md`: unresolved or known technical debt; inspect before changing affected areas.
-- `CLAUDE.md` / `.claude/`: Claude Code-specific instructions, skills, and subagent configuration.
-- GitHub Issues: project backlog and task status.
-
-## Working with this repository
-
-Before coding, inspect the target feature, its neighboring implementation, relevant tests, and the relevant pattern/ADR if one exists. Source code, tests, and configuration establish current implementation; requirements and ADRs establish intended behavior. If they disagree, report the discrepancy rather than silently copying a possibly incorrect pattern.
-
-Follow established project patterns. If a new pattern proves reusable, update the relevant pattern document. Promote it to this file only when it is a high-impact project-wide invariant used consistently across the codebase.
+Claude Code subagent mappings and tool-specific instructions live in the repository's `CLAUDE.md` and `.claude/`. They are deliberately not repeated here.

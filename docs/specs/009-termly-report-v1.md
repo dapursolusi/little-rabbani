@@ -413,8 +413,9 @@ CREATE UNIQUE INDEX "termly_kid_report_kid_term_uniq"
 
 Drizzle: new export in `src/db/schema/report.ts` (same file as
 `monthlyKidReport`), array-style third arg, constants in `termly/constants.ts` →
-schema imports `_VALUES`. One migration generated with `bun run db:generate`;
-**do not apply** without approval.
+schema imports `_VALUES`. Schema sync via `bun run db:push` during dev; the
+single branch migration is generated once with `bun run db:generate` in the
+final slice (per `docs/patterns/database.md`).
 
 ### 7.1 Snapshot contents & write rules
 
@@ -511,3 +512,48 @@ else in the table changes; no existing table is altered; no backfill (new table)
 - **Chunk F:** human smoke test (generate in final month → edit → review →
   attempted send blocked → term end → send → regenerate guard), then reindex
   `codegraph` / `graphify` per `docs/patterns/graphify-codegraph.md`.
+
+---
+
+## 10. Chunk B — volume distribution analysis (read-only, 2026-11-18)
+
+Measured against the dev Neon database. Present observation days per child per
+term, computed from `dcr_observation` (attendance = `present`) joined to live
+DCRs in the kid's live-enrollment class, window clipped to
+`min(term.end_date, today)`.
+
+| Metric                                        | Value                       |
+| --------------------------------------------- | --------------------------- |
+| Kid-terms examined                            | 9 (Batch I: 4, Batch II: 5) |
+| Kid-terms with ≥ 1 present day                | 9                           |
+| Present days — min / median / p75 / p90 / max | 1 / 6 / 7 / 9 / 9           |
+| Recorded DCR days per term (opportunity days) | 4 (Batch I), 11 (Batch II)  |
+| Total recorded opportunity days               | 71                          |
+
+**Conclusion:** the dev data is an artifact of a partially backfilled term, not
+a term's real observation rhythm — Batch I has only 4 recorded DCR days across a
+three-month term, and the largest kid-term volume observed is 9 present days.
+A floor calibrated on this would either be trivially satisfiable (≤ 4) or would
+gate real children out once a full term of daily reports exists.
+
+**Recommendation — provisional `MIN_PRESENT_OBSERVATIONS = 10`**, to be confirmed
+by the owner after one complete term of daily reporting. It sits just above the
+largest currently observed volume (9) and at roughly 1/6 of a ~60-day term, so
+it is meaningless for a genuinely sparse term but trivially satisfied by a well
+recorded one. Until the owner confirms, the constant stays `null` in
+`src/features/report/kid/termly/constants.ts` and only the percentage gates
+apply — the known gap stays visible rather than being papered over.
+
+Chunk B implementation notes that diverge from or clarify this spec:
+
+- `aggregateTermlyReport` takes structural inputs (`TermlyDcrInput`) and an
+  injected `today`, so it is pure and unit-testable without the DB.
+  `observationAggregator`'s parameter was widened to `AggregatableObservation`
+  (`Pick<DcrObservationData, 'attendance' | 'mood' | 'appetite'>`) — same
+  behaviour, structural acceptance.
+- `kidObservationDays` counts days with an observation, not observation rows:
+  identical in practice (`dcr_observation` is unique per `(dcr, kid)`) but the
+  numerator can then never exceed `dcrOpportunityDays`.
+- A not-yet-started term aggregates to zeros (not an error), so the manual
+  first-save path can always build a valid snapshot; lifecycle guards refuse a
+  not-started term before any write, as specified in §3.2.
