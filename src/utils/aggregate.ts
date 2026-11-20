@@ -5,14 +5,20 @@ import {
 } from '@/features/daily-class-report/constants';
 import { DcrObservationData } from '@/features/daily-class-report/types';
 
+/** The only fields the aggregator reads — any observation row satisfies it. */
+export type AggregatableObservation = Pick<
+  DcrObservationData,
+  'attendance' | 'mood' | 'appetite'
+>;
+
 function countBy<T extends string>({
   observations,
   keys,
   getValue,
 }: {
-  observations: DcrObservationData[];
+  observations: AggregatableObservation[];
   keys: readonly T[];
-  getValue: (observation: DcrObservationData) => T | null | undefined;
+  getValue: (observation: AggregatableObservation) => T | null | undefined;
 }): Record<T, number> {
   const counts = Object.fromEntries(keys.map((key) => [key, 0])) as Record<
     T,
@@ -33,7 +39,7 @@ function countBy<T extends string>({
 export function observationAggregator({
   observations,
 }: {
-  observations: DcrObservationData[];
+  observations: AggregatableObservation[];
 }) {
   return {
     attendance: countBy({

@@ -17,7 +17,7 @@ import {
 
 import { dailyClassReport } from './daily';
 import { kid } from './kids';
-import { monthlyKidReport } from './report';
+import { monthlyKidReport, termlyKidReport } from './report';
 
 export const term = pgTable(
   'term',
@@ -40,6 +40,7 @@ export const term = pgTable(
 export const termRelations = relations(term, ({ many }) => ({
   kidEnrollments: many(kidEnrollment),
   monthlyKidReports: many(monthlyKidReport),
+  termlyKidReports: many(termlyKidReport),
 }));
 
 export const classSession = pgTable(
