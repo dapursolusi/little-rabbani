@@ -557,3 +557,22 @@ Chunk B implementation notes that diverge from or clarify this spec:
 - A not-yet-started term aggregates to zeros (not an error), so the manual
   first-save path can always build a valid snapshot; lifecycle guards refuse a
   not-started term before any write, as specified in §3.2.
+
+## Rev. 3 decisions (owner, 2026-11-20 — TR-00 campaign reconciliation)
+
+These override the text above where they differ. Campaign plan:
+[`docs/engineering/SEQUENTIAL_BACKLOG.md`](../engineering/SEQUENTIAL_BACKLOG.md).
+
+- **D1 — Generation window.** Generation/regeneration opens on the later of
+  `term.startDate` and the first day of the calendar month containing
+  `term.endDate` (Asia/Jakarta), with no upper bound. Supersedes §3.1's
+  "Generate: term started".
+- **D2 — Full-term snapshot before send.** Sending additionally requires
+  `aggregation.period.end === term.endDate`. A preliminary final-month snapshot
+  must be refreshed (manual reports, TR-09D) or regenerated (AI reports, TR-08)
+  before sending.
+- **D3 — Snapshot replacement invalidates review.** Regeneration and evidence
+  refresh return the report to draft and clear `reviewedAt`. Evidence refresh
+  preserves the teacher-authored narrative; regeneration replaces it.
+- **D4 — Review reads the persisted snapshot.** Tier for the assisted-tier
+  review gate comes from `aggregation.coverage.tier`, never a live recomputation.

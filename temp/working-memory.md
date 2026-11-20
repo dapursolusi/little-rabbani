@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-18 (termly report V1 contract written)
+Last updated: 2026-11-20 (TR-00 termly campaign planned)
 
 ## 1. Project Status
 
@@ -36,12 +36,14 @@ Last updated: 2026-11-18 (termly report V1 contract written)
 
 #### 5. Termly Report
 
-- **MVP:** Contract specified (`docs/specs/009-termly-report-v1.md`); **Chunk B (data layer) implemented 2026-11-18**, not yet migrated/applied.
+- **MVP:** Contract specified (`docs/specs/009-termly-report-v1.md`); **Chunk B (data layer) implemented 2026-11-18**; **campaign planned 2026-11-20 (TR-00)**, not yet migrated/applied.
 - **Built:** `/dashboard/report/term` page resolves term + class scope via `resolveReportPageContext` (shared with the monthly page); `TermAndClassSessionSelector`; `SelectTermMessage` empty state. `ClassSessionSelector` defaults to `all`.
   - Chunk B: `termly_report_status` enum + `termly_kid_report` table with `aggregation jsonb NOT NULL` and the 4 spec indexes (schema in `src/db/schema/report.ts`; **synced via `db:push`, no migration file — per `docs/patterns/database.md`, `db:generate` runs once at PR time**); `termly/constants.ts`, `termly/types.ts` (`TermlyReportEvidence`, `TermlyReportSnapshot`, tier/co-occurrence/patterns/runs), pure `termly/aggregation.ts` (`termWindow`, `eligibilityTier`, `aggregateTermlyReport`, `buildTermlyReportSnapshot`), `termly/repositories.ts` (find, insert-if-missing revive-only, upsert-that-refuses-sent, narrative-only update), 38 unit tests + `tests/helpers/termly-report-store.ts`.
+  - TR-00 reconciliation (2026-11-20): TR-02/03/05 **accepted**; TR-06 merged into TR-08; all 14 remaining slices have packets. Campaign plan: `docs/engineering/SEQUENTIAL_BACKLOG.md`; report: `docs/engineering/TR-00-reconciliation.md`.
 - **Contract decided (rev. 2):** 4 top-level narrative sections (school/home recommendations are subsections); guardian-facing deterministic quantitative block rendered from snapshot, separate from AI text; deterministic mood×appetite co-occurrence counts (no inference); **observation capture coverage** (kid observation days / recorded DCR days — not term coverage); eligibility = percentage gate (75/50) **and** absolute present-day floor; `aggregation jsonb` snapshot persisted at generation and replaced on regeneration; generation allowed during final month, sending blocked until term ends.
-- **Open decision:** `MIN_PRESENT_OBSERVATIONS` still `null` (volume gate disabled). Chunk B measured dev DB 2026-11-18: 9 kid-terms, present days 1/2/2/4/6/7/7/8/9 (median 6, p75 7, p90 9), but only 4–11 recorded DCR days per term — too thin to calibrate. Owner sets after a full term; provisional recommendation 10 in spec §10.
-- **Deferred:** Chunk C onward — AI prompt/output schema/format, lifecycle actions (`TermNotEndedError`), editor, pages, list, batch generation, `generateReportModel` move to `report/ai/model.ts`; guardian co-occurrence display top-N decision.
+- **Rev. 3 decisions (2026-11-20):** D1 generation opens the month containing `term.endDate` (not term start); D2 send requires `period.end === term.endDate` (full-term snapshot); D3 snapshot replacement invalidates review, evidence refresh preserves narrative; D4 review tier read from persisted snapshot. Spec appendix has the full text.
+- **Open decisions:** (1) `MIN_PRESENT_OBSERVATIONS` still `null` — TR-01 re-measures, owner approves, TR-08 applies; (2) guardian co-occurrence display all-pairs vs top-N (default A2: all pairs, TR-11B); (3) manual save before final month (default A1: allowed).
+- **Deferred:** Chunk C onward — AI prompt/output schema/format, lifecycle actions (`TermNotEndedError`), editor, pages, list, batch generation, `generateReportModel` move to `report/ai/model.ts`; migration generation to TR-14.
 - **Won't Have:** Developmental assessment (DTO leaves an optional extension seam only), co-occurrence/correlation statistics.
 
 #### 6. Term
@@ -86,11 +88,10 @@ Monthly reports are live. Termly report is scaffolded (route + shared page conte
 
 **Next action:**
 
-1. **Chunk B done (2026-11-18):** schema (synced via `db:push`), constants, types, aggregation, repositories, 38 tests. Remaining decisions: volume floor value (dev data too thin — provisional 10), assisted-tier review gate, guardian co-occurrence display.
-2. Run `bun run db:generate` once at PR time (final slice of this branch) to produce the branch's single migration file.
-3. Implement Chunk C (AI + lifecycle), then D (kid page), E (list/batch).
-4. Fix the 4 pre-existing failing tests at branch HEAD (`report/kid/page.test.tsx`, `report/month/client.test.tsx` — pass on `main`, fail on `feat/term-report`; unrelated to Chunk B).
-5. Human smoke test the kid monthly report page: generate → edit → undo → review → send (still pending from PR #102).
+1. **TR-01 first:** run the read-only observation-volume analysis (`docs/engineering/tasks/TR-01-observation-volume.md`) → owner approves `MIN_PRESENT_OBSERVATIONS`; then TR-04 (UX proposal) → TR-07 → TR-08 → …
+2. Run `bun run db:generate` once in TR-14 (final slice of this branch) to produce the branch's single migration file.
+3. Fix the 4 pre-existing failing tests at branch HEAD (`report/kid/page.test.tsx`, `report/month/client.test.tsx` — stale link expectations; unrelated to Chunk B).
+4. Human smoke test the kid monthly report page: generate → edit → undo → review → send (still pending from PR #102).
 
 ### NEXT
 
