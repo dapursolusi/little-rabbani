@@ -86,9 +86,12 @@ Approval of this artifact is the G3 gate for TR-10A–TR-10F, TR-11B, TR-12B and
 
 ## UX approval record
 
-- Artifact path/version:
-- Approved by / date:
-- Conditions:
+- Artifact path/version: `docs/specs/termly-report-ux.md` (first revision, 2026-11-20)
+- Approved by / date: **awaiting owner** — G3 gate open
+- Conditions: owner to ratify or override resolutions R-1 … R-7 in the artifact's §7
+  (send-reason precedence, single D1 copy, no list tier, refresh visibility, run-date prose,
+  hidden controls without a report, live-vs-persisted tier labeling). None changes a backend
+  contract; each selects a UX rule the packets left conflicting or open.
 
 ## Project constraints
 
@@ -101,7 +104,7 @@ Approval of this artifact is the G3 gate for TR-10A–TR-10F, TR-11B, TR-12B and
 | Gate | Required? | Owner | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | Intent and scope | Yes | Human | This packet | approved (TR-00/TR-00A) |
-| UX proposal | Yes | Human | `docs/specs/termly-report-ux.md` | pending |
+| UX proposal | Yes | Human | `docs/specs/termly-report-ux.md` | awaiting_human |
 | Domain/data | N/A | — | No contract change | not_applicable |
 | Implementation | N/A | — | Proposal only | not_applicable |
 | Human acceptance | Yes | Human | Recorded approval | pending |
@@ -115,9 +118,13 @@ Approval of this artifact is the G3 gate for TR-10A–TR-10F, TR-11B, TR-12B and
 
 ## Completion
 
-- Status:
-- Delivery evidence:
-- Human verification handoff: review the artifact, approve or request changes.
-- Working-memory update: record approval; TR-10A–F/TR-11B/TR-12B/TR-13B become executable after
-  their other dependencies.
-- Next action: owner approves the UX; then TR-07.
+- Status: `awaiting_human` (agent work complete; G3 approval open)
+- Delivery evidence: `docs/specs/termly-report-ux.md` — all three surfaces, desktop + mobile,
+  A1–A18 workspace states, five send-blocked reasons in server-guard order, guardian block/share
+  layout and copy, four batch outcomes, plus §7 resolutions R-1…R-7 for owner ratification.
+  No application code changed.
+- Human verification handoff: read the artifact end to end; ratify or override R-1…R-7; record
+  approval in the artifact §8 and the UX approval record above.
+- Working-memory update: done — TR-04 `awaiting_human`; UI packets still blocked on G3.
+- Next action: owner approves the UX; then TR-07 (no UX dependency). TR-10A–F / TR-11B / TR-12B /
+  TR-13B may start only after G3.

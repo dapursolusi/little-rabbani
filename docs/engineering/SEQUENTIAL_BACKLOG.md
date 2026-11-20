@@ -67,7 +67,7 @@ D1–D4 are the TR-00 owner decisions of 2026-11-20. D5–D10 are the TR-00A cor
 | TR-01 | Read-only observation-volume analysis | accepted (2026-11-20) — owner approved `MIN_PRESENT_OBSERVATIONS = 10`, provisional; revisit Jan 2027 after Batch II completes (`docs/specs/termly-volume-analysis.md`) | `tasks/TR-01-observation-volume.md` |
 | TR-02 | Schema and migration | accepted (schema); migration deferred to TR-14 | — |
 | TR-03 | Aggregation engine and tests | accepted | — |
-| TR-04 | Report workspace and class-overview UX proposal | packet_ready | `tasks/TR-04-ux-proposal.md` |
+| TR-04 | Report workspace and class-overview UX proposal | awaiting_human — artifact `docs/specs/termly-report-ux.md` delivered 2026-11-20; owner to ratify §7 R-1…R-7 | `tasks/TR-04-ux-proposal.md` |
 | TR-05 | Snapshot serialization and repository behavior | accepted | — |
 | TR-05A | Snapshot runtime validation parser | packet_ready | `tasks/TR-05A-snapshot-validation.md` |
 | TR-06 | Eligibility classifier and policy | merged into TR-08 (classifier exists; approved volume floor applied there) | — |
@@ -139,8 +139,10 @@ TR-13A (TR-08) ──► TR-13B (TR-12B)
 all ──────────────────────────────────────────► TR-14
 ```
 
-**Next dependency-ready slice: TR-04** (`tasks/TR-04-ux-proposal.md`) — TR-01 accepted
-2026-11-20. TR-04 carries the G3 UX approval gate before dependent UI work.
+**Next dependency-ready slice:** TR-04's artifact was delivered 2026-11-20
+(`docs/specs/termly-report-ux.md`) and now awaits the owner's G3 decision (ratify or override
+R-1…R-7). Until that decision, the next executable slice without a UX dependency is **TR-07**
+(`tasks/TR-07-ai-layer.md`); TR-10A–F, TR-11B, TR-12B and TR-13B remain blocked on G3.
 
 ## Pending human decisions
 
