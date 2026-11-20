@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-20 (TR-00A corrections)
+Last updated: 2026-11-20 (TR-01 volume analysis)
 
 ## 1. Project Status
 
@@ -45,8 +45,8 @@ Last updated: 2026-11-20 (TR-00A corrections)
   - TR-00A corrections (2026-11-20, docs only): TR-05A added (shared snapshot parser); TR-10 split into TR-10A–TR-10F; TR-12A/B truthful metrics (no projected eligibility, bulk reads only); TR-13A/B four batch outcomes (+`'insufficient'` ActionError literal, approved); TR-11B now includes guardian clipboard share; TR-09D `isEdited` = teacher-authored OR teacher-edited. **No undo-send exists** in the monthly reference (its "undo" is a single-level editor restore) — none added; sent stays terminal. Also: monthly has no copy/share; the established share is the daily report's clipboard copy.
 - **Contract decided (rev. 2):** 4 top-level narrative sections (school/home recommendations are subsections); guardian-facing deterministic quantitative block rendered from snapshot, separate from AI text; deterministic mood×appetite co-occurrence counts (no inference); **observation capture coverage** (kid observation days / recorded DCR days — not term coverage); eligibility = percentage gate (75/50) **and** absolute present-day floor; `aggregation jsonb` snapshot persisted at generation and replaced on regeneration; generation allowed during final month, sending blocked until term ends.
 - **Rev. 3 decisions (2026-11-20):** D1 generation opens the month containing `term.endDate` (not term start); D2 send requires `period.end === term.endDate` (full-term snapshot); D3 snapshot replacement invalidates review, evidence refresh preserves narrative; D4 review tier read from persisted snapshot. **Rev. 4 (TR-00A):** D5 manual save from term start approved; D6 all nonzero co-occurrence pairs approved; D7 no undo-send (sent terminal); D8 shared runtime snapshot parser (TR-05A); D9 four batch outcomes; D10 guardian clipboard share output. Spec appendix has the full text.
-- **Open decisions:** only `MIN_PRESENT_OBSERVATIONS` remains `null` — TR-01 re-measures, owner approves, TR-08 applies. A1/A2 are closed (D5/D6).
-- **Planned, not implemented:** the 21-slice campaign is fully specified in `docs/engineering/SEQUENTIAL_BACKLOG.md` (packets in `docs/engineering/tasks/`); only the data layer is built. Next: TR-01. Everything from AI layer onward — prompt/output schema/format, lifecycle services/actions, editor, pages, list, batch generation, `generateReportModel` move to `report/ai/model.ts` — is planned there, not yet implemented. Migration generation is TR-14.
+- **Open decisions:** none. `MIN_PRESENT_OBSERVATIONS = 10` was **approved 2026-11-20** as a provisional operational minimum — not statistically calibrated, not proof of full-term evidence completeness. `constants.ts` stays `null` until TR-08 applies it. **Scheduled revisit: January 2027**, after Batch II 2026 completes, against a complete-term distribution (`docs/specs/termly-volume-analysis.md` §8). A1/A2 are closed (D5/D6).
+- **Planned, not implemented:** the 21-slice campaign is fully specified in `docs/engineering/SEQUENTIAL_BACKLOG.md` (packets in `docs/engineering/tasks/`); only the data layer is built. **TR-01 accepted 2026-11-20** (owner approved the floor): dev DB measured read-only — 9 kid-terms, present days `1,2,2,4,6,7,7,8,9` (min/median/p75/p90/max = 1/6/7/9/9), opportunity days 4 (Batch I, a 4-day tail backfill) and 11 (Batch II, mid-term); approved `MIN_PRESENT_OBSERVATIONS = 10` (provisional; revisit Jan 2027); analysis in `docs/specs/termly-volume-analysis.md`. Note for TR-08: `hasKidEnrollment` does not filter enrollment status, so a `waiting` enrollment (1 exists in Batch I) would be reportable. Next: TR-04. Everything from AI layer onward — prompt/output schema/format, lifecycle services/actions, editor, pages, list, batch generation, `generateReportModel` move to `report/ai/model.ts` — is planned there, not yet implemented. Migration generation is TR-14.
 - **Won't Have:** Developmental assessment (DTO leaves an optional extension seam only), co-occurrence/correlation statistics.
 
 #### 6. Term
@@ -89,16 +89,18 @@ Last updated: 2026-11-20 (TR-00A corrections)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-01 (read-only observation-volume analysis,
-`docs/engineering/tasks/TR-01-observation-volume.md`) → owner approves
-`MIN_PRESENT_OBSERVATIONS`; then TR-04 → TR-07 → TR-05A → TR-08 → … in the backlog's order.
+**Next action:** TR-04 UX proposal (`docs/engineering/tasks/TR-04-ux-proposal.md`) in a fresh
+session — TR-01 accepted 2026-11-20, floor `MIN_PRESENT_OBSERVATIONS = 10` approved
+(provisional; revisit Jan 2027). Sequence after TR-04: TR-07 → TR-05A → TR-08 (applies the
+approved floor) → … in the backlog's order.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-01 → find the measured floor and get owner approval.
+1. TR-04 UX proposal → UX approval gate (G3) before dependent UI work.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.
+4. Scheduled (January 2027): re-evaluate `MIN_PRESENT_OBSERVATIONS` after Batch II completes.
 
 Pre-existing test failures (the 4 stale-link/stale-mock tests at branch HEAD) are tracked under
 cross-cutting gaps and are **not** part of this campaign's priorities.
@@ -130,3 +132,4 @@ cross-cutting gaps and are **not** part of this campaign's priorities.
 - `resolveReportPageContext` is the shared scope resolver for report routes: validates `classSessionId` against real sessions, redirects to the current term when `termId` is missing. Both month and term report pages use it.
 - `docs/patterns/violations.md` is accurate — check it before touching term/class-session/kid services.
 - Termly report decisions (2026-11-18, rev. 2 of spec): aggregate from `dcr_observation`, never from monthly narratives; "recorded opportunity days" = DCR days (no calendar table exists); own `termly_kid_report` table + `termly_report_status` enum + `aggregation jsonb` snapshot (replaced on regeneration); mood/appetite denominators exclude absent/excused/sick days (DB CHECK makes present rows always complete); co-occurrence counts allowed, inferential statistics not.
+- Eligibility floor (owner, 2026-11-20): `MIN_PRESENT_OBSERVATIONS = 10` is a **provisional operational minimum** on top of the capture gates (75/50) — not a calibrated threshold and not proof of full-term evidence completeness. Applied in TR-08; revisit January 2027 against Batch II's complete-term data. Do not raise/lower it without that review or a new owner decision.

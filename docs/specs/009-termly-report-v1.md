@@ -2,8 +2,9 @@
 
 Status: **contract approved** — schema shape (§7) approved and implemented in Chunk B
 (2026-11-18); the branch migration is generated once in TR-14. The contract is amended by
-Rev. 3 (D1–D4) and Rev. 4 (D5–D10). `MIN_PRESENT_OBSERVATIONS` is the only pending owner
-decision (§8). Execution source of truth:
+Rev. 3 (D1–D4) and Rev. 4 (D5–D10). `MIN_PRESENT_OBSERVATIONS` was approved on
+2026-11-20 as `10` (TR-01, provisional; revisit January 2027) — no owner decision is
+pending. Execution source of truth:
 [`docs/engineering/SEQUENTIAL_BACKLOG.md`](../engineering/SEQUENTIAL_BACKLOG.md).
 
 Rev. 2 applies owner decisions: guardian-facing quantitative block, mood×appetite
@@ -213,17 +214,15 @@ Server-side edit-before-review for the assisted tier is approved (former §8
 question 3): the review gate reads the persisted snapshot tier, with no
 recomputation (D4).
 
-`MIN_PRESENT_OBSERVATIONS` is **not set in this revision** — it remains the only
-pending owner decision. Do not invent an arbitrary minimum sample size without
-examining available data: Chunk B measured dev volumes (§10, provisional
-recommendation 10), TR-01 re-measures against real term data, and the owner
-approves the value, which TR-08 applies. Until it is set, the volume gate is
-disabled and only the percentage gates apply — stated as a known gap, not
-silently dropped.
+`MIN_PRESENT_OBSERVATIONS` was **approved on 2026-11-20 as `10`** (TR-01;
+[`termly-volume-analysis.md`](termly-volume-analysis.md)), applied in TR-08. It is a
+provisional operational minimum — not a statistically calibrated threshold and not proof
+of full-term evidence completeness — with a marked revisit in January 2027 after Batch II
+2026 completes. `constants.ts` remains `null` until TR-08 applies it.
 
 Thresholds live in `src/features/report/kid/termly/constants.ts`
 (`TERMLY_COVERAGE = { FULL_MIN: 75, ASSISTED_MIN: 50 }`,
-`MIN_PRESENT_OBSERVATIONS` added later with the measured value).
+`MIN_PRESENT_OBSERVATIONS = 10` applied by TR-08).
 
 ### 3.1 Lifecycle timing (decision 6)
 
@@ -493,9 +492,8 @@ else in the table changes; no existing table is altered; no backfill (new table)
 6. Snapshot is the authority for the guardian block; teacher UI shows live data.
    They can differ after post-generation observation edits (within the 7-day
    window) — the as-of date surfaces this.
-7. `MIN_PRESENT_OBSERVATIONS` remains `null` until TR-01 measures real term
-   volumes and the owner approves a value; until then eligibility applies the
-   percentage gates only.
+7. `MIN_PRESENT_OBSERVATIONS = 10` (approved 2026-11-20, provisional; revisit Jan 2027)
+   is applied in TR-08 together with the percentage gates.
 8. Deleting a term cascades its termly reports (same as monthly).
 
 **Owner questions — status**
@@ -503,7 +501,7 @@ else in the table changes; no existing table is altered; no backfill (new table)
 | #      | Question                                                             | Status                                                                                                     |
 | ------ | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | 1      | Approve §7 table shape (now incl. `aggregation jsonb`)?               | **Resolved** — approved and implemented in Chunk B; migration generation deferred to TR-14.                |
-| 2      | Absolute volume floor value (`MIN_PRESENT_OBSERVATIONS`)?             | **Pending — the only open owner decision.** TR-01 measures, the owner approves, TR-08 applies; the gate stays disabled meanwhile. |
+| 2      | Absolute volume floor value (`MIN_PRESENT_OBSERVATIONS`)?             | **Resolved 2026-11-20 — approved `10`** as a provisional operational minimum (not a calibrated threshold); applied in TR-08; revisit January 2027 after Batch II completes. |
 | 3      | Assisted tier: enforce edit-before-review server-side?               | **Resolved — approved,** reading the persisted snapshot tier with no recomputation (D4).                    |
 | 4 (A2) | Guardian block: all observed co-occurrence pairs, or a top-N?        | **Resolved by D6** — every nonzero pair; no top-N.                                                         |
 | 5 (A1) | Manual first save timing before the final month?                     | **Resolved by D5** — allowed from `term.startDate`; only AI generation/regeneration is D1-gated.           |
@@ -627,5 +625,6 @@ These override the text above where they differ. Correction record:
   with caveat, copied through the established clipboard mechanism (daily
   report); no new portal or channel.
 
-`MIN_PRESENT_OBSERVATIONS` remains the only unresolved owner decision (TR-01
-measures, owner approves, TR-08 applies).
+`MIN_PRESENT_OBSERVATIONS = 10` was approved on 2026-11-20 (TR-01, provisional; revisit
+January 2027 after Batch II completes) and is applied in TR-08. No owner decision remains
+open.

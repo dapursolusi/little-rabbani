@@ -21,9 +21,11 @@ tier eligibility, and sent-immutability.
 
 ### In scope
 
-- Apply the owner-approved `MIN_PRESENT_OBSERVATIONS` value to
-  `src/features/report/kid/termly/constants.ts:37` (replace `null`; update the comment to record
-  the approval date). If TR-01 concluded "keep null", this slice proceeds with the gap recorded.
+- Apply the owner-approved `MIN_PRESENT_OBSERVATIONS = 10` (approved 2026-11-20, TR-01;
+  see `docs/specs/termly-volume-analysis.md`) to
+  `src/features/report/kid/termly/constants.ts:37` (replace `null`; update the comment to
+  record the approval date, the provisional framing — not a calibrated threshold — and the
+  January 2027 revisit after Batch II 2026 completes).
 - New error classes in `src/lib/errors/business-error.ts`:
   `FutureTermReportError`, `TermlyGenerationNotOpenError` (D1), `TermlyInsufficientCoverageError`.
   Reuse `KidNotEnrolledError`, `NoDcrsError({ term: true })`, `ReportAlreadySentError`.

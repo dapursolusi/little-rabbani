@@ -75,13 +75,13 @@ proposed value for `MIN_PRESENT_OBSERVATIONS` in `src/features/report/kid/termly
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00) |
-| Investigation | Yes | Agent | Analysis doc | pending |
-| Domain decision (floor value) | Yes | Human | Proposed value in the doc | pending |
-| Implementation | N/A | — | No code in this slice | not_applicable |
-| Human acceptance | Yes | Human | Recorded approval | pending |
+| Gate                          | Required? | Owner | Evidence                  | Status           |
+| ----------------------------- | --------- | ----- | ------------------------- | ---------------- |
+| Intent and scope              | Yes       | Human | This packet               | approved (TR-00) |
+| Investigation                 | Yes       | Agent | Analysis doc              | passed           |
+| Domain decision (floor value) | Yes       | Human | `MIN_PRESENT_OBSERVATIONS = 10` approved 2026-11-20 (provisional; revisit Jan 2027) | approved |
+| Implementation                | N/A       | —     | No code in this slice     | not_applicable   |
+| Human acceptance              | Yes       | Human | Recorded approval 2026-11-20 | approved      |
 
 ## Execution plan and stop conditions
 
@@ -91,9 +91,18 @@ proposed value for `MIN_PRESENT_OBSERVATIONS` in `src/features/report/kid/termly
 
 ## Completion
 
-- Status:
-- Delivery evidence:
-- Human verification handoff: the proposed value and the question to approve.
-- Working-memory update: set the decision status; TR-08 stays blocked until approval.
-- Next action: owner approves/rejects the value; then TR-04 is executable, and TR-08 applies the
+- Status: `accepted` — owner approved `MIN_PRESENT_OBSERVATIONS = 10` on 2026-11-20,
+  treating it as a provisional operational minimum (not statistically calibrated, not
+  proof of full-term evidence completeness), with a revisit in January 2027 after
+  Batch II 2026 completes.
+- Delivery evidence: `docs/specs/termly-volume-analysis.md` (measured distribution,
+  reproduction, approved value, caveats). Read-only access to the `.env.local`
+  development database; no writes; no source changes; no temporary script created
+  (queries ran inline). Changed files: `docs/specs/termly-volume-analysis.md` (new),
+  this packet, `docs/engineering/SEQUENTIAL_BACKLOG.md`, `docs/specs/009-termly-report-v1.md`,
+  `docs/engineering/tasks/TR-08-generation.md`, `temp/working-memory.md`.
+- Human verification handoff: approval recorded 2026-11-20 (value + provisional framing
+  + revisit trigger). `constants.ts` intentionally unchanged — TR-08 applies it.
+- Working-memory update: done — decision recorded; TR-08 unblocked.
+- Next action: TR-04 (UX proposal, G3 gate) in a fresh session; TR-08 applies the
   approved constant.

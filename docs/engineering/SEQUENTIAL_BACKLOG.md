@@ -64,7 +64,7 @@ D1–D4 are the TR-00 owner decisions of 2026-11-20. D5–D10 are the TR-00A cor
 
 | Slice | Title | Status | Packet |
 | --- | --- | --- | --- |
-| TR-01 | Read-only observation-volume analysis | packet_ready | `tasks/TR-01-observation-volume.md` |
+| TR-01 | Read-only observation-volume analysis | accepted (2026-11-20) — owner approved `MIN_PRESENT_OBSERVATIONS = 10`, provisional; revisit Jan 2027 after Batch II completes (`docs/specs/termly-volume-analysis.md`) | `tasks/TR-01-observation-volume.md` |
 | TR-02 | Schema and migration | accepted (schema); migration deferred to TR-14 | — |
 | TR-03 | Aggregation engine and tests | accepted | — |
 | TR-04 | Report workspace and class-overview UX proposal | packet_ready | `tasks/TR-04-ux-proposal.md` |
@@ -72,7 +72,7 @@ D1–D4 are the TR-00 owner decisions of 2026-11-20. D5–D10 are the TR-00A cor
 | TR-05A | Snapshot runtime validation parser | packet_ready | `tasks/TR-05A-snapshot-validation.md` |
 | TR-06 | Eligibility classifier and policy | merged into TR-08 (classifier exists; approved volume floor applied there) | — |
 | TR-07 | AI narrative schema, prompt, adapter, formatting | packet_ready | `tasks/TR-07-ai-layer.md` |
-| TR-08 | Single-child generation and regeneration | packet_ready (blocked on TR-01 approval for the volume floor) | `tasks/TR-08-generation.md` |
+| TR-08 | Single-child generation and regeneration | packet_ready (floor approved: `MIN_PRESENT_OBSERVATIONS = 10`, applied in TR-08) | `tasks/TR-08-generation.md` |
 | TR-09A | Manual report creation and narrative persistence | packet_ready | `tasks/TR-09A-manual-save.md` |
 | TR-09B | Review operation | packet_ready | `tasks/TR-09B-review.md` |
 | TR-09C | Send operation | packet_ready | `tasks/TR-09C-send.md` |
@@ -100,7 +100,7 @@ its required backend capability and prior workspace foundation have been accepte
 
 | Order | Slice | Depends on | Human gates |
 | ---: | --- | --- | --- |
-| 1 | TR-01 | — | Owner approves measured floor value |
+| 1 | TR-01 | — | **Accepted 2026-11-20** — floor `10` approved (provisional; revisit Jan 2027) |
 | 2 | TR-04 | — | UX approval (G3) |
 | 3 | TR-07 | — | — |
 | 4 | TR-05A | TR-05 (types) | — (policy approved, D8) |
@@ -125,7 +125,7 @@ its required backend capability and prior workspace foundation have been accepte
 Dependency graph (text):
 
 ```text
-TR-01 ──(floor approval)──► TR-08
+TR-01 ──(floor approved: 10)──► TR-08
 TR-07 ────────────────────► TR-08
 TR-05A ───────────────────► TR-09B / TR-09C / TR-12A / TR-10A / TR-11B
 TR-04 ──(UX approval)─────► TR-10A / TR-11B / TR-12B / TR-13B
@@ -139,18 +139,21 @@ TR-13A (TR-08) ──► TR-13B (TR-12B)
 all ──────────────────────────────────────────► TR-14
 ```
 
-**Next dependency-ready slice: TR-01** (`tasks/TR-01-observation-volume.md`). TR-04 follows (or
-may run in parallel only under the project's one-foreground-workstream rule).
+**Next dependency-ready slice: TR-04** (`tasks/TR-04-ux-proposal.md`) — TR-01 accepted
+2026-11-20. TR-04 carries the G3 UX approval gate before dependent UI work.
 
 ## Pending human decisions
 
 | # | Decision | Owner input needed at | Default if unanswered |
 | - | --- | --- | --- |
-| 1 | Absolute present-day floor (`MIN_PRESENT_OBSERVATIONS`) | TR-01 completion | Gate stays disabled; TR-08 is blocked from completion |
+| — | None. The absolute present-day floor (`MIN_PRESENT_OBSERVATIONS = 10`) was approved 2026-11-20 as a provisional operational minimum. | — | — |
 
-No other owner decisions are pending. Schema, timing, lifecycle, narrative, guardian-display,
-undo, snapshot-validation and batch-outcome contracts are approved (TR-00 deltas D1–D4, TR-00A
-deltas D5–D10).
+**Scheduled revisit (not a pending decision):** re-evaluate `MIN_PRESENT_OBSERVATIONS`
+in January 2027 after Batch II 2026 completes, against a complete-term distribution
+(TR-01 analysis §8). Until then, `10` stands and TR-08 applies it.
+
+Schema, timing, lifecycle, narrative, guardian-display, undo, snapshot-validation and
+batch-outcome contracts are approved (TR-00 deltas D1–D4, TR-00A deltas D5–D10).
 
 ## Execution rules
 
