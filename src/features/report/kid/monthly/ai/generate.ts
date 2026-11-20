@@ -1,6 +1,6 @@
+import { generateReportModel } from '@/features/report/ai/model';
 import { Output, generateText } from 'ai';
 
-import { generateReportModel } from './model';
 import { monthlyReportOutputSchema } from './output.schema';
 import { monthlyReportInstructions } from './prompt';
 

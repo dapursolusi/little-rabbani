@@ -87,12 +87,12 @@ lifecycle, persistence or UI. After this slice, `generateTermlyReportDraft(evide
 | Gate | Required? | Owner | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | Intent and scope | Yes | Human | This packet | approved (TR-00) |
-| Existing-state investigation | Yes | Agent | Code cited above | pending |
+| Existing-state investigation | Yes | Agent | Code cited above | passed |
 | UX | N/A | — | No UI | not_applicable |
 | Domain/data | N/A | — | Contract already approved (spec §4) | not_applicable |
-| Execution authorization | Yes | Agent | Plan below | pending |
-| Implementation | Yes | Agent | Diff | pending |
-| Quality evidence | Yes | Agent | Tests, typecheck, lint | pending |
+| Execution authorization | Yes | Agent | Plan below | passed |
+| Implementation | Yes | Agent | Diff | passed |
+| Quality evidence | Yes | Agent | Tests, typecheck, lint | passed |
 | Human acceptance | No | — | Unit-testable behavior | not_applicable |
 
 ## Execution plan and stop conditions
@@ -105,8 +105,13 @@ lifecycle, persistence or UI. After this slice, `generateTermlyReportDraft(evide
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: **complete** (2026-11-20).
+- Delivery evidence: 67 tests green across the packet's verification set (incl. 9 new termly AI/format
+  tests, 4 new formatter cases); `bun run typecheck` exit 0; lint 0 errors (5 pre-existing warnings in
+  untouched monthly code). Two-axis review applied: prompt now forbids §1 "Must avoid" items and
+  returns empty values instead of dropping keys (schema marks all four required); formatter trims and
+  drops blank bullets; dead timeout assertion removed; `model.test.ts` moved to `tests/unit/features/report/ai/`.
+  Model tests unchanged in behavior — import path only.
 - Human verification handoff: none required (no user-visible behavior yet).
 - Working-memory update: mark AI layer built; TR-08 executable.
-- Next action: TR-08 (after the TR-01 floor value is approved).
+- Next action: TR-08 (TR-01 floor approved 2026-11-20: `MIN_PRESENT_OBSERVATIONS = 10`).

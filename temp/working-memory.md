@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-20 (TR-04 G3 approved; next TR-07)
+Last updated: 2026-11-20 (TR-07 AI layer complete; next TR-05A/TR-08)
 
 ## 1. Project Status
 
@@ -46,7 +46,7 @@ Last updated: 2026-11-20 (TR-04 G3 approved; next TR-07)
 - **Contract decided (rev. 2):** 4 top-level narrative sections (school/home recommendations are subsections); guardian-facing deterministic quantitative block rendered from snapshot, separate from AI text; deterministic mood×appetite co-occurrence counts (no inference); **observation capture coverage** (kid observation days / recorded DCR days — not term coverage); eligibility = percentage gate (75/50) **and** absolute present-day floor; `aggregation jsonb` snapshot persisted at generation and replaced on regeneration; generation allowed during final month, sending blocked until term ends.
 - **Rev. 3 decisions (2026-11-20):** D1 generation opens the month containing `term.endDate` (not term start); D2 send requires `period.end === term.endDate` (full-term snapshot); D3 snapshot replacement invalidates review, evidence refresh preserves narrative; D4 review tier read from persisted snapshot. **Rev. 4 (TR-00A):** D5 manual save from term start approved; D6 all nonzero co-occurrence pairs approved; D7 no undo-send (sent terminal); D8 shared runtime snapshot parser (TR-05A); D9 four batch outcomes; D10 guardian clipboard share output. Spec appendix has the full text.
 - **Open decisions:** none (G3 approved 2026-11-20). `MIN_PRESENT_OBSERVATIONS = 10` was **approved 2026-11-20** as a provisional operational minimum — not statistically calibrated, not proof of full-term evidence completeness. `constants.ts` stays `null` until TR-08 applies it. **Scheduled revisit: January 2027**, after Batch II 2026 completes, against a complete-term distribution (`docs/specs/termly-volume-analysis.md` §8). A1/A2 are closed (D5/D6).
-- **Planned, not implemented:** the 21-slice campaign is fully specified in `docs/engineering/SEQUENTIAL_BACKLOG.md` (packets in `docs/engineering/tasks/`); only the data layer is built. **TR-01 accepted 2026-11-20** (owner approved the floor): dev DB measured read-only — 9 kid-terms, present days `1,2,2,4,6,7,7,8,9` (min/median/p75/p90/max = 1/6/7/9/9), opportunity days 4 (Batch I, a 4-day tail backfill) and 11 (Batch II, mid-term); approved `MIN_PRESENT_OBSERVATIONS = 10` (provisional; revisit Jan 2027); analysis in `docs/specs/termly-volume-analysis.md`. Note for TR-08: `hasKidEnrollment` does not filter enrollment status, so a `waiting` enrollment (1 exists in Batch I) would be reportable. **TR-04 accepted (G3 2026-11-20, owner Sena):** UX artifact `docs/specs/termly-report-ux.md` delivered — kid workspace (A1–A18 states, desktop+mobile), guardian block/share copy (clipboard+toast, D10), class overview + four batch outcomes (D9). §7 records R-1…R-7 for owner ratification: R-1 send-reason precedence follows TR-09C server order (TR-10D's list was out of order); R-2 single D1 copy "Laporan AI dapat dibuat mulai {date}"; R-3 no tier on the class list (TR-12A truthful metrics); R-4 refresh shown only when `snapshotComplete === false`; R-5 run dates as prose for guardians; R-6 review/send hidden (not disabled) without a report; R-7 live tier badge vs persisted review gate. No backend contract change. **Owner must approve G3 before TR-10A–F / TR-11B / TR-12B / TR-13B.** Next executable without UX dependency: TR-07. Everything from AI layer onward — prompt/output schema/format, lifecycle services/actions, editor, pages, list, batch generation, `generateReportModel` move to `report/ai/model.ts` — is planned there, not yet implemented. Migration generation is TR-14.
+- **Planned, not implemented:** the 21-slice campaign is fully specified in `docs/engineering/SEQUENTIAL_BACKLOG.md` (packets in `docs/engineering/tasks/`); only the data layer is built. **TR-01 accepted 2026-11-20** (owner approved the floor): dev DB measured read-only — 9 kid-terms, present days `1,2,2,4,6,7,7,8,9` (min/median/p75/p90/max = 1/6/7/9/9), opportunity days 4 (Batch I, a 4-day tail backfill) and 11 (Batch II, mid-term); approved `MIN_PRESENT_OBSERVATIONS = 10` (provisional; revisit Jan 2027); analysis in `docs/specs/termly-volume-analysis.md`. Note for TR-08: `hasKidEnrollment` does not filter enrollment status, so a `waiting` enrollment (1 exists in Batch I) would be reportable. **TR-04 accepted (G3 2026-11-20, owner Sena):** UX artifact `docs/specs/termly-report-ux.md` delivered — kid workspace (A1–A18 states, desktop+mobile), guardian block/share copy (clipboard+toast, D10), class overview + four batch outcomes (D9). §7 records R-1…R-7 for owner ratification: R-1 send-reason precedence follows TR-09C server order (TR-10D's list was out of order); R-2 single D1 copy "Laporan AI dapat dibuat mulai {date}"; R-3 no tier on the class list (TR-12A truthful metrics); R-4 refresh shown only when `snapshotComplete === false`; R-5 run dates as prose for guardians; R-6 review/send hidden (not disabled) without a report; R-7 live tier badge vs persisted review gate. No backend contract change. **Owner must approve G3 before TR-10A–F / TR-11B / TR-12B / TR-13B.** Next executable: TR-05A. The AI layer (prompt/output schema/format, `generateReportModel` move to `report/ai/model.ts`) is **implemented (TR-07)**; lifecycle services/actions, editor, pages, list and batch generation remain planned in their packets. Migration generation is TR-14.
 - **Won't Have:** Developmental assessment (DTO leaves an optional extension seam only), co-occurrence/correlation statistics.
 
 #### 6. Term
@@ -89,13 +89,19 @@ Last updated: 2026-11-20 (TR-04 G3 approved; next TR-07)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-07 AI layer in a fresh session. TR-04 G3 approved 2026-11-20
+**Next action:** TR-05A (snapshot parser) then TR-08 (generation), in a fresh session.
+**TR-07 AI layer complete 2026-11-20:** `generateReportModel` moved to
+`src/features/report/ai/model.ts` (monthly now imports it there); `termly/ai/{output.schema,prompt,generate}.ts`
+built (`TERMLY_PROVIDER_TIMEOUT_MS = 90_000`, `maxRetries: 1`); `formatTermlyDraft` added to
+`report/utils/format.ts` (four headings, empty-section/subsection omission, blank-bullet filtering).
+67 tests green in the packet's set; typecheck exit 0. Prompt forbids the §1 "Must avoid" items and
+returns empty values instead of dropping keys (all four schema keys required by the provider). TR-04 G3 approved 2026-11-20
 (R-1…R-7; R-4 overridden — refresh available for any unsent post-term report), so the UI slices
-are unblocked once TR-07 → TR-05A → TR-08 land.
+are unblocked once TR-05A → TR-08 land.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-07 AI layer next; UI slices (TR-10A–F, TR-11B, TR-12B, TR-13B) are unblocked by G3.
+1. TR-07 AI layer **complete** — next TR-05A then TR-08; UI slices (TR-10A–F, TR-11B, TR-12B, TR-13B) are unblocked by G3.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.

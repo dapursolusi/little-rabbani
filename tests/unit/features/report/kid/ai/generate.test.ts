@@ -10,7 +10,7 @@ vi.mock('ai', () => ({
   generateText: mocks.generateText,
   Output: { object: (config: unknown) => config },
 }));
-vi.mock('@/features/report/kid/monthly/ai/model', () => ({
+vi.mock('@/features/report/ai/model', () => ({
   generateReportModel: { modelId: 'test-model' },
 }));
 
