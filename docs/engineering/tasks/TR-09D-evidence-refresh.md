@@ -5,17 +5,18 @@
 - Project: Little Rabbani
 - Type: `feature_slice`
 - Mode: `autonomous`
-- Priority: 8
+- Priority: 9
 - Size: S
 - Cost ceiling: one implementation pass, one correction cycle
 - Branch / worktree: `feat/term-report`
 
 ## Outcome
 
-After the term has ended, a teacher can refresh the supporting evidence of a **teacher-authored**
-termly report: the snapshot is recomputed over the complete term window while the narrative is
-preserved. Refreshing invalidates a previous review. AI-generated, unedited reports are sent to
-regeneration instead.
+After the term has ended, a teacher can refresh the supporting evidence of a report whose
+narrative is **teacher-authored or teacher-edited** (`isEdited = true`): the snapshot is recomputed
+over the complete term window while the exact narrative is preserved. Refreshing invalidates a
+previous review. Unedited AI-generated reports are sent to regeneration instead, because their
+narrative was derived from the earlier evidence and must be regenerated with it.
 
 ## Scope
 
@@ -30,7 +31,11 @@ regeneration instead.
 - `src/features/report/kid/termly/services.ts` — `refreshTermlyReportEvidence({kidId, termId})`:
   1. Term exists and has ended (`today > term.endDate`) → else `TermNotEndedError`.
   2. Row exists → else `ReportNotFoundError`; sent → `ReportAlreadySentError`.
-  3. `row.isEdited === true` → else `TermlyRegenerateRequiredError`.
+  3. `row.isEdited === true` → else `TermlyRegenerateRequiredError`. **Terminology (TR-00A):**
+     `isEdited = true` means the narrative is teacher-authored (manual first save) **or**
+     teacher-edited (saved over an AI draft) — both qualify for refresh, because in both cases the
+     narrative is the teacher's text and no longer depends on the old evidence. Unedited AI drafts
+     do not qualify.
   4. Aggregate over `term.startDate → min(term.endDate, today)` (equals the full term post-end)
      via `dcrService.getDcrsWithObservationsByKidAndMonth`; zero DCRs is allowed (zero-safe).
   5. `buildTermlyReportSnapshot` with a fresh `aggregatedAt`.
@@ -45,15 +50,14 @@ regeneration instead.
 ### Explicitly out of scope
 
 - Regeneration for AI reports (TR-08 covers it; the error points the teacher to regenerate).
-- UI (TR-10 renders the control and confirmation).
+- UI (TR-10E renders the control and confirmation).
 - Batch refresh.
 
 ## Existing evidence and context
 
 - "After term completion, AI-generated reports must be regenerated to capture the closing
   observation period." and "Manually created reports need an explicit supporting-evidence refresh
-  operation that preserves the teacher-authored narrative." — owner decisions (TR-00 §3).
-- Snapshot construction: `buildTermlyReportSnapshot` (`src/features/report/kid/termly/aggregation.ts:318`).
+  operation that preserves the teacher-authored narrative." — owner decisions (TR-00 §3).- Snapshot construction: `buildTermlyReportSnapshot` (`src/features/report/kid/termly/aggregation.ts:318`).
 - Write rules: spec §7.1 — editing the narrative does not replace the snapshot; refresh is the
   deliberate exception, invalidates review (D3).
 - Repo: `updateTermlyReport` (`src/features/report/kid/termly/repositories.ts:157`).
@@ -66,6 +70,8 @@ regeneration instead.
 - [ ] Refreshed snapshot has `period.end === term.endDate` and a new `aggregatedAt`.
 - [ ] `isEdited = true` preserved (the narrative is still teacher-authored).
 - [ ] Refused before term end, for sent rows, and for unedited AI drafts (specific messages).
+- [ ] An AI draft that the teacher edited (`isEdited = true`) qualifies for refresh and keeps its
+      edited narrative (terminology per TR-00A correction 8).
 - [ ] Existing repository tests still pass; new service tests pass; typecheck, lint pass.
 
 ## Domain and data
@@ -88,20 +94,19 @@ regeneration instead.
 | UX | N/A | — | No UI | not_applicable |
 | Execution authorization | Yes | Agent | Plan | pending |
 | Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | No | — | Exercised via TR-10/TR-14 | not_applicable |
+| Human acceptance | No | — | Exercised via TR-10A–F / TR-14 | not_applicable |
 
 ## Execution plan and stop conditions
 
 - Dependencies: TR-09A (manual path exists).
 - Verification: `bunx vitest run tests/unit/features/report/termly`, typecheck, lint.
-- Stop and ask if: the owner wants refresh available for AI-generated-but-edited reports (packet
-  allows it — `isEdited` is the criterion) or only for reports created manually; or if extending
-  `updateTermlyReport` is considered a contract change requiring re-approval.
+- Stop and ask if: extending `updateTermlyReport` is considered a contract change requiring
+  re-approval (the owner approved the refresh in TR-00 §3 / D3).
 
 ## Completion
 
 - Status:
 - Delivery evidence:
 - Human verification handoff: none beyond TR-10.
-- Working-memory update: refresh built; TR-10 executable.
-- Next action: TR-10 (after TR-04 UX approval).
+- Working-memory update: refresh built; TR-10E executable.
+- Next action: TR-10A (after TR-04 UX approval).

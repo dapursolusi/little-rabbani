@@ -5,7 +5,7 @@
 - Project: Little Rabbani
 - Type: `feature_slice` (integration + release preparation)
 - Mode: `gated` (human smoke test and migration authorization)
-- Priority: 15
+- Priority: 21
 - Size: M
 - Cost ceiling: one integration pass, one correction cycle
 - Branch / worktree: `feat/term-report`
@@ -35,6 +35,11 @@ smoke test is prepared and executed.
   - `metadata` exported on both termly pages;
   - env vars unchanged;
   - `bun run lint`, `bun run typecheck`, `bun run test:run`, `bun run build`.
+- Verify the D7 invariant across the campaign: no code path anywhere performs sent → draft (grep
+  for status writes on `termlyKidReport`; the repository refuses sent rows in SQL — re-confirm
+  the TR-10F UI never calls a write on a sent report).
+- Verify the TR-05A parser is the only snapshot read path (no component parses `aggregation`
+  directly), and the TR-13A four-outcome mapping is the only place batch results are classified.
 - Reindex: `graphify update . --force`, `codegraph index` (both snapshot indexes).
 - Prepare and document the human smoke test (below) and record the result.
 - Update `temp/working-memory.md` (status, deferred items, next action).
@@ -56,13 +61,22 @@ one child with sparse data.
    numerator/denominator; tier badge correct; assisted report requires edit before review.
 3. **Review and blocked send:** review → send is blocked with "term not ended"; verify the message
    distinguishes the reason.
-4. **After term end:** for a manual report, refresh evidence → review reset to draft, narrative
-   preserved, snapshot `end` = term end; for an AI report, regenerate → review → send succeeds.
-5. **Guardian block:** the persisted-snapshot block matches the sent report, shows the as-of date,
-   and differs from live data only with the as-of label.
-6. **Class list + batch:** open `/dashboard/report/term` → summary matches rows; batch generates
-   only missing reports; re-running skips existing ones; one simulated failure is retryable.
-7. **Monthly page:** final month shows a working link to the termly workspace.
+4. **After term end:** for a manual/edited report, refresh evidence → review reset to draft,
+   narrative preserved byte-for-byte, snapshot `end` = term end; for an AI unedited report,
+   regenerate → review → send succeeds.
+5. **Undo and terminal sent state:** with unsaved edits, Undo restores the saved content as an
+   unsaved edit; after regeneration, Undo restores the previous content; save clears Undo. After
+   sending, no editor/generate/review/refresh/undo controls remain and the report shows the
+   terminal "tidak dapat diubah" state — there is **no undo-send** (D7).
+6. **Guardian block and share:** the persisted-snapshot block matches the sent report, shows the
+   as-of date, and differs from live data only with the as-of label; "Salin"/share copies the
+   narrative + block + as-of date + coverage n/d + caveat, and the clipboard text matches the
+   screen (all nonzero co-occurrence pairs present).
+7. **Class list + batch:** open `/dashboard/report/term` → summary matches rows (Total / Laporan
+   ada / Berdata tanpa laporan / Tanpa data); batch generates only candidates; re-running skips
+   existing ones; a manual-tier child shows "Perlu dibuat manual" with a workspace link (not a
+   failure, no retry); one simulated genuine failure is retryable.
+8. **Monthly page:** final month shows a working link to the termly workspace.
 
 ## Acceptance criteria
 
@@ -87,8 +101,7 @@ one child with sparse data.
 
 ## Execution plan and stop conditions
 
-- Dependencies: all previous slices accepted.
-- Stop and ask if: the generated migration differs from the approved schema; a pre-existing
+- Dependencies: all previous slices accepted.- Stop and ask if: the generated migration differs from the approved schema; a pre-existing
   failure blocks the build and its fix is out of scope; the smoke test reveals a contract
   violation (do not patch product behavior silently).
 

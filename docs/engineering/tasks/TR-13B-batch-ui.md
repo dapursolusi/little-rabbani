@@ -5,53 +5,73 @@
 - Project: Little Rabbani
 - Type: `feature_slice`
 - Mode: `gated` (requires TR-04 UX approval)
-- Priority: 14
+- Priority: 20
 - Size: M
 - Cost ceiling: one implementation pass, one correction cycle
 - Branch / worktree: `feat/term-report`
 
 ## Outcome
 
-On the term report class list, the teacher can generate termly reports for all eligible children
-without one: sequential, one server request per child, progress shown, failures isolated and
-retryable, existing reports skipped and never regenerated.
+On the term report class list, the teacher can generate termly reports for the remaining children
+without one: sequential, one server request per child, progress shown, and **per-child outcomes
+rendered truthfully** — generated, skipped, manual creation required, or failed. A child who
+cannot be AI-generated is pointed to manual creation, never shown as a generic failure.
 
 ## Scope
 
 ### In scope
 
-- `src/features/report/term/components/client.tsx` — add the batch controls on top of TR-12B:
-  - candidate filter: `ready && no report && not produced in this run`;
-  - `Buat laporan tersisa (n)` button + confirmation dialog (copy mirroring monthly);
-  - sequential runner with per-child entries (`waiting/generating/success/skipped/failed`),
-    scope-keyed state reset on term/class change, stale-run guard, progress text, completion
-    summary, per-child retry;
-  - `router.refresh()` after the run; sonner toast for success/failure aggregate.
-- Calls `generateTermlyReportForBatch` from the termly actions module.
-- Tests: candidate filtering, conflict→skipped mapping, failure isolation and continuation,
-  scope change resets state, retry only failed children.
+- `src/features/report/term/components/client.tsx` — add batch controls on top of TR-12B:
+  - candidate filter: `!reportStatus && hasEvidence && generationWindowOpen && not produced in
+    this run` (no eligibility promise — the server decides);
+  - "Buat laporan tersisa (n)" button + confirmation dialog noting how many are skipped because
+    reports exist and how many have no data;
+  - sequential runner with per-child entries and four statuses:
+    `waiting | generating | success | skipped | manual | failed` (plus `manual` rendering as
+    "Perlu dibuat manual" with a direct link to the child workspace for hand-written entry);
+  - outcome mapping from the action result:
+    - `success` → generated;
+    - `error.type === 'conflict'` → skipped;
+    - `error.type === 'insufficient'` → **manual required** (show the server message, link to the
+      workspace, do **not** offer retry);
+    - anything else (including thrown errors) → failed with the message;
+  - scope-keyed state reset on term/class change, stale-run guard, progress text, completion
+    summary counting each outcome separately, per-child retry for **failed only**;
+  - `router.refresh()` after the run; sonner toast summarizing generated/skipped/manual/failed.
+- Tests: candidate filtering; each of the four outcome mappings rendered distinctly (fixture per
+  action result); insufficient never shows the failure state nor a retry; failure isolation and
+  continuation; scope change resets state; retry re-runs only failed children.
 
 ### Explicitly out of scope
 
 - Server-side multi-child orchestration.
 - Regeneration from the list.
 - Kid workspace changes.
+- Any client-side eligibility computation.
 
 ## Existing evidence and context
 
-- Monthly batch client: `src/features/report/month/components/client.tsx:269-521` (the runner,
-  scope-key, progress, retry) — mirror it closely; divergences: no `isFinalMonth` deferral
-  (termly *is* the final-month report), and generation availability may be closed before
-  `generationOpensOn` — the batch button must respect it (read model exposes it).
-- Batch action: TR-13A (`generateTermlyReportForBatch`).
-- Read model fields: TR-12A (`ready`, `generationOpensOn`, `isTermEnded`).
+- Monthly batch client: `src/features/report/month/components/client.tsx:269-521` (runner, scope
+  key, progress, retry) — mirror the mechanics; divergences: four outcomes instead of three
+  (monthly has no `insufficient` mapping), no `isFinalMonth` deferral, and the batch button must
+  respect `generationWindowOpen`.
+- Batch action contract: TR-13A (`generateTermlyReportForBatch`, `error.type` =
+  `conflict` | `insufficient` | otherwise failed).
+- Read model fields: TR-12A (`hasEvidence`, `generationWindowOpen`, `isTermEnded`).
+- Approved UX artifact: `docs/specs/termly-report-ux.md` (TR-04) must define the four outcome
+  states and their copy.
+- Correction record: TR-00A correction 6 — the monthly client's binary success/failure treatment
+  is the exact behavior being corrected here.
 
 ## Acceptance criteria
 
-- [ ] Batch button appears only when candidates exist and generation is open; before
-      `generationOpensOn` it is absent/disabled with the D1 explanation.
-- [ ] Runs sequentially; one failure does not stop the run; conflict counts as skipped.
-- [ ] Summary line reports success/skip/fail counts; retry re-runs only failed children.
+- [ ] Batch button appears only when candidates exist and the generation window is open; before
+      the window it is absent/disabled with the D1 explanation.
+- [ ] Runs sequentially; one child's failure does not stop the run.
+- [ ] The four outcomes render distinctly: generated, skipped, manual required (with workspace
+      link), failed (with retry).
+- [ ] A manual-required child never renders as a failure and has no retry control.
+- [ ] Summary line reports generated/skipped/manual/failed counts separately.
 - [ ] Changing term/class during a run stops the run writing into the new scope.
 - [ ] Existing reports are never regenerated by the batch.
 - [ ] Responsive; tests, typecheck, lint pass.
@@ -59,21 +79,20 @@ retryable, existing reports skipped and never regenerated.
 ## Domain and data
 
 - Client-orchestrated batch; server revalidates every child (TR-13A). No trust in client lists.
+- "Manual required" is actionable, not terminal: the teacher still has a path (TR-10B).
 
 ## Project constraints
 
-- No new dependencies; reuse `ConfirmDialog`/`ConfirmationDialog` per existing list convention
-  (monthly uses the older `src/components/sections/confirm-dialog.tsx` — follow it for consistency
-  with the monthly list, or the newer one if TR-04's approved proposal says so).
+- No new dependencies; reuse `ConfirmDialog`/`ConfirmationDialog` per the monthly list convention.
 - Responsive; sonner toasts; no `any`.
 
 ## Required approvals and gates
 
 | Gate | Required? | Owner | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00) |
+| Intent and scope | Yes | Human | This packet | approved (TR-00A D9) |
 | UX | Yes | Human | `termly-report-ux.md` (TR-04) | pending |
-| Domain/data | N/A | — | No contract change | not_applicable |
+| Domain/data | N/A | — | Outcome contract approved (D9) | not_applicable |
 | Execution authorization | Yes | Agent | Plan | pending |
 | Quality evidence | Yes | Agent | Tests | pending |
 | Human acceptance | Yes | Human | Batch smoke test in TR-14 | pending |
@@ -81,8 +100,8 @@ retryable, existing reports skipped and never regenerated.
 ## Execution plan and stop conditions
 
 - Dependencies: TR-13A, TR-12B, TR-04 approval.
-- Verification: component tests; dev run with ≥2 eligible children; verify one provider failure
-  does not abort (simulate by forcing one action to fail).
+- Verification: component tests with all four action-result fixtures; dev run with ≥2 candidates
+  and one manual-tier child; verify the manual child shows the manual path, not a failure.
 - Stop and ask if: the approved UX places batch controls somewhere TR-12B did not anticipate;
   generation-closed behavior needs copy not covered by D1's explanation.
 
@@ -90,7 +109,7 @@ retryable, existing reports skipped and never regenerated.
 
 - Status:
 - Delivery evidence:
-- Human verification handoff: run the batch on a seeded class; confirm skipped existing reports and
-  retry of a failed child.
+- Human verification handoff: run the batch on a seeded class; confirm skipped existing reports,
+  the manual-required child's guidance, and retry of a genuinely failed child.
 - Working-memory update: batch UI built; TR-14 executable.
 - Next action: TR-14.

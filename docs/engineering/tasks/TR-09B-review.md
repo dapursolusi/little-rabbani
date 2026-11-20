@@ -5,7 +5,7 @@
 - Project: Little Rabbani
 - Type: `feature_slice`
 - Mode: `autonomous`
-- Priority: 6
+- Priority: 7
 - Size: S
 - Cost ceiling: one implementation pass, one correction cycle
 - Branch / worktree: `feat/term-report`
@@ -24,18 +24,22 @@ the teacher has edited it.
   1. Load the row (`findTermlyReportRow`) → missing → `ReportNotFoundError`; sent →
      `ReportAlreadySentError`.
   2. Narrative non-empty → else `ReportEmptyError`.
-  3. Read `row.aggregation.coverage.tier` (D4, persisted):
+  3. Parse the persisted snapshot with `parseTermlyReportSnapshot` (TR-05A) → invalid →
+     `TermlySnapshotInvalidError` (no write).
+  4. Read `snapshot.coverage.tier` (D4, persisted, never a live recomputation):
      - `assisted` and `!row.isEdited` → new `TermlyReviewRequiresEditError`
        ("Laporan ini perlu diedit guru terlebih dahulu sebelum direview").
      - `manual` → allowed (manual tier blocks AI generation only).
      - `full` → allowed.
-  4. `updateTermlyReport` with `reportStatus: reviewed`, `reviewedAt: new Date()`.
-- `src/lib/errors/business-error.ts` — add `TermlyReviewRequiresEditError`.
+  5. `updateTermlyReport` with `reportStatus: reviewed`, `reviewedAt: new Date()`.
+- `src/lib/errors/business-error.ts` — add `TermlyReviewRequiresEditError`
+  (`TermlySnapshotInvalidError` comes from TR-05A).
 - `src/features/report/kid/termly/actions.ts` — `reviewTermlyReport` action (owner gate,
   `parseInput` with `{kidId, termId}` UUIDs, discriminated union).
 - Tests: full tier reviews; assisted unedited refused; assisted edited reviews; manual reviews;
-  missing narrative refused; sent refused; tier read comes from the row snapshot even when a
-  live aggregation would differ (mock the aggregation service and assert it is not called).
+  missing narrative refused; sent refused; invalid snapshot refused; tier read comes from the row
+  snapshot even when a live aggregation would differ (mock the aggregation service and assert it
+  is not called).
 
 ### Explicitly out of scope
 
@@ -59,6 +63,7 @@ the teacher has edited it.
 - [ ] `assisted` + `isEdited = true` succeeds.
 - [ ] Review never recomputes tier from current data (test asserts the aggregation collaborator is
       not invoked).
+- [ ] An invalid persisted snapshot is refused with `TermlySnapshotInvalidError`, no write.
 - [ ] Sent report refused; empty narrative refused; missing report refused.
 - [ ] Tests, typecheck, lint pass.
 
@@ -80,11 +85,11 @@ the teacher has edited it.
 | UX | N/A | — | No UI | not_applicable |
 | Execution authorization | Yes | Agent | Plan | pending |
 | Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | No | — | Exercised via TR-10/TR-14 | not_applicable |
+| Human acceptance | No | — | Exercised via TR-10A–F / TR-14 | not_applicable |
 
 ## Execution plan and stop conditions
 
-- Dependencies: TR-09A (same service/action files).
+- Dependencies: TR-09A (same service/action files), TR-05A (snapshot parser).
 - Verification: `bunx vitest run tests/unit/features/report/termly`, typecheck, lint.
 - Stop and ask if: the persisted `coverage.tier` is absent on legacy rows (none exist — new table);
   any rule would require recomputation at review time.

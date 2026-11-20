@@ -5,20 +5,22 @@
 - Project: Little Rabbani
 - Type: `ui_change` (design proposal only — no application code)
 - Mode: `gated`
-- Priority: 2 (approval gates TR-10, TR-11B, TR-12B)
+- Priority: 2 (approval gates TR-10A–TR-10F, TR-11B, TR-12B, TR-13B)
 - Size: M
 - Cost ceiling: one design pass, one revision cycle
 - Branch / worktree: `feat/term-report`
 
 ## Outcome
 
-An owner-approved visual/interaction proposal for the two termly surfaces:
+An owner-approved visual/interaction proposal for the termly surfaces:
 
 1. **Kid termly report workspace** — status, tiers, generation availability, editor/preview,
-   review, send, evidence refresh.
-2. **Term report class overview** — per-child readiness/tier/status rows and batch generation.
+   review, send, evidence refresh, undo, sent terminal state.
+2. **Guardian-facing share output** — the narrative + the deterministic quantitative block +
+   as-of date + coverage caveat, produced through the existing clipboard-copy pattern.
+3. **Term report class overview** — per-child readiness/tier/status rows and batch generation.
 
-Approval of this artifact is the G3 gate for TR-10, TR-11B and TR-12B.
+Approval of this artifact is the G3 gate for TR-10A–TR-10F, TR-11B, TR-12B and TR-13B.
 
 ## Scope
 
@@ -26,11 +28,17 @@ Approval of this artifact is the G3 gate for TR-10, TR-11B and TR-12B.
 
 - Wireframe-level proposal (markdown with ASCII layout blocks, or an HTML artifact for review)
   saved as `docs/specs/termly-report-ux.md`.
-- All states: empty (no enrollment / no observations), loading, generation not yet available
-  (before the final month, D1), generation available, assisted tier (edit-before-review message),
-  manual tier (no AI generation), draft / reviewed / sent, send blocked (term not ended, stale
-  snapshot, not reviewed, unsaved edits), evidence refresh confirmation, regeneration
-  confirmation, provider failure.
+- All workspace states: empty (no enrollment / no observations), loading, generation not yet
+  available (before the final month, D1), generation available, assisted tier (edit-before-review
+  message), manual tier (no AI generation), draft / reviewed / sent, send blocked (each TR-10D
+  reason: not reviewed, term not ended, stale snapshot, invalid snapshot, unsaved edits), unsaved
+  edits with undo, evidence refresh confirmation, regeneration confirmation, provider failure,
+  snapshot-invalid unavailable state, post-term regenerate-required banner.
+- Guardian share states: available / disabled (no report, invalid snapshot); the copy output
+  layout (sections, as-of date, coverage numerator/denominator + caveat, attendance/mood/appetite/
+  co-occurrence summaries) and the success toast.
+- Batch states: candidates available, running with per-child outcomes (generated / skipped /
+  manual creation required / failed), completion summary, retry.
 - Mobile and desktop layouts (responsive behavior is a project rule).
 - Where the teacher sees live aggregation vs the guardian-facing snapshot block (spec §5):
   visually distinct blocks; the snapshot block carries the "data per {aggregatedAt}" label.
@@ -40,29 +48,39 @@ Approval of this artifact is the G3 gate for TR-10, TR-11B and TR-12B.
 
 - Implementation code, contracts, schema.
 - Redesigning monthly or daily report surfaces.
-- Guardian portal (does not exist; the block is shown to the teacher as the guardian preview).
+- Guardian portal (does not exist; the share output is what the teacher hands over).
+- Any undo-send action (none exists — D7; the undo is the editor-content restore).
 
 ## Existing evidence and context
 
 - Reference implementation to mirror: `src/features/report/kid/monthly/components/report-panel.tsx`
-  (status badges, tab editor/preview, confirm dialogs, single-level undo) and
-  `src/features/report/month/components/client.tsx` (summary stats, child list, batch confirm).
-- Shared utilities to reuse: `src/components/get-status-badge.tsx`, `src/components/confirmation-dialog.tsx`,
-  `src/components/empty-state.tsx`, `src/features/report/components/term-class-selector.tsx`.
+  (status badges, tab editor/preview, confirm dialogs, single-level editor undo — the undo restores
+  unsaved content, it does not un-send) and `src/features/report/month/components/client.tsx`
+  (summary stats, child list, batch runner with skipped/failed outcomes).
+- Established share mechanism: `src/features/daily-class-report/components/report.tsx:157` —
+  `navigator.clipboard.writeText` + sonner toast. Reuse this pattern; do not invent a channel.
+- Shared utilities to reuse: `src/components/get-status-badge.tsx`,
+  `src/components/confirmation-dialog.tsx`, `src/components/empty-state.tsx`,
+  `src/features/report/components/term-class-selector.tsx`, `NarrativePreview`.
 - Visual system: `DESIGN.md` (cream canvas, greens, pill buttons, 12px card radius).
 - Existing scaffold pages to replace: `src/app/(auth)/dashboard/report/kid/[id]/termly/page.tsx`,
   `src/features/report/term/components/client.tsx`.
-- Product contract: spec §1 (four sections), §3 (tiers + timing), §5 (guardian block), D1–D4 in
-  the backlog.
+- Product contract: spec §1 (four sections), §3 (tiers + timing), §5 (guardian block), §7.1
+  (snapshot write rules), deltas D1–D10 in the backlog.
 
 ## Acceptance criteria
 
-- [ ] Both surfaces have desktop and mobile layouts.
+- [ ] All three surfaces have desktop and mobile layouts.
 - [ ] Every state listed above is shown with its message copy (Indonesian) and control state.
-- [ ] The send-blocked reasons are distinguishable to a teacher (not one generic disabled button).
+- [ ] The send-blocked reasons are distinguishable to a teacher (not one generic disabled button)
+      and match TR-10D's precedence.
 - [ ] The assisted-tier rule (must edit before review) is visible and explained.
 - [ ] The "generation opens in the final month" rule (D1) is explained where the button is absent
       or disabled.
+- [ ] Undo is presented as an unsaved-edit restore; sent is presented as terminal.
+- [ ] The guardian share output includes narrative, quantitative block, as-of date, coverage
+      numerator/denominator and caveat, and the four summaries.
+- [ ] Batch per-child outcomes distinguish generated / skipped / manual required / failed.
 - [ ] Owner approves the artifact; the approved revision is recorded in this packet's completion
       section (file path + date).
 
@@ -82,7 +100,7 @@ Approval of this artifact is the G3 gate for TR-10, TR-11B and TR-12B.
 
 | Gate | Required? | Owner | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00) |
+| Intent and scope | Yes | Human | This packet | approved (TR-00/TR-00A) |
 | UX proposal | Yes | Human | `docs/specs/termly-report-ux.md` | pending |
 | Domain/data | N/A | — | No contract change | not_applicable |
 | Implementation | N/A | — | Proposal only | not_applicable |
@@ -90,8 +108,8 @@ Approval of this artifact is the G3 gate for TR-10, TR-11B and TR-12B.
 
 ## Execution plan and stop conditions
 
-- Verification: walk each state against spec §3 / §3.1 / §5 / D1–D4; no state may imply an
-  unimplemented capability.
+- Verification: walk each state against spec §3 / §3.1 / §5 / §7.1 and D1–D10; no state may imply
+  an unimplemented capability (in particular: no undo-send control, no top-N co-occurrence).
 - Stop and ask if: the proposal would require a product behavior not covered by the approved
   contract (surface it as a decision, do not design around it silently).
 
@@ -100,6 +118,6 @@ Approval of this artifact is the G3 gate for TR-10, TR-11B and TR-12B.
 - Status:
 - Delivery evidence:
 - Human verification handoff: review the artifact, approve or request changes.
-- Working-memory update: record approval; TR-10/TR-11B/TR-12B become executable after their
-  other dependencies.
+- Working-memory update: record approval; TR-10A–F/TR-11B/TR-12B/TR-13B become executable after
+  their other dependencies.
 - Next action: owner approves the UX; then TR-07.

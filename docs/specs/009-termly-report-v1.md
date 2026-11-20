@@ -576,3 +576,32 @@ These override the text above where they differ. Campaign plan:
   preserves the teacher-authored narrative; regeneration replaces it.
 - **D4 — Review reads the persisted snapshot.** Tier for the assisted-tier
   review gate comes from `aggregation.coverage.tier`, never a live recomputation.
+
+## Rev. 4 decisions (owner review, 2026-11-20 — TR-00A corrections)
+
+These override the text above where they differ. Correction record:
+[`docs/engineering/TR-00-reconciliation.md`](../engineering/TR-00-reconciliation.md) §5.
+
+- **D5 — Manual save from term start.** §8 question A1 remains as recorded but is
+  approved: manual first save is allowed from `term.startDate`; only AI
+  generation/regeneration is D1-gated.
+- **D6 — All observed co-occurrence pairs.** §8 unresolved question 4 is
+  resolved: the guardian block shows every nonzero mood × appetite pair; no
+  top-N. Snapshot counts stay complete.
+- **D7 — No undo-send.** Undo follows the actual monthly lifecycle: a
+  single-level editor content restore before send. Sent reports are terminal;
+  no sent → draft transition exists or is added.
+- **D8 — Runtime snapshot validation.** One shared parser validates every
+  persisted `aggregation` read (review, send, overview, workspace, guardian
+  block/share). Invalid snapshots refuse lifecycle actions and render an
+  explicit unavailable state — never a crash.
+- **D9 — Four batch outcomes.** Batch generation distinguishes generated,
+  skipped (already exists), manual creation required (insufficient data) and
+  failed (real error); manual-required is not rendered as a failure.
+- **D10 — Guardian share output.** The share output is the narrative + the
+  persisted quantitative block + as-of date + coverage numerator/denominator
+  with caveat, copied through the established clipboard mechanism (daily
+  report); no new portal or channel.
+
+`MIN_PRESENT_OBSERVATIONS` remains the only unresolved owner decision (TR-01
+measures, owner approves, TR-08 applies).

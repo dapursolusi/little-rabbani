@@ -5,7 +5,7 @@
 - Project: Little Rabbani
 - Type: `feature_slice`
 - Mode: `autonomous`
-- Priority: 5
+- Priority: 6
 - Size: M
 - Cost ceiling: one implementation pass, one correction cycle
 - Branch / worktree: `feat/term-report`
@@ -23,9 +23,9 @@ without replacing the snapshot. A later AI regeneration (TR-08) still works on t
 
 - `src/features/report/kid/termly/services.ts` — `saveTermlyReportNarrative({kidId, termId,
   narrative})`:
-  - Term exists and has started → else `FutureTermReportError`. (A1: manual save is not gated by
-    D1; the workspace UI leads teachers to the final month. This is an assumption, not a re-open
-    of the AI timing rule.)
+  - Term exists and has started → else `FutureTermReportError`. **D5 (approved):** manual save is
+    allowed from term start and is not gated by D1 — only AI generation is. No owner override is
+    pending.
   - No row yet → aggregate (zero-safe), build snapshot, `upsertTermlyReport` with `isEdited: true`.
   - Existing row: sent → `ReportAlreadySentError`; unchanged narrative → return existing (no-op,
     must not flag edits or invalidate review); changed → `updateTermlyReport` with narrative,
@@ -82,14 +82,14 @@ without replacing the snapshot. A later AI regeneration (TR-08) still works on t
 | Domain/data | N/A | — | Approved (spec §3.2, §7.1) | not_applicable |
 | Execution authorization | Yes | Agent | Plan | pending |
 | Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | No | — | Exercised via TR-10/TR-14 | not_applicable |
+| Human acceptance | No | — | Exercised via TR-10A–F / TR-14 | not_applicable |
 
 ## Execution plan and stop conditions
 
 - Dependencies: TR-08 (same `services.ts` / `actions.ts`; avoids concurrent edits to one file).
 - Verification: `bunx vitest run tests/unit/features/report/termly`, typecheck, lint.
-- Stop and ask if: saving an unchanged narrative must still invalidate a review (contract says no);
-  the not-started-term rule for manual save must differ from A1.
+- Stop and ask if: saving an unchanged narrative must still invalidate a review (contract says no).
+  Manual-save timing is settled by D5.
 
 ## Completion
 

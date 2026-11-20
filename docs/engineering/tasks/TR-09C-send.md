@@ -5,7 +5,7 @@
 - Project: Little Rabbani
 - Type: `feature_slice`
 - Mode: `autonomous`
-- Priority: 7
+- Priority: 8
 - Size: S
 - Cost ceiling: one implementation pass, one correction cycle
 - Branch / worktree: `feat/term-report`
@@ -31,20 +31,24 @@ unrefreshed.
   2. `today > term.endDate` (Asia/Jakarta local date) → else `TermNotEndedError`.
   3. Row exists → else `ReportNotFoundError`; sent → `ReportAlreadySentError`.
   4. `reportStatus === reviewed` → else `ReportNotReviewedError`.
-  5. `row.aggregation.period.end === term.endDate` → else `TermlySnapshotStaleError` (D2).
-  6. Narrative non-empty (defense in depth; review already enforced it).
-  7. `updateTermlyReport` with `reportStatus: sent`, `sentAt: new Date()`, `sentBy`.
+  5. Parse the persisted snapshot with `parseTermlyReportSnapshot` (TR-05A) → invalid →
+     `TermlySnapshotInvalidError` (no write).
+  6. `snapshot.period.end === term.endDate` → else `TermlySnapshotStaleError` (D2).
+  7. Narrative non-empty (defense in depth; review already enforced it).
+  8. `updateTermlyReport` with `reportStatus: sent`, `sentAt: new Date()`, `sentBy`.
 - `src/features/report/kid/termly/actions.ts` — `sendTermlyReport` action (owner gate; `sentBy`
   from the session id, never client input).
 - Tests: sends reviewed + complete snapshot after term end; refuses before term end; refuses
-  preliminary snapshot (`period.end < term.endDate`); refuses unreviewed; refuses already sent;
-  records the session user as `sentBy`.
+  preliminary snapshot (`period.end < term.endDate`); refuses invalid snapshot; refuses unreviewed;
+  refuses already sent; records the session user as `sentBy`.
 
 ### Explicitly out of scope
 
-- Undo/reopen after send (sent is immutable — same as monthly; no undo path exists monthly either).
+- Undo/reopen after send — **no undo-send exists** in the reference implementation (TR-00A D7,
+  reconciliation §5.1): monthly has no sent→draft transition and the repository refuses sent
+  writes. Sent remains terminal.
 - Refresh/regenerate (TR-09D / TR-08 — the error message points the teacher there).
-- UI (TR-10 shows the buttons and disabled reasons).
+- UI (TR-10D shows the buttons and disabled reasons).
 
 ## Existing evidence and context
 
@@ -64,6 +68,8 @@ unrefreshed.
 - [ ] Before term end: `TermNotEndedError`, no write.
 - [ ] Reviewed but preliminary snapshot (`period.end < term.endDate`): `TermlySnapshotStaleError`,
       no write.
+- [ ] Invalid persisted snapshot: `TermlySnapshotInvalidError`, no write (invalid is checked
+      before the period comparison).
 - [ ] Unreviewed: `ReportNotReviewedError`; already sent: `ReportAlreadySentError`.
 - [ ] `sentBy` always comes from the session, never from the action input (test asserts a spoofed
       input is ignored).
@@ -90,20 +96,21 @@ unrefreshed.
 | UX | N/A | — | No UI | not_applicable |
 | Execution authorization | Yes | Agent | Plan | pending |
 | Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | No | — | Exercised via TR-10/TR-14 | not_applicable |
+| Human acceptance | No | — | Exercised via TR-10A–F / TR-14 | not_applicable |
 
 ## Execution plan and stop conditions
 
 - Dependencies: TR-09B (same service/action files; review must exist for the guard to mean
-  anything).
+  anything), TR-05A (snapshot parser).
 - Verification: `bunx vitest run tests/unit/features/report/termly`, typecheck, lint.
-- Stop and ask if: the guard order between `TermNotEndedError` and `TermlySnapshotStaleError` must
-  differ from the order above (both can apply; order determines the message a teacher sees).
+- Stop and ask if: the guard order between `TermNotEndedError`, `TermlySnapshotInvalidError` and
+  `TermlySnapshotStaleError` must differ from the order above (all can apply; order determines the
+  message a teacher sees, and TR-10D mirrors this exact order).
 
 ## Completion
 
 - Status:
 - Delivery evidence:
 - Human verification handoff: none beyond TR-10.
-- Working-memory update: send built; TR-10 executable after TR-09D.
+- Working-memory update: send built; TR-10D executable after TR-09D.
 - Next action: TR-09D.

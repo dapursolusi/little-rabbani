@@ -5,7 +5,7 @@
 - Project: Little Rabbani
 - Type: `feature_slice`
 - Mode: `gated` (blocked on the TR-01 owner approval for the volume floor)
-- Priority: 4
+- Priority: 5
 - Size: M
 - Cost ceiling: one implementation pass, one correction cycle
 - Branch / worktree: `feat/term-report`
@@ -67,6 +67,9 @@ tier eligibility, and sent-immutability.
   `updateTermlyReport` (sent-immutable at SQL level).
 - Aggregation contract (accepted): `aggregateTermlyReport`, `buildTermlyReportSnapshot`,
   `eligibilityTier` in `src/features/report/kid/termly/aggregation.ts`.
+- Snapshot parser: `parseTermlyReportSnapshot` (TR-05A) — the tier read for review/send comes
+  from the validated snapshot; generation itself computes the tier from this call's live
+  aggregation (the snapshot does not exist yet).
 - DCR read reuse: `dcrService.getDcrsWithObservationsByKidAndMonth` (`src/features/daily-class-report/services/dcr.ts:50`)
   — resolves the live enrollment class itself.
 - Kid basic info: `kidService.getKidBasicInfo` (used by monthly aggregation).
@@ -112,7 +115,7 @@ tier eligibility, and sent-immutability.
 | UX | N/A | — | No UI in this slice | not_applicable |
 | Execution authorization | Yes | Agent | Plan below | pending |
 | Quality evidence | Yes | Agent | Tests, typecheck | pending |
-| Human acceptance | No | — | Exercised via TR-10/TR-14 | not_applicable |
+| Human acceptance | No | — | Exercised via TR-10A–F / TR-14 | not_applicable |
 
 ## Execution plan and stop conditions
 
