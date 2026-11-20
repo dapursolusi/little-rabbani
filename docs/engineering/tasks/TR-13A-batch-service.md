@@ -19,11 +19,16 @@ outcomes so the client can render each truthfully:
 | --- | --- | --- |
 | **generated** | A new report was created | `success: true` |
 | **skipped** | A report already exists (including a concurrent winner); nothing was overwritten | `success: false`, `error.type: 'conflict'` |
-| **manual required** | AI generation is not possible for this child because the evidence is insufficient (manual tier, no DCRs, generation window closed) — the teacher can still write the report by hand | `success: false`, `error.type: 'insufficient'` |
+| **manual required** | AI generation is not possible for this child because the evidence is insufficient (manual tier, no DCRs, generation window not yet open) — the teacher can still write the report by hand | `success: false`, `error.type: 'insufficient'` |
 | **failed** | A real error (provider failure, unexpected) | `success: false`, `error.type: 'internal'` or the standard message |
 
 "Manual required" is not a failure: the child is reportable manually, and the client must not
 offer a retry that will fail identically.
+
+`FutureTermReportError` (term not started) is **not** a manual-required case: TR-09A refuses
+manual save for a not-started term too, so nothing is reportable yet. It is a guard error and
+falls through to `handleActionError` (failed); it is unreachable from the list anyway, since
+candidates require an open generation window.
 
 ## Scope
 
@@ -42,9 +47,10 @@ offer a retry that will fail identically.
 - `src/features/report/kid/termly/actions.ts` — `generateTermlyReportForBatch` action: owner gate,
   `parseInput`, and an explicit outcome mapping (the only place the mapping lives):
   - `ReportAlreadyExistsError` → `{ success: false, message, error: { type: 'conflict' } }`;
-  - `TermlyInsufficientCoverageError` | `NoDcrsError` | `TermlyGenerationNotOpenError` |
-    `FutureTermReportError` → `{ success: false, message, error: { type: 'insufficient' } }`;
-  - everything else → `handleActionError(error)`.
+  - `TermlyInsufficientCoverageError` | `NoDcrsError` | `TermlyGenerationNotOpenError` →
+    `{ success: false, message, error: { type: 'insufficient' } }`;
+  - everything else (including `FutureTermReportError`, which manual creation cannot bypass
+    either) → `handleActionError(error)`.
 - Tests: skips when a row exists without calling the provider (conflict); lost race → conflict;
   manual tier / zero DCRs / pre-open date map to `insufficient` (**asserted per error class**);
   provider failure maps to failed; successful insert writes narrative + snapshot together

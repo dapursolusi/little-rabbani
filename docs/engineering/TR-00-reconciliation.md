@@ -232,8 +232,9 @@ Removed claims the read model cannot support:
 
 - TR-13A defines four outcomes and the exact action-result mapping; a minimal approved contract
   extension adds `'insufficient'` to `ActionError` (the only place the mapping lives).
-- Insufficient = `TermlyInsufficientCoverageError` | `NoDcrsError` | `TermlyGenerationNotOpenError`
-  | `FutureTermReportError`.
+- Insufficient = `TermlyInsufficientCoverageError` | `NoDcrsError` | `TermlyGenerationNotOpenError`.
+  TR-00B removed `FutureTermReportError` from this set: a not-started term also refuses manual
+  save (TR-09A), so it is not manual-required and falls through to the failed path.
 - TR-13B renders generated / skipped / manual required (with workspace link, no retry) / failed
   (retry); tests cover one fixture per outcome and assert manual ≠ failure.
 

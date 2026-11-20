@@ -1,7 +1,10 @@
 # Spec: Termly Report V1 (Chunk A — contract, rev. 2)
 
-Status: **proposed** — schema shape in §7 needs owner approval before Chunk B.
-Investigation only; no source changes made.
+Status: **contract approved** — schema shape (§7) approved and implemented in Chunk B
+(2026-11-18); the branch migration is generated once in TR-14. The contract is amended by
+Rev. 3 (D1–D4) and Rev. 4 (D5–D10). `MIN_PRESENT_OBSERVATIONS` is the only pending owner
+decision (§8). Execution source of truth:
+[`docs/engineering/SEQUENTIAL_BACKLOG.md`](../engineering/SEQUENTIAL_BACKLOG.md).
 
 Rev. 2 applies owner decisions: guardian-facing quantitative block, mood×appetite
 co-occurrence, renamed capture coverage, dual eligibility gate, persisted
@@ -190,9 +193,10 @@ appearance — compact, from the same rows.
 ## 3. Data completeness & eligibility (A4)
 
 Eligibility has **two independent gates**: capture percentage and absolute
-observed volume. Both are evaluated at generation and review time; the tier is
-not persisted as a lifecycle state (it is recorded inside the snapshot for
-audit, §7).
+observed volume. Generation evaluates both from live aggregated evidence and
+persists the resulting tier inside the snapshot (§7.1); the tier is not a
+lifecycle state. Review validates the snapshot and reads the persisted tier; it
+does **not** recompute eligibility (D4).
 
 ```
 capturePercent = §2.3
@@ -205,12 +209,17 @@ presentDays    = §2.2   // usable qualitative/quantitative evidence exists only
 | `capture ≥ 50` **and** `presentDays ≥ MIN_PRESENT_OBSERVATIONS`           | `assisted` | AI generation enabled; draft flagged; **review refused server-side until `is_edited = true`** |
 | otherwise (incl. zero observations)                                       | `manual`   | AI generation refused; teacher writes narrative manually                                   |
 
-`MIN_PRESENT_OBSERVATIONS` is **not set in this revision**. Owner decision:
-do not invent an arbitrary minimum sample size without examining available data.
-Chunk B includes a read-only analysis of real per-kid term volumes (dev
-database, no writes) and proposes a value; the owner confirms it before Chunk C.
-Until it is set, the volume gate is disabled and only the percentage gates apply
-— stated as a known gap, not silently dropped.
+Server-side edit-before-review for the assisted tier is approved (former §8
+question 3): the review gate reads the persisted snapshot tier, with no
+recomputation (D4).
+
+`MIN_PRESENT_OBSERVATIONS` is **not set in this revision** — it remains the only
+pending owner decision. Do not invent an arbitrary minimum sample size without
+examining available data: Chunk B measured dev volumes (§10, provisional
+recommendation 10), TR-01 re-measures against real term data, and the owner
+approves the value, which TR-08 applies. Until it is set, the volume gate is
+disabled and only the percentage gates apply — stated as a known gap, not
+silently dropped.
 
 Thresholds live in `src/features/report/kid/termly/constants.ts`
 (`TERMLY_COVERAGE = { FULL_MIN: 75, ASSISTED_MIN: 50 }`,
@@ -230,6 +239,11 @@ Send guard: new `TermNotEndedError` ("Batch belum berakhir…"), server-side in
 final month is expected; the UI should prompt regeneration after term end so the
 snapshot includes the closing days (regeneration stays allowed until sent).
 
+**Superseded by Rev. 3/Rev. 4:** D1 opens generation/regeneration on the later of
+`term.startDate` and the first day of the month containing `term.endDate`; D2 adds the
+full-term-snapshot requirement to Send; D5 keeps manual first save from `term.startDate`.
+The table above is preserved as the original timing decision.
+
 ### 3.2 Guard order (generation)
 
 1. Term exists and has started → else `FutureTermReportError` (new class).
@@ -237,6 +251,9 @@ snapshot includes the closing days (regeneration stays allowed until sent).
 3. `dcrOpportunityDays > 0` → else `NoDcrsError({term:true})` (existing shape).
 4. Tier `manual` → `TermlyInsufficientCoverageError` (new class).
 5. Otherwise generate.
+
+(TR-08 additionally inserts the D1 generation-window guard after step 1; manual save
+skips the DCR/coverage guards per §3.2, and its timing is settled by D5.)
 
 Manual save (`saveTermlyReportNarrative`) skips 3–4: a teacher may write a report
 for a child with no observations (long absence). Intentional divergence from
@@ -378,7 +395,7 @@ updates (1 line).
 
 ---
 
-## 7. Persistence — schema shape (needs approval)
+## 7. Persistence — schema shape (approved; implemented in Chunk B)
 
 One row per `(kid, term)`. Own enum so the monthly table is not coupled to a
 second consumer. **Snapshot column added** (decision 5): the deterministic
@@ -476,22 +493,29 @@ else in the table changes; no existing table is altered; no backfill (new table)
 6. Snapshot is the authority for the guardian block; teacher UI shows live data.
    They can differ after post-generation observation edits (within the 7-day
    window) — the as-of date surfaces this.
-7. `MIN_PRESENT_OBSERVATIONS` is unset until the Chunk B data review; until
-   then eligibility applies the percentage gates only.
+7. `MIN_PRESENT_OBSERVATIONS` remains `null` until TR-01 measures real term
+   volumes and the owner approves a value; until then eligibility applies the
+   percentage gates only.
 8. Deleting a term cascades its termly reports (same as monthly).
 
-**Unresolved — need owner input**
+**Owner questions — status**
 
-| # | Question                                                                 | Recommendation                                       |
-| - | ------------------------------------------------------------------------ | ---------------------------------------------------- |
-| 1 | Approve §7 table shape (now incl. `aggregation jsonb`)?                   | yes                                                  |
-| 2 | Absolute volume floor value — confirm after Chunk B distribution review?  | decide from measured distribution, not guessed       |
-| 3 | Assisted tier: enforce edit-before-review server-side?                    | yes (one recompute on review)                        |
-| 4 | Guardian block: show all observed co-occurrence pairs, or a deterministic top-N? | decide in Chunk D with real data; counts stay complete in the snapshot |
+| #      | Question                                                             | Status                                                                                                     |
+| ------ | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 1      | Approve §7 table shape (now incl. `aggregation jsonb`)?               | **Resolved** — approved and implemented in Chunk B; migration generation deferred to TR-14.                |
+| 2      | Absolute volume floor value (`MIN_PRESENT_OBSERVATIONS`)?             | **Pending — the only open owner decision.** TR-01 measures, the owner approves, TR-08 applies; the gate stays disabled meanwhile. |
+| 3      | Assisted tier: enforce edit-before-review server-side?               | **Resolved — approved,** reading the persisted snapshot tier with no recomputation (D4).                    |
+| 4 (A2) | Guardian block: all observed co-occurrence pairs, or a top-N?        | **Resolved by D6** — every nonzero pair; no top-N.                                                         |
+| 5 (A1) | Manual first save timing before the final month?                     | **Resolved by D5** — allowed from `term.startDate`; only AI generation/regeneration is D1-gated.           |
 
 ---
 
-## 9. Recommended implementation sequence
+## 9. Recommended implementation sequence (historical — superseded)
+
+**Superseded.** The execution source of truth is
+[`docs/engineering/SEQUENTIAL_BACKLOG.md`](../engineering/SEQUENTIAL_BACKLOG.md), which carries the
+21-slice campaign (TR-01 … TR-14, including TR-05A and the TR-10A–TR-10F split). The chunk plan
+below is preserved as the original decomposition.
 
 - **Chunk B — data layer:** schema + migration (after approval), constants
   (incl. placeholder `MIN_PRESENT_OBSERVATIONS`), types, `aggregation.ts` +

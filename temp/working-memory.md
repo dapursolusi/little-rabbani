@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-20 (TR-00 termly campaign planned)
+Last updated: 2026-11-20 (TR-00A corrections)
 
 ## 1. Project Status
 
@@ -31,7 +31,9 @@ Last updated: 2026-11-20 (TR-00 termly campaign planned)
 
 - **MVP:** Shipped to `main` (PR #102, squash `7b22295`).
 - **Built:** Generation (single + batch), editor, preview, save/review/send/undo lifecycle, regeneration guards, class overview, kid page single-read, enrollment-aware month picker, kid client split into `client.tsx` / `report-panel.tsx` / `narrative-preview.tsx`. 15 test files — best-covered area in repo.
-- **Deferred:** Human smoke test (generate → edit → undo → review → send) still pending; persistence edge cases, rate limiting (see NEXT).
+- **Deferred:** Human smoke test (generate → edit → undo → review → send) still pending — "undo"
+  restores unsaved editor content; it does not undo a sent report. Persistence edge cases, rate
+  limiting (see NEXT).
 - **Won't Have:** [Explicit exclusions]
 
 #### 5. Termly Report
@@ -39,12 +41,12 @@ Last updated: 2026-11-20 (TR-00 termly campaign planned)
 - **MVP:** Contract specified (`docs/specs/009-termly-report-v1.md`); **Chunk B (data layer) implemented 2026-11-18**; **campaign planned 2026-11-20 (TR-00) and corrected 2026-11-20 (TR-00A)**, not yet migrated/applied.
 - **Built:** `/dashboard/report/term` page resolves term + class scope via `resolveReportPageContext` (shared with the monthly page); `TermAndClassSessionSelector`; `SelectTermMessage` empty state. `ClassSessionSelector` defaults to `all`.
   - Chunk B: `termly_report_status` enum + `termly_kid_report` table with `aggregation jsonb NOT NULL` and the 4 spec indexes (schema in `src/db/schema/report.ts`; **synced via `db:push`, no migration file — per `docs/patterns/database.md`, `db:generate` runs once at PR time**); `termly/constants.ts`, `termly/types.ts` (`TermlyReportEvidence`, `TermlyReportSnapshot`, tier/co-occurrence/patterns/runs), pure `termly/aggregation.ts` (`termWindow`, `eligibilityTier`, `aggregateTermlyReport`, `buildTermlyReportSnapshot`), `termly/repositories.ts` (find, insert-if-missing revive-only, upsert-that-refuses-sent, narrative-only update), 38 unit tests + `tests/helpers/termly-report-store.ts`.
-  - TR-00 reconciliation (2026-11-20): TR-02/03/05 **accepted**; TR-06 merged into TR-08; all 14 remaining slices have packets. Campaign plan: `docs/engineering/SEQUENTIAL_BACKLOG.md`; report: `docs/engineering/TR-00-reconciliation.md`.
+  - TR-00 reconciliation (2026-11-20): TR-02/03/05 **accepted** (schema, aggregation engine, repositories); TR-06 merged into TR-08; the current campaign is **21 slices**, all with packets. Actual status: only the data layer is implemented; every other slice is `packet_ready`. Campaign plan: `docs/engineering/SEQUENTIAL_BACKLOG.md`; report: `docs/engineering/TR-00-reconciliation.md`.
   - TR-00A corrections (2026-11-20, docs only): TR-05A added (shared snapshot parser); TR-10 split into TR-10A–TR-10F; TR-12A/B truthful metrics (no projected eligibility, bulk reads only); TR-13A/B four batch outcomes (+`'insufficient'` ActionError literal, approved); TR-11B now includes guardian clipboard share; TR-09D `isEdited` = teacher-authored OR teacher-edited. **No undo-send exists** in the monthly reference (its "undo" is a single-level editor restore) — none added; sent stays terminal. Also: monthly has no copy/share; the established share is the daily report's clipboard copy.
 - **Contract decided (rev. 2):** 4 top-level narrative sections (school/home recommendations are subsections); guardian-facing deterministic quantitative block rendered from snapshot, separate from AI text; deterministic mood×appetite co-occurrence counts (no inference); **observation capture coverage** (kid observation days / recorded DCR days — not term coverage); eligibility = percentage gate (75/50) **and** absolute present-day floor; `aggregation jsonb` snapshot persisted at generation and replaced on regeneration; generation allowed during final month, sending blocked until term ends.
 - **Rev. 3 decisions (2026-11-20):** D1 generation opens the month containing `term.endDate` (not term start); D2 send requires `period.end === term.endDate` (full-term snapshot); D3 snapshot replacement invalidates review, evidence refresh preserves narrative; D4 review tier read from persisted snapshot. **Rev. 4 (TR-00A):** D5 manual save from term start approved; D6 all nonzero co-occurrence pairs approved; D7 no undo-send (sent terminal); D8 shared runtime snapshot parser (TR-05A); D9 four batch outcomes; D10 guardian clipboard share output. Spec appendix has the full text.
 - **Open decisions:** only `MIN_PRESENT_OBSERVATIONS` remains `null` — TR-01 re-measures, owner approves, TR-08 applies. A1/A2 are closed (D5/D6).
-- **Deferred:** Chunk C onward — AI prompt/output schema/format, lifecycle actions (`TermNotEndedError`), editor, pages, list, batch generation, `generateReportModel` move to `report/ai/model.ts`; migration generation to TR-14.
+- **Planned, not implemented:** the 21-slice campaign is fully specified in `docs/engineering/SEQUENTIAL_BACKLOG.md` (packets in `docs/engineering/tasks/`); only the data layer is built. Next: TR-01. Everything from AI layer onward — prompt/output schema/format, lifecycle services/actions, editor, pages, list, batch generation, `generateReportModel` move to `report/ai/model.ts` — is planned there, not yet implemented. Migration generation is TR-14.
 - **Won't Have:** Developmental assessment (DTO leaves an optional extension seam only), co-occurrence/correlation statistics.
 
 #### 6. Term
@@ -72,7 +74,7 @@ Last updated: 2026-11-20 (TR-00 termly campaign planned)
 - **Dashboard page is a stub** (`<div>Dashboard</div>`); 5 pages missing `metadata` (dashboard, term, daily, class-session, registration).
 - **Auth gating in 4 places, no single policy:** proxy route gate (`src/proxy.ts:81`), `requireOwner` inside services, action-level inline (`report/kid/actions.ts:34`), page-level inline (settings pages).
 - **Duplicate confirmation components:** `src/components/confirmation-dialog.tsx` (new, kid client only) vs `src/components/sections/confirm-dialog.tsx:25` (older, month client).
-- **Test coverage uneven:** 33 unit/integration files; **4 failing tests pre-date the termly work** (`tests/unit/app/report/kid/page.test.tsx` ×2 — stale mock; `tests/unit/features/report/month/client.test.tsx` ×2 — child links); zero for class-session, kid-enrollment services, theme; 1 e2e spec (placeholder homepage).
+- **Test coverage uneven:** 33 unit/integration files; **4 failing tests pre-date the termly work** (`tests/unit/app/report/kid/page.test.tsx` ×2 — stale mock; `tests/unit/features/report/month/client.test.tsx` ×2 — child links) and are **out of the Termly campaign scope** — TR-14 fixes them only if termly work introduces a regression or the owner separately authorizes it. Zero tests for class-session, kid-enrollment services, theme; 1 e2e spec (placeholder homepage).
 - **`console.error` in server services** violating logger rule: kid ×4, kid-enrollment ×3, term, class-session.
 - **`src/lib/action/` is singular** — AGENTS.md documents `src/lib/actions/`.
 - **`[id]` route params are not UUID-validated** on any dynamic route; a non-uuid reaches Postgres and 500s on the uuid compare.
@@ -87,12 +89,19 @@ Last updated: 2026-11-20 (TR-00 termly campaign planned)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:**
+**Next action:** TR-01 (read-only observation-volume analysis,
+`docs/engineering/tasks/TR-01-observation-volume.md`) → owner approves
+`MIN_PRESENT_OBSERVATIONS`; then TR-04 → TR-07 → TR-05A → TR-08 → … in the backlog's order.
+The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
+decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. **TR-01 first:** run the read-only observation-volume analysis (`docs/engineering/tasks/TR-01-observation-volume.md`) → owner approves `MIN_PRESENT_OBSERVATIONS`; then TR-04 (UX proposal) → TR-07 → TR-05A → TR-08 → …
-2. Run `bun run db:generate` once in TR-14 (final slice of this branch) to produce the branch's single migration file.
-3. Fix the 4 pre-existing failing tests at branch HEAD (`report/kid/page.test.tsx`, `report/month/client.test.tsx` — stale link expectations; unrelated to Chunk B).
-4. Human smoke test the kid monthly report page: generate → edit → undo → review → send (still pending from PR #102).
+1. TR-01 → find the measured floor and get owner approval.
+2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
+3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
+   content; it does not undo a sent report) → review → send — still pending from PR #102.
+
+Pre-existing test failures (the 4 stale-link/stale-mock tests at branch HEAD) are tracked under
+cross-cutting gaps and are **not** part of this campaign's priorities.
 
 ### NEXT
 
@@ -114,7 +123,7 @@ Monthly reports are live. Termly report is scaffolded (route + shared page conte
 - Maintain existing feature folder conventions.
 - Client composition root: `components/client.tsx`.
 - Prefer responsibility-based extraction over line-count-based extraction.
-- Every completed feature slice requires automated verification, evidence-based review, and human smoke testing.
+- Every completed feature slice requires automated verification and evidence-based review. Human validation (G8) is required only where the slice has runtime/user-visible impact; backend-only slices may record human acceptance as not applicable and are exercised through a dependent UI slice or TR-14.
 - Guardian lives inside `kid` vertical — no standalone guardian module (ADR-0002 identity-only kid, 1 guardian : N kids).
 - Daily report editable only within 7 days (`EDIT_WINDOW_DAYS`); monthly reports immutable once sent.
 - `src/features/report/` is the single report vertical; per-report-type code lives in `report/{kid/monthly,kid/termly,month,term}` and shared pieces in `report/components/` + `report/loaders/` (page context).

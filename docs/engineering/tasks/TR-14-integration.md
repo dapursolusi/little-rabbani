@@ -101,7 +101,8 @@ one child with sparse data.
 
 ## Execution plan and stop conditions
 
-- Dependencies: all previous slices accepted.- Stop and ask if: the generated migration differs from the approved schema; a pre-existing
+- Dependencies: all previous slices accepted.
+- Stop and ask if: the generated migration differs from the approved schema; a pre-existing
   failure blocks the build and its fix is out of scope; the smoke test reveals a contract
   violation (do not patch product behavior silently).
 
