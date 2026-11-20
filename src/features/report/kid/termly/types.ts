@@ -5,7 +5,9 @@ import type {
 } from '@/features/daily-class-report/constants';
 import type { AggregatableObservation } from '@/utils/aggregate';
 
-export type TermlyEligibilityTier = 'full' | 'assisted' | 'manual';
+import type { TermlyEligibilityTier } from './constants';
+
+export type { TermlyEligibilityTier } from './constants';
 
 // —————————— Aggregation input (structural — keeps aggregation pure) ——————————
 

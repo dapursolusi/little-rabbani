@@ -12,13 +12,13 @@ import {
   TERMLY_COVERAGE,
   TERMLY_MIN_RUN_DAYS,
   TERMLY_NOTES_CAP,
+  TermlyEligibilityTier,
 } from './constants';
 import {
   TermlyAggregation,
   TermlyCoOccurrence,
   TermlyCoverage,
   TermlyDcrInput,
-  TermlyEligibilityTier,
   TermlyObservationInput,
   TermlyPatterns,
   TermlyReportSnapshot,

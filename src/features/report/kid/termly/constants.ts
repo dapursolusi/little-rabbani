@@ -18,6 +18,17 @@ export const TERMLY_REPORT_STATUS_LABELS: Record<TermlyReportStatus, string> = {
 
 // —————————— Eligibility ——————————
 
+export const TERMLY_ELIGIBILITY_TIER = {
+  FULL: 'full',
+  ASSISTED: 'assisted',
+  MANUAL: 'manual',
+} as const;
+export type TermlyEligibilityTier =
+  (typeof TERMLY_ELIGIBILITY_TIER)[keyof typeof TERMLY_ELIGIBILITY_TIER];
+export const TERMLY_ELIGIBILITY_TIER_VALUES = Object.values(
+  TERMLY_ELIGIBILITY_TIER
+) as [TermlyEligibilityTier, ...TermlyEligibilityTier[]];
+
 /** Percentage gates (spec §3). The absolute volume gate is separate below. */
 export const TERMLY_COVERAGE = {
   FULL_MIN: 75,

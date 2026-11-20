@@ -103,6 +103,17 @@ export class ReportNotReviewedError extends AppError {
   }
 }
 
+// Termly Kid Report
+
+export class TermlySnapshotInvalidError extends AppError {
+  constructor() {
+    super(
+      'Termly report snapshot is invalid',
+      'Data ringkasan laporan tidak valid. Buat ulang laporan untuk memperbaikinya.'
+    );
+  }
+}
+
 export class FinalMonthUsesTermlyReportError extends AppError {
   constructor() {
     super(
