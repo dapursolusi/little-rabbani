@@ -150,6 +150,7 @@ export function createTermlyReportStore() {
       reportId: string;
       values: Partial<{
         narrative: string;
+        aggregation: TermlyReportSnapshot;
         reportStatus: TermlyReportStatus;
         isEdited: boolean;
         reviewedAt: Date | null;
@@ -160,7 +161,7 @@ export function createTermlyReportStore() {
     }) => {
       const row = rows.find((candidate) => candidate.id === reportId);
       if (!row) return null;
-      // `where: ne(status, 'sent')` — the aggregation is never in `values`.
+      // `where: ne(status, 'sent')` — sent rows refuse every write.
       if (row.reportStatus === TERMLY_REPORT_STATUS.SENT) return null;
       // `where: eq(status, expectedStatus)` — compare-and-set.
       if (expectedStatus && row.reportStatus !== expectedStatus) return null;

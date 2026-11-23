@@ -75,7 +75,7 @@ export default async function MonthlyKidReportPage({
   // Canonicalise the URL so the client always navigates against resolved state.
   if (month !== selectedMonth || termId !== selectedTerm.id) {
     redirect(
-      `/dashboard/report/kid/${kidId}?termId=${selectedTerm.id}&month=${selectedMonth}`
+      `/dashboard/report/kid/${kidId}/monthly?termId=${selectedTerm.id}&month=${selectedMonth}`
     );
   }
 

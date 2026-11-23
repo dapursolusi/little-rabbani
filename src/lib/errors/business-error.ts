@@ -134,6 +134,15 @@ export class TermlySnapshotInvalidError extends AppError {
   }
 }
 
+export class TermlyRegenerateRequiredError extends AppError {
+  constructor() {
+    super(
+      'AI-generated termly report must be regenerated, not refreshed',
+      'Laporan hasil AI perlu dibuat ulang, bukan diperbarui, agar narasi sesuai data terbaru.'
+    );
+  }
+}
+
 export class TermlyReviewRequiresEditError extends AppError {
   constructor() {
     super(

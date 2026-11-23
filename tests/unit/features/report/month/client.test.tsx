@@ -247,7 +247,7 @@ describe('MonthlyReportClient child rows', () => {
 
     const link = screen.getByText('Buka laporan').closest('a');
     expect(link?.getAttribute('href')).toBe(
-      `/dashboard/report/kid/${KID.kidId}?termId=${TERM.id}&month=2026-10`
+      `/dashboard/report/kid/${KID.kidId}/monthly?termId=${TERM.id}&month=2026-10`
     );
   });
 
@@ -266,7 +266,7 @@ describe('MonthlyReportClient child rows', () => {
 
     const link = screen.getByText('Buat laporan').closest('a');
     expect(link?.getAttribute('href')).toBe(
-      `/dashboard/report/kid/${KID.kidId}?termId=${TERM.id}&month=2026-10`
+      `/dashboard/report/kid/${KID.kidId}/monthly?termId=${TERM.id}&month=2026-10`
     );
   });
 

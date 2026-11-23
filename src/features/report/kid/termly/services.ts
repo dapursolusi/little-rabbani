@@ -18,6 +18,7 @@ import {
   TermNotEndedError,
   TermlyGenerationNotOpenError,
   TermlyInsufficientCoverageError,
+  TermlyRegenerateRequiredError,
   TermlyReviewRequiresEditError,
   TermlySnapshotInvalidError,
   TermlySnapshotStaleError,
@@ -214,6 +215,61 @@ export async function saveTermlyReportNarrative({
   if (!report) throw new ReportAlreadySentError();
 
   return { report, changed: true };
+}
+
+/**
+ * Post-term evidence refresh (TR-09D, D3): recompute the snapshot over the
+ * complete term while preserving the teacher-authored narrative. Only an
+ * `isEdited` report qualifies — its narrative is the teacher's text, so it no
+ * longer depends on the old evidence. An unedited AI draft must be
+ * regenerated instead, because its narrative was derived from that evidence.
+ * Refresh invalidates a prior review.
+ */
+export async function refreshTermlyReportEvidence({
+  kidId,
+  termId,
+}: TermlyReportParams) {
+  const today = getLocalDateString();
+  const term = await termService.getTermById(termId);
+
+  // Refresh exists to catch the numbers up after the window closes.
+  if (!term || today <= term.endDate) throw new TermNotEndedError();
+
+  const existing = await reportRepo.findTermlyReportRow({ kidId, termId });
+  if (!existing) throw new ReportNotFoundError();
+  if (existing.reportStatus === TERMLY_REPORT_STATUS.SENT) {
+    throw new ReportAlreadySentError();
+  }
+
+  // Manual (`isEdited`) narratives qualify; unedited AI drafts do not.
+  if (!existing.isEdited) throw new TermlyRegenerateRequiredError();
+
+  // Post-term the window is the full term; zero DCRs aggregate to zeros.
+  const window = termWindow(term, today)!;
+  const dcrs = await dcrService.getDcrsWithObservationsByKidAndMonth({
+    kidId,
+    termId,
+    startDate: window.start,
+    endDate: window.end,
+  });
+  const aggregation = aggregateTermlyReport({ dcrs, term, today });
+
+  const report = await reportRepo.updateTermlyReport({
+    reportId: existing.id,
+    values: {
+      aggregation: buildTermlyReportSnapshot({
+        aggregation,
+        term,
+        aggregatedAt: new Date().toISOString(),
+      }),
+      // Refresh invalidates a prior review; the narrative is untouched.
+      reportStatus: TERMLY_REPORT_STATUS.DRAFT,
+      reviewedAt: null,
+    },
+  });
+  if (!report) throw new ReportAlreadySentError();
+
+  return report;
 }
 
 /**

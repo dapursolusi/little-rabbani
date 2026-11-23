@@ -151,8 +151,9 @@ export async function upsertTermlyReport({
 // Update
 
 /**
- * Narrative-only update. The snapshot is intentionally not part of `values`:
- * an edit records the evidence behind the draft, not the latest data (§7.1).
+ * Field update. Narrative edits do not pass `aggregation` — an edit records
+ * the evidence behind the draft, not the latest data (§7.1). Only the
+ * post-term evidence refresh (TR-09D) replaces it, preserving the narrative.
  */
 export async function updateTermlyReport({
   reportId,
@@ -162,6 +163,7 @@ export async function updateTermlyReport({
   reportId: string;
   values: Partial<{
     narrative: string;
+    aggregation: TermlyReportSnapshot;
     reportStatus: TermlyReportStatus;
     isEdited: boolean;
     reviewedAt: Date | null;

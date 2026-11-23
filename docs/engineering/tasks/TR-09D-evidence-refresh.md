@@ -105,8 +105,8 @@ narrative was derived from the earlier evidence and must be regenerated with it.
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: complete (2026-11-23)
+- Delivery evidence: `refreshTermlyReportEvidence` service + owner-gated action; `TermlyRegenerateRequiredError`; `updateTermlyReport` accepts `aggregation`; `tests/integration/report/termly/refresh-lifecycle.test.ts` (8 tests). Termly suite 128/128 green, typecheck clean, lint 0 errors. Full suite 477/477 — also fixed 4 branch-introduced red tests from the report-route move (stale mock export in `tests/unit/app/report/kid/page.test.tsx`, stale `/monthly` href/redirect assertions).
 - Human verification handoff: none beyond TR-10.
 - Working-memory update: refresh built; TR-10E executable.
 - Next action: TR-10A (after TR-04 UX approval).

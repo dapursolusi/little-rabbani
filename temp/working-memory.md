@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-23 (TR-09C send complete; next TR-09D)
+Last updated: 2026-11-23 (TR-09D evidence refresh complete; next TR-10D)
 
 ## 1. Project Status
 
@@ -74,7 +74,7 @@ Last updated: 2026-11-23 (TR-09C send complete; next TR-09D)
 - **Dashboard page is a stub** (`<div>Dashboard</div>`); 5 pages missing `metadata` (dashboard, term, daily, class-session, registration).
 - **Auth gating in 4 places, no single policy:** proxy route gate (`src/proxy.ts:81`), `requireOwner` inside services, action-level inline (`report/kid/actions.ts:34`), page-level inline (settings pages).
 - **Duplicate confirmation components:** `src/components/confirmation-dialog.tsx` (new, kid client only) vs `src/components/sections/confirm-dialog.tsx:25` (older, month client).
-- **Test coverage uneven:** 33 unit/integration files; **4 failing tests pre-date the termly work** (`tests/unit/app/report/kid/page.test.tsx` ×2 — stale mock; `tests/unit/features/report/month/client.test.tsx` ×2 — child links) and are **out of the Termly campaign scope** — TR-14 fixes them only if termly work introduces a regression or the owner separately authorizes it. Zero tests for class-session, kid-enrollment services, theme; 1 e2e spec (placeholder homepage).
+- **Test coverage uneven:** 46 unit/integration files; full suite green (477/477 as of TR-09D). Zero tests for class-session, kid-enrollment services, theme; 1 e2e spec (placeholder homepage).
 - **`console.error` in server services** violating logger rule: kid ×4, kid-enrollment ×3, term, class-session.
 - **`src/lib/action/` is singular** — AGENTS.md documents `src/lib/actions/`.
 - **`[id]` route params are not UUID-validated** on any dynamic route; a non-uuid reaches Postgres and 500s on the uuid compare.
@@ -89,7 +89,17 @@ Last updated: 2026-11-23 (TR-09C send complete; next TR-09D)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-09D (post-term evidence refresh), then TR-10D (review/send UI).
+**Next action:** TR-10D (review/send UI).
+**TR-09D evidence refresh complete 2026-11-23:** `refreshTermlyReportEvidence` (post-term only;
+row exists, not sent, `isEdited === true` else `TermlyRegenerateRequiredError`; aggregates full
+term; replaces `aggregation` + `aggregatedAt`, resets to `draft`/`reviewedAt: null`; narrative
+untouched). `updateTermlyReport` gained `aggregation` in `values` (only the refresh path passes
+it); in-memory store updated. Owner-gated action. 8 lifecycle tests; termly suite 128/128 green,
+typecheck clean, lint 0 errors. Full suite 477/477 (the 4 previously red tests were branch-caused
+by the route move — stale mock export + stale `/monthly` link and redirect — and are fixed on this
+branch; they were mislabeled pre-existing). Known limitation: refresh reads DCRs through
+`getDcrsWithObservationsByKidAndMonth`, so a kid whose enrollment was removed after term end cannot
+refresh (`KidNotEnrolledError`).
 **TR-09C send complete 2026-11-23:** `markTermlyReportSent` enforces the packet guard order
 (unknown term → `ReportNotFoundError`; `today <= term.endDate` → `TermNotEndedError`; missing →
 `ReportNotFoundError`; sent → `ReportAlreadySentError`; not reviewed → `ReportNotReviewedError`;

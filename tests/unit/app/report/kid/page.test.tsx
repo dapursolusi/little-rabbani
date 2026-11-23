@@ -22,7 +22,7 @@ vi.mock('@/features/report/kid/monthly/services', () => ({
   getKidMonthlyReportPage: mocks.getKidMonthlyReportPage,
 }));
 vi.mock('@/features/report/kid/monthly/components/client', () => ({
-  default: () => null,
+  MonthlyKidReportClient: () => null,
 }));
 
 const KID_ID = 'b3c1d2e4-0000-4000-8000-000000000001';
@@ -115,7 +115,7 @@ describe('KidReportPage read wiring', () => {
     );
 
     expect(vi.mocked(redirect)).toHaveBeenCalledWith(
-      `/dashboard/report/kid/${KID_ID}?termId=${TERM.id}&month=2026-09`
+      `/dashboard/report/kid/${KID_ID}/monthly?termId=${TERM.id}&month=2026-09`
     );
   });
 
