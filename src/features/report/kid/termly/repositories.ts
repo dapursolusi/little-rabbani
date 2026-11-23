@@ -157,6 +157,7 @@ export async function upsertTermlyReport({
 export async function updateTermlyReport({
   reportId,
   values,
+  expectedStatus,
 }: {
   reportId: string;
   values: Partial<{
@@ -167,6 +168,12 @@ export async function updateTermlyReport({
     sentAt: Date | null;
     sentBy: string | null;
   }>;
+  /**
+   * Compare-and-set: only update while the row still holds this status. Send
+   * passes `reviewed` so a concurrent narrative save (which reverts to draft,
+   * D3) cannot be overtaken by a stale read.
+   */
+  expectedStatus?: TermlyReportStatus;
 }) {
   const [report] = await db
     .update(termlyKidReport)
@@ -176,7 +183,10 @@ export async function updateTermlyReport({
     .where(
       and(
         eq(termlyKidReport.id, reportId),
-        ne(termlyKidReport.reportStatus, TERMLY_REPORT_STATUS.SENT)
+        ne(termlyKidReport.reportStatus, TERMLY_REPORT_STATUS.SENT),
+        expectedStatus
+          ? eq(termlyKidReport.reportStatus, expectedStatus)
+          : undefined
       )
     )
     .returning(termlyReportReturning);

@@ -23,9 +23,10 @@ const saveInputSchema = generateInputSchema.extend({
 /**
  * Server-side authorization for every termly-report mutation. Server Actions
  * are directly callable, so the proxy's route guard is not enough on its own.
- * Reports are owner-only (mirrors ROLE_ROUTES in proxy.ts).
+ * Reports are owner-only (mirrors ROLE_ROUTES in proxy.ts). The session's user
+ * id is also the trusted source for `sentBy`.
  */
-async function requireReportEditor(): Promise<ActionResult<undefined>> {
+async function requireReportEditor(): Promise<ActionResult<string>> {
   const session = await auth.api.getSession({ headers: await headers() });
 
   if (!session) {
@@ -42,7 +43,7 @@ async function requireReportEditor(): Promise<ActionResult<undefined>> {
     };
   }
 
-  return { success: true as const, data: undefined };
+  return { success: true as const, data: session.user.id };
 }
 
 export async function generateTermlyReport(input: unknown) {
@@ -102,6 +103,29 @@ export async function saveTermlyReportNarrative(input: unknown) {
       message: changed
         ? 'Laporan berhasil disimpan'
         : 'Tidak ada perubahan untuk disimpan',
+    };
+  } catch (error) {
+    return handleActionError(error);
+  }
+}
+
+export async function sendTermlyReport(input: unknown) {
+  const session = await requireReportEditor();
+  if (!session.success) return session;
+
+  try {
+    const parsed = parseInput({ input, schema: generateInputSchema });
+    if (!parsed.success) return parsed;
+
+    const report = await termlyReportService.markTermlyReportSent({
+      ...parsed.data,
+      // Never trust a client-supplied sender id.
+      sentBy: session.data,
+    });
+    return {
+      success: true as const,
+      data: report,
+      message: 'Laporan berhasil dikirim',
     };
   } catch (error) {
     return handleActionError(error);

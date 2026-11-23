@@ -107,6 +107,24 @@ export class ReportNotReviewedError extends AppError {
 
 // Termly Kid Report
 
+export class TermNotEndedError extends AppError {
+  constructor() {
+    super(
+      'Term has not ended yet',
+      'Batch belum berakhir. Laporan dapat dikirim setelah batch selesai.'
+    );
+  }
+}
+
+export class TermlySnapshotStaleError extends AppError {
+  constructor() {
+    super(
+      'Termly report snapshot does not cover the full term',
+      'Data laporan belum mencakup seluruh periode batch. Perbarui atau buat ulang laporan sebelum mengirim.'
+    );
+  }
+}
+
 export class TermlySnapshotInvalidError extends AppError {
   constructor() {
     super(

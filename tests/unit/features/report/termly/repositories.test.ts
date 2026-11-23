@@ -203,6 +203,18 @@ describe('termly report repository', () => {
     );
   });
 
+  it('a send compare-and-set only matches a still-reviewed row', async () => {
+    await updateTermlyReport({
+      reportId: 'report-1',
+      values: { reportStatus: 'sent', sentAt: new Date(), sentBy: 'owner-1' },
+      expectedStatus: 'reviewed',
+    });
+
+    const where = sqlOf(calls.update[0].where);
+    expect(where).toContain('"termly_kid_report"."report_status" <> $2');
+    expect(where).toContain('"termly_kid_report"."report_status" = $3');
+  });
+
   it('returns null when the write is refused (sent row)', async () => {
     calls.returningRow = undefined as unknown;
 

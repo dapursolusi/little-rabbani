@@ -145,6 +145,7 @@ export function createTermlyReportStore() {
     updateTermlyReport: async ({
       reportId,
       values,
+      expectedStatus,
     }: {
       reportId: string;
       values: Partial<{
@@ -155,11 +156,14 @@ export function createTermlyReportStore() {
         sentAt: Date | null;
         sentBy: string | null;
       }>;
+      expectedStatus?: TermlyReportStatus;
     }) => {
       const row = rows.find((candidate) => candidate.id === reportId);
       if (!row) return null;
       // `where: ne(status, 'sent')` — the aggregation is never in `values`.
       if (row.reportStatus === TERMLY_REPORT_STATUS.SENT) return null;
+      // `where: eq(status, expectedStatus)` — compare-and-set.
+      if (expectedStatus && row.reportStatus !== expectedStatus) return null;
       Object.assign(row, values);
       return project(row);
     },

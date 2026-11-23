@@ -14,10 +14,13 @@ import {
   ReportAlreadySentError,
   ReportEmptyError,
   ReportNotFoundError,
+  ReportNotReviewedError,
+  TermNotEndedError,
   TermlyGenerationNotOpenError,
   TermlyInsufficientCoverageError,
   TermlyReviewRequiresEditError,
   TermlySnapshotInvalidError,
+  TermlySnapshotStaleError,
 } from '@/lib/errors';
 
 import {
@@ -211,6 +214,73 @@ export async function saveTermlyReportNarrative({
   if (!report) throw new ReportAlreadySentError();
 
   return { report, changed: true };
+}
+
+/**
+ * Mark a reviewed report as sent — the terminal transition. Guard order is
+ * fixed by TR-09C and mirrored by TR-10D's disabled reasons: term ended →
+ * row mutable → reviewed → snapshot valid → snapshot covers the full term →
+ * narrative non-empty (defense in depth).
+ * Rejecting a preliminary final-month snapshot (D2) is the reason refresh
+ * (TR-09D) and regeneration (TR-08) exist.
+ */
+export async function markTermlyReportSent({
+  kidId,
+  termId,
+  sentBy,
+}: TermlyReportParams & { sentBy: string }) {
+  const term = await termService.getTermById(termId);
+  if (!term) throw new ReportNotFoundError();
+
+  // Send is only meaningful once the term's evidence window is closed.
+  if (getLocalDateString() <= term.endDate) throw new TermNotEndedError();
+
+  const existing = await reportRepo.findTermlyReportRow({ kidId, termId });
+  if (!existing) throw new ReportNotFoundError();
+  if (existing.reportStatus === TERMLY_REPORT_STATUS.SENT) {
+    throw new ReportAlreadySentError();
+  }
+
+  if (existing.reportStatus !== TERMLY_REPORT_STATUS.REVIEWED) {
+    throw new ReportNotReviewedError();
+  }
+
+  // Parser first: an invalid snapshot has no defined period to compare.
+  const parsed = parseTermlyReportSnapshot(existing.aggregation);
+  if (!parsed.ok) throw new TermlySnapshotInvalidError();
+
+  // D2: a snapshot clipped to the final month's generation day does not cover
+  // the term — the teacher must refresh or regenerate before sending.
+  if (parsed.snapshot.period.end !== term.endDate) {
+    throw new TermlySnapshotStaleError();
+  }
+
+  // Defense in depth: review already enforces a non-empty narrative.
+  if (!existing.narrative?.trim()) throw new ReportEmptyError();
+
+  const report = await reportRepo.updateTermlyReport({
+    reportId: existing.id,
+    values: {
+      reportStatus: TERMLY_REPORT_STATUS.SENT,
+      sentAt: new Date(),
+      sentBy,
+    },
+    // Compare-and-set: a concurrent narrative save reverts the row to draft
+    // (D3); this send must then lose rather than send the new text unreviewed.
+    expectedStatus: TERMLY_REPORT_STATUS.REVIEWED,
+  });
+  // A refused write means the row moved between the read and the write:
+  // another send landed (sent) or an edit reverted the review (draft, D3).
+  // Re-classify so the teacher sees the guard that actually applies.
+  if (!report) {
+    const current = await reportRepo.findTermlyReportRow({ kidId, termId });
+    if (current?.reportStatus === TERMLY_REPORT_STATUS.SENT) {
+      throw new ReportAlreadySentError();
+    }
+    throw new ReportNotReviewedError();
+  }
+
+  return report;
 }
 
 /**
