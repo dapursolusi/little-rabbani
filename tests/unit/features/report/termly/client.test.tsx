@@ -14,6 +14,9 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
+vi.mock('@/features/report/kid/termly/actions', () => ({
+  saveTermlyReportNarrative: vi.fn(),
+}));
 vi.mock('@/contexts/ongoing-term', () => ({
   useOngoingTerm: () => ({ ongoingTerm: null, isLoading: false }),
 }));
@@ -31,7 +34,7 @@ const TERM: Term = {
   isAutoCreated: false,
 };
 
-const KID = { name: 'Aisyah Putri', nickName: 'Aya' };
+const KID = { id: 'k1', name: 'Aisyah Putri', nickName: 'Aya' };
 
 /** 11 present days → clears the 10-present-day floor; all captured → full. */
 const PRESENT_DCRS: TermlyDcrInput[] = Array.from({ length: 11 }, (_, i) => ({

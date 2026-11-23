@@ -89,7 +89,18 @@ Last updated: 2026-11-23 (TR-10A workspace complete; next TR-10B)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-10B (narrative editor + manual save UI).
+**Next action:** TR-10C (AI generation UI).
+**TR-10B narrative editor + manual save complete 2026-11-23:** `TermlyReportPanel` is now a
+client component — Editor/Pratinjau tabs over a `Textarea` (placeholder "Tulis laporan untuk
+orang tua di sini"), `isDirty = narrative !== savedNarrative`, save appears only while dirty and
+is disabled while saving or when the text is empty. `saveTermlyReportNarrative` (TR-09A) wired
+with sonner toasts + `handleActionError` messages; success adopts the returned row (`hasReport`,
+`reportStatus`, `isEdited`, `sentAt`) as the new baseline, then `router.refresh()`. A no-op save
+keeps the edited text dirty so the panel never claims a save. Sent reports render
+`NarrativePreview` only (no tabs, no save). `TermlyKidReportClient` now passes `kidId`/`termId`;
+kid prop type gained `id`. New `report-panel.test.tsx` (7 tests). Full suite 512/512, typecheck
+clean, lint 0 errors. Not done (later slices): undo (TR-10F), generation (TR-10C), review/send
+(TR-10D), refresh (TR-10E).
 **TR-10A page loader + read-only workspace complete 2026-11-23:** `getKidTermlyReportPage`
 (requested term → term containing today → latest ended/ongoing term, **never a future term by
 default**; returns `parseTermlyReportSnapshot` result plus a loader-owned `snapshotInvalid`); real
@@ -175,7 +186,7 @@ are unblocked once TR-05A → TR-08 land.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-07, TR-05A, TR-08, TR-09A/B/C/D and TR-10A **complete** — next **TR-10B** (editor + manual save UI). Remaining UI slices TR-10B–F, TR-11B, TR-12B, TR-13B are unblocked by G3 and by TR-10A's workspace shell.
+1. TR-07, TR-05A, TR-08, TR-09A/B/C/D, TR-10A/B **complete** — next **TR-10C** (generation UI). Remaining UI slices TR-10C–F, TR-11B, TR-12B, TR-13B are unblocked by G3 and by TR-10A's workspace shell.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.

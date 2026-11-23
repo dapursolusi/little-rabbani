@@ -49,7 +49,7 @@ const TIER_MESSAGES: Partial<Record<TermlyEligibilityTier, string>> = {
 };
 
 interface TermlyKidReportClientProps {
-  kid: { name: string; nickName: string | null };
+  kid: { id: string; name: string; nickName: string | null };
   selectedTerm: Term;
   /** The kid's enrolled terms — the only terms this page may select. */
   enrolledTerms: Term[];
@@ -246,6 +246,8 @@ export function TermlyKidReportClient({
           </div>
 
           <TermlyReportPanel
+            kidId={kidInfo.id}
+            termId={selectedTerm.id}
             termName={selectedTerm.name}
             report={report}
             snapshotInvalid={snapshotInvalid}

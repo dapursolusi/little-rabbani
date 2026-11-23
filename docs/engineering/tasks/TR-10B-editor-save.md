@@ -71,14 +71,14 @@ draft. The dirty state, tabs and toasts behave like the monthly panel.
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00A D5) |
-| UX | Yes | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
-| Domain/data | N/A | — | Approved (TR-09A) | not_applicable |
-| Execution authorization | Yes | Agent | Plan | pending |
-| Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | Yes | Human | TR-14 smoke step 1 | pending |
+| Gate                    | Required? | Owner | Evidence                      | Status                                        |
+| ----------------------- | --------- | ----- | ----------------------------- | --------------------------------------------- |
+| Intent and scope        | Yes       | Human | This packet                   | approved (TR-00A D5)                          |
+| UX                      | Yes       | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
+| Domain/data             | N/A       | —     | Approved (TR-09A)             | not_applicable                                |
+| Execution authorization | Yes       | Agent | Plan                          | pending                                       |
+| Quality evidence        | Yes       | Agent | Tests                         | pending                                       |
+| Human acceptance        | Yes       | Human | TR-14 smoke step 1            | pending                                       |
 
 ## Execution plan and stop conditions
 
@@ -90,8 +90,16 @@ draft. The dirty state, tabs and toasts behave like the monthly panel.
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: implementation complete — human validation pending
+- Delivery evidence: `TermlyReportPanel` is now a client component with Editor/Pratinjau tabs,
+  `Textarea` editor, `isDirty = narrative !== savedNarrative`, save visible only while dirty,
+  disabled while saving or empty, `saveTermlyReportNarrative` wired with sonner toasts and
+  returned row adoption (`hasReport`, `reportStatus`, `isEdited`, `sentAt`, `savedNarrative`),
+  `router.refresh()`; sent reports render the preview only. `TermlyKidReportClient` passes
+  `kidId`/`termId`. New `tests/unit/features/report/termly/report-panel.test.tsx` (7 tests:
+  dirty→save→clean, failure stays dirty + server message, empty disables save, first save flips
+  `hasReport`, reviewed→draft, no-op message, sent hides editor). Full suite 512/512,
+  typecheck clean, lint 0 errors.
 - Human verification handoff: edit narrative → save → reload; confirm persistence and status.
 - Working-memory update: editor/save built; TR-10C/TR-10D/TR-10F executable.
 - Next action: TR-10C.
