@@ -14,21 +14,21 @@ Domain vocabulary, workflows and business rules belong in [`CONTEXT.md`](../../C
 
 ## 2. Stack
 
-| Area | Current project choice from source AGENTS.md | Notes |
-|---|---|---|
-| Package manager | Bun | Use `bun run`, `bunx`, `bun add`; do not use npm/pnpm/yarn. |
-| Framework | Next.js App Router | Read the version-specific documentation shipped in `node_modules/next/dist/docs/` before coding; see generated instruction block in root `AGENTS.md`. |
-| Rendering | React Server Components by default | Use `"use client"` only when hooks, browser state, or event handlers require it. |
-| Styling | Tailwind CSS 4 | CSS-first configuration; no `tailwind.config.ts`; do not use `@apply`. |
-| UI | shadcn/ui, `base-nova` style, `@base-ui/react` primitives | Prefer the project's custom registry components, then standard shadcn components. Do not hand-edit generated `src/components/ui/`. |
-| Icons | Hugeicons | Follow existing project usage. |
-| Validation | Zod | Used at I/O boundaries; environment validation is in `env.mjs`. |
-| Notifications | Sonner | Toast feedback on user-facing mutations. |
-| Class merging | clsx | No CVA outside generated `ui/` components. |
-| Tables | `@tanstack/react-table` v9 | See relevant table patterns and React Compiler gotcha below. |
-| Tests | Vitest and Playwright | Vitest for unit/integration coverage; Playwright for E2E. Vitest uses native `tsconfigPaths` resolution. |
-| ORM / database | Drizzle ORM + Neon Postgres | Uses `@neondatabase/serverless`; WebSocket `Pool` driver is required for transactions. |
-| Authentication | Better Auth + Drizzle adapter | Google OAuth and dev-session bypass. Roles currently identified as `owner` and `teacher`. |
+| Area            | Current project choice from source AGENTS.md              | Notes                                                                                                                                                 |
+| --------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Package manager | Bun                                                       | Use `bun run`, `bunx`, `bun add`; do not use npm/pnpm/yarn.                                                                                           |
+| Framework       | Next.js App Router                                        | Read the version-specific documentation shipped in `node_modules/next/dist/docs/` before coding; see generated instruction block in root `AGENTS.md`. |
+| Rendering       | React Server Components by default                        | Use `"use client"` only when hooks, browser state, or event handlers require it.                                                                      |
+| Styling         | Tailwind CSS 4                                            | CSS-first configuration; no `tailwind.config.ts`; do not use `@apply`.                                                                                |
+| UI              | shadcn/ui, `base-nova` style, `@base-ui/react` primitives | Prefer the project's custom registry components, then standard shadcn components. Do not hand-edit generated `src/components/ui/`.                    |
+| Icons           | Hugeicons                                                 | Follow existing project usage.                                                                                                                        |
+| Validation      | Zod                                                       | Used at I/O boundaries; environment validation is in `env.mjs`.                                                                                       |
+| Notifications   | Sonner                                                    | Toast feedback on user-facing mutations.                                                                                                              |
+| Class merging   | clsx                                                      | No CVA outside generated `ui/` components.                                                                                                            |
+| Tables          | `@tanstack/react-table` v9                                | See relevant table patterns and React Compiler gotcha below.                                                                                          |
+| Tests           | Vitest and Playwright                                     | Vitest for unit/integration coverage; Playwright for E2E. Vitest uses native `tsconfigPaths` resolution.                                              |
+| ORM / database  | Drizzle ORM + Neon Postgres                               | Uses `@neondatabase/serverless`; WebSocket `Pool` driver is required for transactions.                                                                |
+| Authentication  | Better Auth + Drizzle adapter                             | Google OAuth and dev-session bypass. Roles currently identified as `owner` and `teacher`.                                                             |
 
 > Verify stack versions against `package.json` and lockfile before making version-sensitive decisions. This profile is sourced from the uploaded project instructions, not a fresh dependency audit.
 
@@ -74,31 +74,31 @@ The placement of authorization checks (`requireOwner` at action level, service l
 
 The following is the documented intended layout from the uploaded AGENTS.md. Inspect the actual tree before creating or moving files.
 
-| Path | Responsibility / convention |
-|---|---|
-| `src/app/` | Next.js routes and pages. Route groups such as `(group)/` separate auth/public areas. API routes are limited to auth framework routes and the existing dev-session helper. |
-| `src/components/` | Shared components only; avoid entity-specific components here. |
-| `src/components/features/<feature>/` | Components shared by two or more feature verticals, e.g. `term/term-selector.tsx`. This is distinct from `src/features/`, which contains feature-specific vertical code. |
-| `src/components/layout/` | Global application shell: sidebar, header, breadcrumbs. |
-| `src/components/sections/` | Shared section blocks such as confirm dialog, empty state, pagination and search input. |
-| `src/components/<concern>/` | Shared, logic-heavy concerns such as forms and tables. |
-| `src/components/ui/` | Auto-generated shadcn/base-nova primitives; do not hand-edit. |
-| `src/config/` | Application configuration, navigation and constants. |
-| `src/contexts/` | React contexts, e.g. ongoing-term context. |
-| `src/db/` | Drizzle schema (one file per entity), selections and seeds. |
-| `src/features/<module>/` | Feature vertical. Default to one flat file per entity concern where practical: `actions.ts`, `services.ts`, `validation.ts`, `types.ts`, `columns.tsx`, `fields.tsx`, `constants.ts`, `navigation.ts`. Split into subdirectories and an index barrel when multiple entities/concerns justify it. |
-| `src/features/<module>/<layer>/` | Nested domain submodules when needed, e.g. `report/kid/` and `report/month/`. |
-| Feature `actions` | Server Action/controller boundary. |
-| Feature `repositories/` | Feature database access. |
-| Feature `services/` | Feature business logic. |
-| Feature `validations/` | Feature input/output validation. |
-| Feature `components/` | Feature-specific client components. |
-| Feature `columns` / `fields` | Table columns and form fields; use `.tsx` only when rendering is needed. |
-| `src/hooks/` | Shared React hooks. |
-| `src/lib/` | Framework/infrastructure glue, including `actions/` (`parseInput`, `requireOwner`), AI, validation, auth and PII utilities. |
-| `src/types/` | Project-wide shared types. |
-| `src/utils/` | Pure reusable helpers. |
-| `tests/` | Vitest tests mirroring `src/`, e.g. `tests/features/<feature>/`, `tests/lib/`, `tests/utils/`; shared fakes in `tests/helpers/`. |
+| Path                                 | Responsibility / convention                                                                                                                                                                                                                                                                      |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/app/`                           | Next.js routes and pages. Route groups such as `(group)/` separate auth/public areas. API routes are limited to auth framework routes and the existing dev-session helper.                                                                                                                       |
+| `src/components/`                    | Shared components only; avoid entity-specific components here.                                                                                                                                                                                                                                   |
+| `src/components/features/<feature>/` | Components shared by two or more feature verticals, e.g. `term/term-selector.tsx`. This is distinct from `src/features/`, which contains feature-specific vertical code.                                                                                                                         |
+| `src/components/layout/`             | Global application shell: sidebar, header, breadcrumbs.                                                                                                                                                                                                                                          |
+| `src/components/sections/`           | Shared section blocks such as confirm dialog, empty state, pagination and search input.                                                                                                                                                                                                          |
+| `src/components/<concern>/`          | Shared, logic-heavy concerns such as forms and tables.                                                                                                                                                                                                                                           |
+| `src/components/ui/`                 | Auto-generated shadcn/base-nova primitives; do not hand-edit.                                                                                                                                                                                                                                    |
+| `src/config/`                        | Application configuration, navigation and constants.                                                                                                                                                                                                                                             |
+| `src/contexts/`                      | React contexts, e.g. ongoing-term context.                                                                                                                                                                                                                                                       |
+| `src/db/`                            | Drizzle schema (one file per entity), selections and seeds.                                                                                                                                                                                                                                      |
+| `src/features/<module>/`             | Feature vertical. Default to one flat file per entity concern where practical: `actions.ts`, `services.ts`, `validation.ts`, `types.ts`, `columns.tsx`, `fields.tsx`, `constants.ts`, `navigation.ts`. Split into subdirectories and an index barrel when multiple entities/concerns justify it. |
+| `src/features/<module>/<layer>/`     | Nested domain submodules when needed, e.g. `report/kid/` and `report/month/`.                                                                                                                                                                                                                    |
+| Feature `actions`                    | Server Action/controller boundary.                                                                                                                                                                                                                                                               |
+| Feature `repositories/`              | Feature database access.                                                                                                                                                                                                                                                                         |
+| Feature `services/`                  | Feature business logic.                                                                                                                                                                                                                                                                          |
+| Feature `validations/`               | Feature input/output validation.                                                                                                                                                                                                                                                                 |
+| Feature `components/`                | Feature-specific client components.                                                                                                                                                                                                                                                              |
+| Feature `columns` / `fields`         | Table columns and form fields; use `.tsx` only when rendering is needed.                                                                                                                                                                                                                         |
+| `src/hooks/`                         | Shared React hooks.                                                                                                                                                                                                                                                                              |
+| `src/lib/`                           | Framework/infrastructure glue, including `actions/` (`parseInput`, `requireOwner`), AI, validation, auth and PII utilities.                                                                                                                                                                      |
+| `src/types/`                         | Project-wide shared types.                                                                                                                                                                                                                                                                       |
+| `src/utils/`                         | Pure reusable helpers.                                                                                                                                                                                                                                                                           |
+| `tests/`                             | Vitest tests mirroring `src/`, e.g. `tests/features/<feature>/`, `tests/lib/`, `tests/utils/`; shared fakes in `tests/helpers/`.                                                                                                                                                                 |
 
 ## 5. Commands
 

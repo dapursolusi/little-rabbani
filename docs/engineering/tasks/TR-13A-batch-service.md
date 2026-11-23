@@ -15,12 +15,12 @@
 A server-side insert-only batch entry point exists, and its result contract distinguishes four
 outcomes so the client can render each truthfully:
 
-| Outcome | Meaning | Action result |
-| --- | --- | --- |
-| **generated** | A new report was created | `success: true` |
-| **skipped** | A report already exists (including a concurrent winner); nothing was overwritten | `success: false`, `error.type: 'conflict'` |
-| **manual required** | AI generation is not possible for this child because the evidence is insufficient (manual tier, no DCRs, generation window not yet open) — the teacher can still write the report by hand | `success: false`, `error.type: 'insufficient'` |
-| **failed** | A real error (provider failure, unexpected) | `success: false`, `error.type: 'internal'` or the standard message |
+| Outcome             | Meaning                                                                                                                                                                                   | Action result                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **generated**       | A new report was created                                                                                                                                                                  | `success: true`                                                    |
+| **skipped**         | A report already exists (including a concurrent winner); nothing was overwritten                                                                                                          | `success: false`, `error.type: 'conflict'`                         |
+| **manual required** | AI generation is not possible for this child because the evidence is insufficient (manual tier, no DCRs, generation window not yet open) — the teacher can still write the report by hand | `success: false`, `error.type: 'insufficient'`                     |
+| **failed**          | A real error (provider failure, unexpected)                                                                                                                                               | `success: false`, `error.type: 'internal'` or the standard message |
 
 "Manual required" is not a failure: the child is reportable manually, and the client must not
 offer a retry that will fail identically.
@@ -81,7 +81,7 @@ candidates require an open generation window.
 - [ ] Existing report → `conflict`; provider never called (asserted).
 - [ ] Concurrent duplicate → exactly one row; the loser gets `conflict`.
 - [ ] Manual tier, zero DCRs, and generation-window-closed each return `error.type:
-      'insufficient'` with the guard's public message (three tests).
+'insufficient'` with the guard's public message (three tests).
 - [ ] Provider/unexpected failure returns no `insufficient`/`conflict` type (rendered as failed).
 - [ ] A successful batch insert persists narrative + snapshot in one write; `isEdited = false`.
 - [ ] Every generation guard from TR-08 applies identically.
@@ -100,14 +100,14 @@ candidates require an open generation window.
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00A D9) |
-| Domain/data | Yes | Human | `ActionError` additive literal approved as part of D9 | approved (TR-00A) |
-| UX | N/A | — | No UI | not_applicable |
-| Execution authorization | Yes | Agent | Plan | pending |
-| Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | No | — | Exercised via TR-13B/TR-14 | not_applicable |
+| Gate                    | Required? | Owner | Evidence                                              | Status               |
+| ----------------------- | --------- | ----- | ----------------------------------------------------- | -------------------- |
+| Intent and scope        | Yes       | Human | This packet                                           | approved (TR-00A D9) |
+| Domain/data             | Yes       | Human | `ActionError` additive literal approved as part of D9 | approved (TR-00A)    |
+| UX                      | N/A       | —     | No UI                                                 | not_applicable       |
+| Execution authorization | Yes       | Agent | Plan                                                  | pending              |
+| Quality evidence        | Yes       | Agent | Tests                                                 | pending              |
+| Human acceptance        | No        | —     | Exercised via TR-13B/TR-14                            | not_applicable       |
 
 ## Execution plan and stop conditions
 

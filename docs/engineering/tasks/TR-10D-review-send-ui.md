@@ -81,14 +81,14 @@ snapshot or an invalid snapshot.
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00) |
-| UX | Yes | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
-| Domain/data | N/A | — | Approved (D2, D4) | not_applicable |
-| Execution authorization | Yes | Agent | Plan | pending |
-| Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | Yes | Human | TR-14 smoke steps 3–4 | pending |
+| Gate                    | Required? | Owner | Evidence                      | Status                                        |
+| ----------------------- | --------- | ----- | ----------------------------- | --------------------------------------------- |
+| Intent and scope        | Yes       | Human | This packet                   | approved (TR-00)                              |
+| UX                      | Yes       | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
+| Domain/data             | N/A       | —     | Approved (D2, D4)             | not_applicable                                |
+| Execution authorization | Yes       | Agent | Plan                          | pending                                       |
+| Quality evidence        | Yes       | Agent | Tests                         | pending                                       |
+| Human acceptance        | Yes       | Human | TR-14 smoke steps 3–4         | pending                                       |
 
 ## Execution plan and stop conditions
 

@@ -87,14 +87,14 @@ generation yet (TR-13B adds it).
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00/TR-00A) |
-| UX | Yes | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
-| Domain/data | N/A | — | Truthful-metric policy approved (correction 5) | not_applicable |
-| Execution authorization | Yes | Agent | Plan | pending |
-| Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | Yes | Human | Visual check + TR-14 smoke step 6 | pending |
+| Gate                    | Required? | Owner | Evidence                                       | Status                                        |
+| ----------------------- | --------- | ----- | ---------------------------------------------- | --------------------------------------------- |
+| Intent and scope        | Yes       | Human | This packet                                    | approved (TR-00/TR-00A)                       |
+| UX                      | Yes       | Human | `termly-report-ux.md` (TR-04)                  | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
+| Domain/data             | N/A       | —     | Truthful-metric policy approved (correction 5) | not_applicable                                |
+| Execution authorization | Yes       | Agent | Plan                                           | pending                                       |
+| Quality evidence        | Yes       | Agent | Tests                                          | pending                                       |
+| Human acceptance        | Yes       | Human | Visual check + TR-14 smoke step 6              | pending                                       |
 
 ## Execution plan and stop conditions
 

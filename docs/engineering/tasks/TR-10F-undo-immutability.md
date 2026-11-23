@@ -22,7 +22,7 @@ TR-00A inspection of the monthly implementation (2026-11-20):
 
 - `src/features/report/kid/monthly/components/report-panel.tsx:81-99` — `undoNarrative` is client
   state holding the pre-regeneration content; `undoRestores = isDirty ? savedNarrative :
-  undoNarrative`; `canUndo = !isSent && undoRestores !== null`.
+undoNarrative`; `canUndo = !isSent && undoRestores !== null`.
 - `:145-155` — `handleUndo` restores the baseline **into the editor** ("Perubahan dibatalkan.
   Simpan untuk menyimpan.") — it does not write to the server.
 - `src/features/report/kid/monthly/services.ts` and `repositories.ts` — every update refuses
@@ -31,7 +31,7 @@ TR-00A inspection of the monthly implementation (2026-11-20):
 - Working-memory phrase "save/review/send/undo lifecycle" therefore refers to this editor undo;
   there is no undo-send path to mirror.
 
-**Discrepancy report:** TR-00A correction 1 proposed TR-09E (undo sent report) *if* monthly had a
+**Discrepancy report:** TR-00A correction 1 proposed TR-09E (undo sent report) _if_ monthly had a
 distinct undo-send operation. It does not. Per the correction's own instruction ("do not assume
 monthly lacks an undo path without source evidence" — evidence obtained), no TR-09E is created and
 sent-report immutability is preserved. Recorded in `TR-00-reconciliation.md` §5.1.
@@ -92,14 +92,14 @@ sent-report immutability is preserved. Recorded in `TR-00-reconciliation.md` §5
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet + §5.1 evidence | approved (TR-00A D7) |
-| UX | Yes | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
-| Domain/data | N/A | — | No transition added | not_applicable |
-| Execution authorization | Yes | Agent | Plan | pending |
-| Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | Yes | Human | TR-14 smoke (undo before send; sent is terminal) | pending |
+| Gate                    | Required? | Owner | Evidence                                         | Status                                        |
+| ----------------------- | --------- | ----- | ------------------------------------------------ | --------------------------------------------- |
+| Intent and scope        | Yes       | Human | This packet + §5.1 evidence                      | approved (TR-00A D7)                          |
+| UX                      | Yes       | Human | `termly-report-ux.md` (TR-04)                    | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
+| Domain/data             | N/A       | —     | No transition added                              | not_applicable                                |
+| Execution authorization | Yes       | Agent | Plan                                             | pending                                       |
+| Quality evidence        | Yes       | Agent | Tests                                            | pending                                       |
+| Human acceptance        | Yes       | Human | TR-14 smoke (undo before send; sent is terminal) | pending                                       |
 
 ## Execution plan and stop conditions
 

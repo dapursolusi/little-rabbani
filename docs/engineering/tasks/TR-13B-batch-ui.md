@@ -23,7 +23,7 @@ cannot be AI-generated is pointed to manual creation, never shown as a generic f
 
 - `src/features/report/term/components/client.tsx` — add batch controls on top of TR-12B:
   - candidate filter: `!reportStatus && hasEvidence && generationWindowOpen && not produced in
-    this run` (no eligibility promise — the server decides);
+this run` (no eligibility promise — the server decides);
   - "Buat laporan tersisa (n)" button + confirmation dialog noting how many are skipped because
     reports exist and how many have no data;
   - sequential runner with per-child entries and four statuses:
@@ -88,14 +88,14 @@ cannot be AI-generated is pointed to manual creation, never shown as a generic f
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00A D9) |
-| UX | Yes | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
-| Domain/data | N/A | — | Outcome contract approved (D9) | not_applicable |
-| Execution authorization | Yes | Agent | Plan | pending |
-| Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | Yes | Human | Batch smoke test in TR-14 | pending |
+| Gate                    | Required? | Owner | Evidence                       | Status                                        |
+| ----------------------- | --------- | ----- | ------------------------------ | --------------------------------------------- |
+| Intent and scope        | Yes       | Human | This packet                    | approved (TR-00A D9)                          |
+| UX                      | Yes       | Human | `termly-report-ux.md` (TR-04)  | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
+| Domain/data             | N/A       | —     | Outcome contract approved (D9) | not_applicable                                |
+| Execution authorization | Yes       | Agent | Plan                           | pending                                       |
+| Quality evidence        | Yes       | Agent | Tests                          | pending                                       |
+| Human acceptance        | Yes       | Human | Batch smoke test in TR-14      | pending                                       |
 
 ## Execution plan and stop conditions
 

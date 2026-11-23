@@ -1,3 +1,4 @@
+import type { TermlyReportEvidence } from '@/features/report/kid/termly/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Same seam as the monthly adapter test: the provider boundary proves the
@@ -14,8 +15,6 @@ vi.mock('@/features/report/ai/model', () => ({
   generateReportModel: { modelId: 'test-model' },
 }));
 
-import type { TermlyReportEvidence } from '@/features/report/kid/termly/types';
-
 const AI_DRAFT = {
   overall: 'Ananda berkembang baik.',
   progress: ['Makin mandiri.'],
@@ -25,13 +24,31 @@ const AI_DRAFT = {
 
 const EVIDENCE: TermlyReportEvidence = {
   child: { name: 'Aisyah', nickName: 'Aisy' },
-  period: { termName: 'Batch I 2026', start: '2026-07-01', end: '2026-09-30', asOf: '2026-09-20' },
-  coverage: { dcrOpportunityDays: 10, kidObservationDays: 8, presentDays: 8, capturePercent: 80, moodRecordedDays: 8, appetiteRecordedDays: 8, tier: 'full' },
+  period: {
+    termName: 'Batch I 2026',
+    start: '2026-07-01',
+    end: '2026-09-30',
+    asOf: '2026-09-20',
+  },
+  coverage: {
+    dcrOpportunityDays: 10,
+    kidObservationDays: 8,
+    presentDays: 8,
+    capturePercent: 80,
+    moodRecordedDays: 8,
+    appetiteRecordedDays: 8,
+    tier: 'full',
+  },
   attendance: { present: 8, absent: 1, excused: 1, sick: 0 },
   mood: { happy: 6, angry: 0, sad: 1, fear: 0, bored: 1, shy: 0 },
   appetite: { good: 5, fair: 2, small: 1, none: 0 },
   coOccurrence: { total: 8, pairs: [] },
-  patterns: { dominantMood: 'happy', dominantAppetite: 'good', longestMoodRun: null, longestAppetiteRun: null },
+  patterns: {
+    dominantMood: 'happy',
+    dominantAppetite: 'good',
+    longestMoodRun: null,
+    longestAppetiteRun: null,
+  },
   notes: [],
   themes: ['Tema: Keluarga'],
 };

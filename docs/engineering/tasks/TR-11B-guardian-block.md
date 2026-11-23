@@ -114,15 +114,15 @@ caveat. What the guardian receives can never drift from the evidence behind it.
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00A D6, D10) |
-| UX | Yes | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
-| Co-occurrence display | — | — | All nonzero pairs approved (D6); no owner override pending | not_applicable |
-| Domain/data | N/A | — | No contract change | not_applicable |
-| Execution authorization | Yes | Agent | Plan | pending |
-| Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | Yes | Human | Visual check + TR-14 smoke step 5 | pending |
+| Gate                    | Required? | Owner | Evidence                                                   | Status                                        |
+| ----------------------- | --------- | ----- | ---------------------------------------------------------- | --------------------------------------------- |
+| Intent and scope        | Yes       | Human | This packet                                                | approved (TR-00A D6, D10)                     |
+| UX                      | Yes       | Human | `termly-report-ux.md` (TR-04)                              | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
+| Co-occurrence display   | —         | —     | All nonzero pairs approved (D6); no owner override pending | not_applicable                                |
+| Domain/data             | N/A       | —     | No contract change                                         | not_applicable                                |
+| Execution authorization | Yes       | Agent | Plan                                                       | pending                                       |
+| Quality evidence        | Yes       | Agent | Tests                                                      | pending                                       |
+| Human acceptance        | Yes       | Human | Visual check + TR-14 smoke step 5                          | pending                                       |
 
 ## Execution plan and stop conditions
 

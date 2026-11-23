@@ -9,13 +9,13 @@ TR-00A amendment (2026-11-20): §4 updated, §5 rewritten as the correction reco
 
 ## 1. Verification performed
 
-| Check | Command / method | Result |
-| --- | --- | --- |
-| Termly unit tests | `bunx vitest run tests/unit/features/report/termly` | 3 files, 38 tests, all pass |
+| Check                       | Command / method                                                                                           | Result                                                                                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Termly unit tests           | `bunx vitest run tests/unit/features/report/termly`                                                        | 3 files, 38 tests, all pass                                                                                                                   |
 | Pre-existing failures claim | `bunx vitest run tests/unit/app/report/kid/page.test.tsx tests/unit/features/report/month/client.test.tsx` | 4 failures confirmed — stale link expectations (`/dashboard/report/kid/{id}?…` vs actual `/…/{id}/monthly?…`); unrelated to termly data layer |
-| Migration presence | `grep termly drizzle/*.sql`, `drizzle/meta/_journal.json` | **No termly migration** — schema synced via `db:push` only (expected per `docs/patterns/database.md`) |
-| Schema shape vs spec §7 | `src/db/schema/report.ts:101-165` | Matches: enum, `aggregation jsonb NOT NULL`, 4 indexes, cascade FKs, audit triplet |
-| Placeholder surfaces | termly page/client, term page/client | Two placeholders remain (`Laporan Term belum tersedia`, `This is Termly Kid Report Page`, stray link `…/kid/whatever/termly`) |
+| Migration presence          | `grep termly drizzle/*.sql`, `drizzle/meta/_journal.json`                                                  | **No termly migration** — schema synced via `db:push` only (expected per `docs/patterns/database.md`)                                         |
+| Schema shape vs spec §7     | `src/db/schema/report.ts:101-165`                                                                          | Matches: enum, `aggregation jsonb NOT NULL`, 4 indexes, cascade FKs, audit triplet                                                            |
+| Placeholder surfaces        | termly page/client, term page/client                                                                       | Two placeholders remain (`Laporan Term belum tersedia`, `This is Termly Kid Report Page`, stray link `…/kid/whatever/termly`)                 |
 
 ## 2. Classification of existing work
 
@@ -130,15 +130,15 @@ Corrections applied by TR-00A are recorded in §8 and supersede items 3–6 abov
 
 ## 4. Slice mapping and decomposition rationale
 
-| Proposed | Decision | Reason |
-| --- | --- | --- |
-| TR-02, TR-03, TR-05 | accepted; no packets | Already implemented and verified; redoing would duplicate work |
-| TR-06 | merged into TR-08 | Classifier exists; only the policy value is missing |
-| TR-05A | added (TR-00A) | One shared runtime parser protects every snapshot consumer; the original per-component validation exposed the others |
-| TR-09A–D, TR-10A–F, TR-11B, TR-12A/B, TR-13A/B, TR-14 | packets created | One cohesive operation each |
-| TR-11A | merged into TR-10A/TR-10B | A loader with no consumer has no observable behavior; splitting editor from loader would be a layer split, which the task forbids |
-| TR-10 | split into TR-10A–TR-10F (TR-00A) | L-sized; split by user-facing operation (page/read-only, editor, generation, review/send, refresh, undo/terminal), not by file or layer |
-| TR-09D kept separate | yes | Separate operation with its own guards; preserves teacher narrative |
+| Proposed                                              | Decision                          | Reason                                                                                                                                  |
+| ----------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| TR-02, TR-03, TR-05                                   | accepted; no packets              | Already implemented and verified; redoing would duplicate work                                                                          |
+| TR-06                                                 | merged into TR-08                 | Classifier exists; only the policy value is missing                                                                                     |
+| TR-05A                                                | added (TR-00A)                    | One shared runtime parser protects every snapshot consumer; the original per-component validation exposed the others                    |
+| TR-09A–D, TR-10A–F, TR-11B, TR-12A/B, TR-13A/B, TR-14 | packets created                   | One cohesive operation each                                                                                                             |
+| TR-11A                                                | merged into TR-10A/TR-10B         | A loader with no consumer has no observable behavior; splitting editor from loader would be a layer split, which the task forbids       |
+| TR-10                                                 | split into TR-10A–TR-10F (TR-00A) | L-sized; split by user-facing operation (page/read-only, editor, generation, review/send, refresh, undo/terminal), not by file or layer |
+| TR-09D kept separate                                  | yes                               | Separate operation with its own guards; preserves teacher narrative                                                                     |
 
 ## 5. TR-00A owner-review corrections (2026-11-20)
 
@@ -153,13 +153,13 @@ distinct operation.
 
 Evidence (read 2026-11-20):
 
-| Claim checked | File | Finding |
-| --- | --- | --- |
-| Undo exists monthly | `src/features/report/kid/monthly/components/report-panel.tsx:81-99` | `undoNarrative` client state; `undoRestores = isDirty ? savedNarrative : undoNarrative`; `canUndo = !isSent && undoRestores !== null` |
-| Undo writes to server | `report-panel.tsx:145-155` (`handleUndo`) | No — it restores text into the editor: "Perubahan dibatalkan. Simpan untuk menyimpan." |
-| Sent → draft transition exists | `monthly/services.ts`, `monthly/repositories.ts`, `termly/repositories.ts` | No — every update refuses `reportStatus = sent` in SQL (`ne(reportStatus, SENT)`) |
-| Undo-send action/route | grep across `src/features/report/**`, `src/app/**/report/**` | None |
-| Undo introduced as | git log `f3aba13`, `0eeb16b` | "undo unsaved edits from the editor header" — editor undo only |
+| Claim checked                  | File                                                                       | Finding                                                                                                                               |
+| ------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Undo exists monthly            | `src/features/report/kid/monthly/components/report-panel.tsx:81-99`        | `undoNarrative` client state; `undoRestores = isDirty ? savedNarrative : undoNarrative`; `canUndo = !isSent && undoRestores !== null` |
+| Undo writes to server          | `report-panel.tsx:145-155` (`handleUndo`)                                  | No — it restores text into the editor: "Perubahan dibatalkan. Simpan untuk menyimpan."                                                |
+| Sent → draft transition exists | `monthly/services.ts`, `monthly/repositories.ts`, `termly/repositories.ts` | No — every update refuses `reportStatus = sent` in SQL (`ne(reportStatus, SENT)`)                                                     |
+| Undo-send action/route         | grep across `src/features/report/**`, `src/app/**/report/**`               | None                                                                                                                                  |
+| Undo introduced as             | git log `f3aba13`, `0eeb16b`                                               | "undo unsaved edits from the editor header" — editor undo only                                                                        |
 
 Outcome:
 
@@ -172,16 +172,16 @@ Outcome:
   whose packet cites the same evidence and mirrors the tested monthly semantics
   (`tests/unit/features/report/kid/client.test.tsx:372-432`).
 - TR-14's smoke test now includes undo (step 5) and asserts there is no undo-send.
-- Escalation note: if the owner intended a *new* undo-send capability (not monthly parity),
+- Escalation note: if the owner intended a _new_ undo-send capability (not monthly parity),
   that is a lifecycle/domain decision requiring contract, repository and error design — it is not
   silently dropped, it is explicitly not started.
 
 ### 5.2 Correction 2 — A1 and A2 closed
 
-| Item | Decision | Effect |
-| --- | --- | --- |
-| A1 manual first save from term start | **Approved** (D5) | Removed from pending decisions; TR-09A wording now cites D5; TR-10B uses the approved behavior |
-| A2 all nonzero co-occurrence pairs | **Approved** (D6) | Removed from pending decisions; TR-11B gate is `not_applicable`; TR-10A and TR-11B render all pairs |
+| Item                                 | Decision          | Effect                                                                                              |
+| ------------------------------------ | ----------------- | --------------------------------------------------------------------------------------------------- |
+| A1 manual first save from term start | **Approved** (D5) | Removed from pending decisions; TR-09A wording now cites D5; TR-10B uses the approved behavior      |
+| A2 all nonzero co-occurrence pairs   | **Approved** (D6) | Removed from pending decisions; TR-11B gate is `not_applicable`; TR-10A and TR-11B render all pairs |
 
 Only `MIN_PRESENT_OBSERVATIONS` remains a pending product decision (TR-01 measures, owner
 approves, TR-08 applies).
@@ -191,14 +191,14 @@ approves, TR-08 applies).
 `TR-10-workspace.md` (L) was deleted and replaced by six S/M packets, split by user-facing
 operation, each independently executable after its backend and workspace prerequisite:
 
-| Packet | Operation | Depends on |
-| --- | --- | --- |
-| TR-10A | Page, loader, read-only workspace | TR-08, TR-05A, TR-04 |
-| TR-10B | Narrative editor + manual save | TR-10A, TR-09A |
-| TR-10C | AI generation + regeneration UI | TR-10A, TR-10B, TR-08 |
+| Packet | Operation                                   | Depends on                     |
+| ------ | ------------------------------------------- | ------------------------------ |
+| TR-10A | Page, loader, read-only workspace           | TR-08, TR-05A, TR-04           |
+| TR-10B | Narrative editor + manual save              | TR-10A, TR-09A                 |
+| TR-10C | AI generation + regeneration UI             | TR-10A, TR-10B, TR-08          |
 | TR-10D | Review + send UI (guard-precedence reasons) | TR-10A, TR-10B, TR-09B, TR-09C |
-| TR-10E | Post-term evidence refresh UI | TR-10A, TR-10D, TR-09D |
-| TR-10F | Undo behavior + sent terminal state | TR-10B, TR-10C, TR-10D |
+| TR-10E | Post-term evidence refresh UI               | TR-10A, TR-10D, TR-09D         |
+| TR-10F | Undo behavior + sent terminal state         | TR-10B, TR-10C, TR-10D         |
 
 Each packet carries objective, scope, exclusions, dependencies, acceptance criteria, tests, stop
 conditions and human handoff. TR-11A's merge rationale is preserved (TR-10A is not a bare loader).

@@ -91,13 +91,13 @@ one child with sparse data.
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00) |
-| Migration content | Yes | Agent verifies; Human authorizes application | Generated SQL | pending |
-| Quality evidence | Yes | Agent | Commands above | pending |
-| Human acceptance (G8) | Yes | Human | Smoke-test result | pending |
-| Production/migration execution | Yes | Human | Explicit authorization | pending |
+| Gate                           | Required? | Owner                                        | Evidence               | Status           |
+| ------------------------------ | --------- | -------------------------------------------- | ---------------------- | ---------------- |
+| Intent and scope               | Yes       | Human                                        | This packet            | approved (TR-00) |
+| Migration content              | Yes       | Agent verifies; Human authorizes application | Generated SQL          | pending          |
+| Quality evidence               | Yes       | Agent                                        | Commands above         | pending          |
+| Human acceptance (G8)          | Yes       | Human                                        | Smoke-test result      | pending          |
+| Production/migration execution | Yes       | Human                                        | Explicit authorization | pending          |
 
 ## Execution plan and stop conditions
 

@@ -22,7 +22,7 @@ without replacing the snapshot. A later AI regeneration (TR-08) still works on t
 ### In scope
 
 - `src/features/report/kid/termly/services.ts` — `saveTermlyReportNarrative({kidId, termId,
-  narrative})`:
+narrative})`:
   - Term exists and has started → else `FutureTermReportError`. **D5 (approved):** manual save is
     allowed from term start and is not gated by D1 — only AI generation is. No owner override is
     pending.
@@ -74,15 +74,15 @@ without replacing the snapshot. A later AI regeneration (TR-08) still works on t
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00) |
-| Existing-state investigation | Yes | Agent | Code cited | passed |
-| UX | N/A | — | No UI | not_applicable |
-| Domain/data | N/A | — | Approved (spec §3.2, §7.1) | not_applicable |
-| Execution authorization | Yes | Agent | Plan | passed |
-| Quality evidence | Yes | Agent | Tests | passed |
-| Human acceptance | No | — | Exercised via TR-10A–F / TR-14 | not_applicable |
+| Gate                         | Required? | Owner | Evidence                       | Status           |
+| ---------------------------- | --------- | ----- | ------------------------------ | ---------------- |
+| Intent and scope             | Yes       | Human | This packet                    | approved (TR-00) |
+| Existing-state investigation | Yes       | Agent | Code cited                     | passed           |
+| UX                           | N/A       | —     | No UI                          | not_applicable   |
+| Domain/data                  | N/A       | —     | Approved (spec §3.2, §7.1)     | not_applicable   |
+| Execution authorization      | Yes       | Agent | Plan                           | passed           |
+| Quality evidence             | Yes       | Agent | Tests                          | passed           |
+| Human acceptance             | No        | —     | Exercised via TR-10A–F / TR-14 | not_applicable   |
 
 ## Execution plan and stop conditions
 

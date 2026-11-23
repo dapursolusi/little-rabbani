@@ -1,7 +1,6 @@
-import { describe, expect, it } from 'vitest';
-
 import type { TermlyReportOutput } from '@/features/report/kid/termly/ai/output.schema';
 import { formatTermlyDraft } from '@/features/report/utils/format';
+import { describe, expect, it } from 'vitest';
 
 const FULL: TermlyReportOutput = {
   overall: 'Ananda tumbuh Percaya diri sepanjang triwulan ini.',

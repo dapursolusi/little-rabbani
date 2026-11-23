@@ -87,15 +87,21 @@ describe('monthly report actions — server-side authorization', () => {
         success: false,
         message: 'Anda harus masuk untuk mengubah laporan',
       });
-      expect(monthlyKidReportService.generateMonthlyReport).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.generateMonthlyReport
+      ).not.toHaveBeenCalled();
       expect(
         monthlyKidReportService.generateMonthlyReportIfMissing
       ).not.toHaveBeenCalled();
       expect(
         monthlyKidReportService.saveMonthlyReportNarrative
       ).not.toHaveBeenCalled();
-      expect(monthlyKidReportService.markMonthlyReportReviewed).not.toHaveBeenCalled();
-      expect(monthlyKidReportService.markMonthlyReportSent).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.markMonthlyReportReviewed
+      ).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.markMonthlyReportSent
+      ).not.toHaveBeenCalled();
     }
   );
 });
@@ -114,15 +120,21 @@ describe('monthly report actions — owner-only', () => {
         success: false,
         message: 'Akses ditolak. Hanya Owner yang dapat mengubah laporan.',
       });
-      expect(monthlyKidReportService.generateMonthlyReport).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.generateMonthlyReport
+      ).not.toHaveBeenCalled();
       expect(
         monthlyKidReportService.generateMonthlyReportIfMissing
       ).not.toHaveBeenCalled();
       expect(
         monthlyKidReportService.saveMonthlyReportNarrative
       ).not.toHaveBeenCalled();
-      expect(monthlyKidReportService.markMonthlyReportReviewed).not.toHaveBeenCalled();
-      expect(monthlyKidReportService.markMonthlyReportSent).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.markMonthlyReportReviewed
+      ).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.markMonthlyReportSent
+      ).not.toHaveBeenCalled();
     }
   );
 });
@@ -221,7 +233,9 @@ describe('monthly report actions — input validation', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) expect(result.message).toBe('Data tidak valid');
-      expect(monthlyKidReportService.generateMonthlyReport).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.generateMonthlyReport
+      ).not.toHaveBeenCalled();
     }
   );
 
@@ -232,7 +246,9 @@ describe('monthly report actions — input validation', () => {
     });
 
     expect(result.success).toBe(false);
-    expect(monthlyKidReportService.saveMonthlyReportNarrative).not.toHaveBeenCalled();
+    expect(
+      monthlyKidReportService.saveMonthlyReportNarrative
+    ).not.toHaveBeenCalled();
   });
 
   it('ignores a client-supplied sentBy on save — it is not part of the action contract', async () => {
@@ -242,7 +258,9 @@ describe('monthly report actions — input validation', () => {
       ...({ sentBy: 'attacker' } as object),
     });
 
-    expect(monthlyKidReportService.saveMonthlyReportNarrative).toHaveBeenCalledWith({
+    expect(
+      monthlyKidReportService.saveMonthlyReportNarrative
+    ).toHaveBeenCalledWith({
       ...PARAMS,
       narrative: 'x',
     });

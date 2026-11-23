@@ -15,8 +15,7 @@ describe('generateReportModel configuration', () => {
     vi.stubEnv(REGISTERED_VAR, 'vendor/model-from-env');
     vi.resetModules();
 
-    const { generateReportModel } =
-      await import('@/features/report/ai/model');
+    const { generateReportModel } = await import('@/features/report/ai/model');
 
     expect(generateReportModel.modelId).toBe('vendor/model-from-env');
   });
@@ -26,8 +25,7 @@ describe('generateReportModel configuration', () => {
     vi.stubEnv('OPENROUTER_DEFAULT_MODEL', '');
     vi.resetModules();
 
-    const { generateReportModel } =
-      await import('@/features/report/ai/model');
+    const { generateReportModel } = await import('@/features/report/ai/model');
 
     // Same default as env.mjs / .env.example.
     expect(generateReportModel.modelId).toBe('deepseek/deepseek-v4-flash');

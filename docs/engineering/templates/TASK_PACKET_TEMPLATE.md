@@ -17,10 +17,12 @@ What user-visible or operational outcome must change?
 ## Scope
 
 ### In scope
-- 
+
+-
 
 ### Explicitly out of scope
-- 
+
+-
 
 ## Existing evidence and context
 
@@ -67,16 +69,16 @@ Use observable, testable statements.
 
 ## Required approvals and gates
 
-| Gate / decision | Required? | Owner | Approved artifact/evidence | Status |
-|---|---|---|---|---|
-| Intent and scope | Yes | Human | This task packet | pending |
-| Existing-state investigation | Yes | Agent | Findings / reproduction | pending |
-| UX | Yes / N/A | Human approves | Visual artifact | pending |
-| Domain/data contract | Yes / N/A | Human approves material semantics | Contract / schema proposal | pending |
-| Execution authorization | Yes | Agent / Human for high risk | Plan, risk, budget | pending |
-| Implementation | Yes | Agent | Diff | pending |
-| Quality evidence | Yes | Agent | Commands, tests, review | pending |
-| Human acceptance | Runtime change / high risk | Human | Smoke-test result | pending |
+| Gate / decision              | Required?                  | Owner                             | Approved artifact/evidence | Status  |
+| ---------------------------- | -------------------------- | --------------------------------- | -------------------------- | ------- |
+| Intent and scope             | Yes                        | Human                             | This task packet           | pending |
+| Existing-state investigation | Yes                        | Agent                             | Findings / reproduction    | pending |
+| UX                           | Yes / N/A                  | Human approves                    | Visual artifact            | pending |
+| Domain/data contract         | Yes / N/A                  | Human approves material semantics | Contract / schema proposal | pending |
+| Execution authorization      | Yes                        | Agent / Human for high risk       | Plan, risk, budget         | pending |
+| Implementation               | Yes                        | Agent                             | Diff                       | pending |
+| Quality evidence             | Yes                        | Agent                             | Commands, tests, review    | pending |
+| Human acceptance             | Runtime change / high risk | Human                             | Smoke-test result          | pending |
 
 ## Execution plan and stop conditions
 

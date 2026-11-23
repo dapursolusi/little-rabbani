@@ -28,33 +28,33 @@ Preserve the canonical standard's original priority (Must Have / Should Have / N
 Add one row per control, not merely one row per layer. Replace placeholders only from the canonical source.
 
 | Layer (exact canonical name) | Control (exact canonical wording/reference) | Original priority | Applicability condition | Project classification | Implementation / evidence | Deferred risk or N/A reason | Revisit trigger |
-|---|---|---|---|---|---|---|---|
-| Layer 01 — [name] | [control] | [priority] | | | | | |
-| Layer 02 — [name] | [control] | [priority] | | | | | |
-| Layer 03 — [name] | [control] | [priority] | | | | | |
-| Layer 04 — [name] | [control] | [priority] | | | | | |
-| Layer 05 — [name] | [control] | [priority] | | | | | |
-| Layer 06 — [name] | [control] | [priority] | | | | | |
-| Layer 07 — [name] | [control] | [priority] | | | | | |
-| Layer 08 — [name] | [control] | [priority] | | | | | |
-| Layer 09 — [name] | [control] | [priority] | | | | | |
-| Layer 10 — [name] | [control] | [priority] | | | | | |
-| Layer 11 — [name] | [control] | [priority] | | | | | |
-| Layer 12 — [name] | [control] | [priority] | | | | | |
-| Layer 13 — [name] | [control] | [priority] | | | | | |
+| ---------------------------- | ------------------------------------------- | ----------------- | ----------------------- | ---------------------- | ------------------------- | --------------------------- | --------------- |
+| Layer 01 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
+| Layer 02 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
+| Layer 03 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
+| Layer 04 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
+| Layer 05 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
+| Layer 06 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
+| Layer 07 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
+| Layer 08 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
+| Layer 09 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
+| Layer 10 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
+| Layer 11 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
+| Layer 12 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
+| Layer 13 — [name]            | [control]                                   | [priority]        |                         |                        |                           |                             |                 |
 
 ## Project baseline decisions
 
-| Area | Required baseline for this project | Rationale | Verification evidence |
-|---|---|---|---|
-| UX / accessibility | | | |
-| Frontend architecture / state | | | |
-| Backend / business logic | | | |
-| Data model / integrity | | | |
-| Authentication / authorization | | | |
-| Security / privacy | | | |
-| Testing / release quality | | | |
-| Deployment / recovery / operations | | | |
+| Area                               | Required baseline for this project | Rationale | Verification evidence |
+| ---------------------------------- | ---------------------------------- | --------- | --------------------- |
+| UX / accessibility                 |                                    |           |                       |
+| Frontend architecture / state      |                                    |           |                       |
+| Backend / business logic           |                                    |           |                       |
+| Data model / integrity             |                                    |           |                       |
+| Authentication / authorization     |                                    |           |                       |
+| Security / privacy                 |                                    |           |                       |
+| Testing / release quality          |                                    |           |                       |
+| Deployment / recovery / operations |                                    |           |                       |
 
 ## Task-level assessment rule
 

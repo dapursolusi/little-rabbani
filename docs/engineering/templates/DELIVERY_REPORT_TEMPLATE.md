@@ -33,17 +33,17 @@ Explain only the relevant path, business rules, authorization/validation boundar
 
 ## Verification evidence
 
-| Requirement / risk | Evidence | Exact command or scenario | Result |
-|---|---|---|---|
-| Acceptance criterion | | | |
-| Regression risk | | | |
-| Relevant project quality control | | | |
+| Requirement / risk               | Evidence | Exact command or scenario | Result |
+| -------------------------------- | -------- | ------------------------- | ------ |
+| Acceptance criterion             |          |                           |        |
+| Regression risk                  |          |                           |        |
+| Relevant project quality control |          |                           |        |
 
 ### Commands actually run
 
 | Command | Result | Notes |
-|---|---|---|
-| | | |
+| ------- | ------ | ----- |
+|         |        |       |
 
 ### Review findings
 

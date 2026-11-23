@@ -84,16 +84,16 @@ lifecycle, persistence or UI. After this slice, `generateTermlyReportDraft(evide
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00) |
-| Existing-state investigation | Yes | Agent | Code cited above | passed |
-| UX | N/A | — | No UI | not_applicable |
-| Domain/data | N/A | — | Contract already approved (spec §4) | not_applicable |
-| Execution authorization | Yes | Agent | Plan below | passed |
-| Implementation | Yes | Agent | Diff | passed |
-| Quality evidence | Yes | Agent | Tests, typecheck, lint | passed |
-| Human acceptance | No | — | Unit-testable behavior | not_applicable |
+| Gate                         | Required? | Owner | Evidence                            | Status           |
+| ---------------------------- | --------- | ----- | ----------------------------------- | ---------------- |
+| Intent and scope             | Yes       | Human | This packet                         | approved (TR-00) |
+| Existing-state investigation | Yes       | Agent | Code cited above                    | passed           |
+| UX                           | N/A       | —     | No UI                               | not_applicable   |
+| Domain/data                  | N/A       | —     | Contract already approved (spec §4) | not_applicable   |
+| Execution authorization      | Yes       | Agent | Plan below                          | passed           |
+| Implementation               | Yes       | Agent | Diff                                | passed           |
+| Quality evidence             | Yes       | Agent | Tests, typecheck, lint              | passed           |
+| Human acceptance             | No        | —     | Unit-testable behavior              | not_applicable   |
 
 ## Execution plan and stop conditions
 

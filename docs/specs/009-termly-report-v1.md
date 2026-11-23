@@ -14,21 +14,21 @@ four top-level narrative sections.
 
 ## 0. Evidence base
 
-| What                     | Where                                                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Observation table        | `src/db/schema/daily.ts:72` (`dcr_observation`), migration `drizzle/0006_material_mentor.sql:16-33`          |
-| Attendance/mood/appetite | `src/features/daily-class-report/constants.ts:2-61`                                                          |
-| Present ⇒ mood+appetite  | DB CHECK `attendance_requirement_check` (`daily.ts:97-104`)                                                   |
-| Monthly aggregation      | `src/features/report/month/services.ts:195` (`aggregateMonthlyKidReportData`), `src/utils/aggregate.ts:33`    |
-| Monthly AI               | `src/features/report/kid/monthly/ai/{prompt,output.schema,generate,model}.ts`                                |
-| Monthly persistence      | `src/features/report/kid/monthly/repositories.ts`, `src/db/schema/report.ts:38`                              |
-| Monthly lifecycle        | `src/features/report/kid/monthly/services.ts:40-190`                                                          |
-| Monthly eligibility      | `src/features/report/kid/monthly/services.ts:297-341`, `src/features/report/utils/eligibility.ts`             |
+| What                     | Where                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Observation table        | `src/db/schema/daily.ts:72` (`dcr_observation`), migration `drizzle/0006_material_mentor.sql:16-33`                 |
+| Attendance/mood/appetite | `src/features/daily-class-report/constants.ts:2-61`                                                                 |
+| Present ⇒ mood+appetite  | DB CHECK `attendance_requirement_check` (`daily.ts:97-104`)                                                         |
+| Monthly aggregation      | `src/features/report/month/services.ts:195` (`aggregateMonthlyKidReportData`), `src/utils/aggregate.ts:33`          |
+| Monthly AI               | `src/features/report/kid/monthly/ai/{prompt,output.schema,generate,model}.ts`                                       |
+| Monthly persistence      | `src/features/report/kid/monthly/repositories.ts`, `src/db/schema/report.ts:38`                                     |
+| Monthly lifecycle        | `src/features/report/kid/monthly/services.ts:40-190`                                                                |
+| Monthly eligibility      | `src/features/report/kid/monthly/services.ts:297-341`, `src/features/report/utils/eligibility.ts`                   |
 | Route context            | `src/app/(auth)/dashboard/report/loaders/page-context.ts`, `src/features/report/components/term-class-selector.tsx` |
-| Term window math         | `src/features/report/utils/eligibility.ts:146` (`monthWindowInTerm`)                                          |
-| Actions/auth             | `src/features/report/kid/monthly/actions.ts:33` (`requireReportEditor`)                                       |
-| Term / enrollment        | `src/db/schema/enrollment.ts:22,72`                                                                           |
-| Scaffolded routes        | `src/app/(auth)/dashboard/report/term/page.tsx`, `.../report/kid/[id]/termly/page.tsx`                       |
+| Term window math         | `src/features/report/utils/eligibility.ts:146` (`monthWindowInTerm`)                                                |
+| Actions/auth             | `src/features/report/kid/monthly/actions.ts:33` (`requireReportEditor`)                                             |
+| Term / enrollment        | `src/db/schema/enrollment.ts:22,72`                                                                                 |
+| Scaffolded routes        | `src/app/(auth)/dashboard/report/term/page.tsx`, `.../report/kid/[id]/termly/page.tsx`                              |
 
 **Hard constraint found:** there is no school-calendar / holiday table in `src/`
 (zero hits for `holiday|libur`). Expected school days cannot be derived
@@ -43,13 +43,13 @@ Progress summary for the guardian. Plain text, Indonesian, warm register.
 **Four top-level sections**; school/home recommendations are subsections of the
 fourth.
 
-| Section (output key) | Purpose                                              | Evidence allowed                                                                | Must avoid                                                                              |
-| -------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `overall`            | 2–4 sentence arc of the term for this child           | distributions, capture coverage, teacher notes                                  | scores, percentiles, "stages", age norms, diagnosis, certainty ("selalu"/"tidak pernah") |
-| `progress`           | Concrete observed gains, as bullets                   | dated teacher notes, dominant mood shifts, improved attendance/appetite patterns | claiming a skill was mastered; inferring ability from attendance alone                   |
-| `needsAttention`     | Observed patterns worth watching, as bullets          | recurring moods/appetite, frequent absence/excuse/sick                          | causal explanations, parenting blame, clinical or behavioral labels                      |
-| `recommendations.school` | Practical classroom adjustments, as bullets       | the same observed patterns                                                      | generic curriculum advice unrelated to evidence                                          |
-| `recommendations.home`   | Practical home suggestions, as bullets            | the same observed patterns                                                      | medical advice, feeding/sleep prescriptions, discipline instructions                     |
+| Section (output key)     | Purpose                                      | Evidence allowed                                                                 | Must avoid                                                                               |
+| ------------------------ | -------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `overall`                | 2–4 sentence arc of the term for this child  | distributions, capture coverage, teacher notes                                   | scores, percentiles, "stages", age norms, diagnosis, certainty ("selalu"/"tidak pernah") |
+| `progress`               | Concrete observed gains, as bullets          | dated teacher notes, dominant mood shifts, improved attendance/appetite patterns | claiming a skill was mastered; inferring ability from attendance alone                   |
+| `needsAttention`         | Observed patterns worth watching, as bullets | recurring moods/appetite, frequent absence/excuse/sick                           | causal explanations, parenting blame, clinical or behavioral labels                      |
+| `recommendations.school` | Practical classroom adjustments, as bullets  | the same observed patterns                                                       | generic curriculum advice unrelated to evidence                                          |
+| `recommendations.home`   | Practical home suggestions, as bullets       | the same observed patterns                                                       | medical advice, feeding/sleep prescriptions, discipline instructions                     |
 
 Rules the prompt enforces: evidence-only; distinguish observation from
 interpretation; state when evidence is thin rather than filling; empty sections
@@ -204,11 +204,11 @@ capturePercent = §2.3
 presentDays    = §2.2   // usable qualitative/quantitative evidence exists only on present days
 ```
 
-| Gate result                                                              | Tier       | Behaviour                                                                                  |
-| ------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------ |
-| `capture ≥ 75` **and** `presentDays ≥ MIN_PRESENT_OBSERVATIONS`           | `full`     | AI generation enabled; normal edit → review → send                                         |
-| `capture ≥ 50` **and** `presentDays ≥ MIN_PRESENT_OBSERVATIONS`           | `assisted` | AI generation enabled; draft flagged; **review refused server-side until `is_edited = true`** |
-| otherwise (incl. zero observations)                                       | `manual`   | AI generation refused; teacher writes narrative manually                                   |
+| Gate result                                                     | Tier       | Behaviour                                                                                     |
+| --------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------- |
+| `capture ≥ 75` **and** `presentDays ≥ MIN_PRESENT_OBSERVATIONS` | `full`     | AI generation enabled; normal edit → review → send                                            |
+| `capture ≥ 50` **and** `presentDays ≥ MIN_PRESENT_OBSERVATIONS` | `assisted` | AI generation enabled; draft flagged; **review refused server-side until `is_edited = true`** |
+| otherwise (incl. zero observations)                             | `manual`   | AI generation refused; teacher writes narrative manually                                      |
 
 Server-side edit-before-review for the assisted tier is approved (former §8
 question 3): the review gate reads the persisted snapshot tier, with no
@@ -226,12 +226,12 @@ Thresholds live in `src/features/report/kid/termly/constants.ts`
 
 ### 3.1 Lifecycle timing (decision 6)
 
-| Action      | Allowed when                                                       |
-| ----------- | ------------------------------------------------------------------ |
-| Generate    | term started (`today >= term.startDate`) — **including the final month** |
-| Regenerate  | same as generate, and report not sent                              |
-| Review      | report exists, not sent                                            |
-| Send        | report reviewed **and** term ended (`today > term.endDate`)        |
+| Action     | Allowed when                                                             |
+| ---------- | ------------------------------------------------------------------------ |
+| Generate   | term started (`today >= term.startDate`) — **including the final month** |
+| Regenerate | same as generate, and report not sent                                    |
+| Review     | report exists, not sent                                                  |
+| Send       | report reviewed **and** term ended (`today > term.endDate`)              |
 
 Send guard: new `TermNotEndedError` ("Batch belum berakhir…"), server-side in
 `markTermlyReportSent`, in addition to the reviewed guard. Generating during the
@@ -305,8 +305,18 @@ export interface TermlyReportEvidence {
   patterns: {
     dominantMood: KidMood | null;
     dominantAppetite: KidAppetite | null;
-    longestMoodRun: { value: KidMood; days: number; from: string; to: string } | null;
-    longestAppetiteRun: { value: KidAppetite; days: number; from: string; to: string } | null;
+    longestMoodRun: {
+      value: KidMood;
+      days: number;
+      from: string;
+      to: string;
+    } | null;
+    longestAppetiteRun: {
+      value: KidAppetite;
+      days: number;
+      from: string;
+      to: string;
+    } | null;
   };
   notes: { date: string; note: string }[];
   themes: string[];
@@ -498,13 +508,13 @@ else in the table changes; no existing table is altered; no backfill (new table)
 
 **Owner questions — status**
 
-| #      | Question                                                             | Status                                                                                                     |
-| ------ | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| 1      | Approve §7 table shape (now incl. `aggregation jsonb`)?               | **Resolved** — approved and implemented in Chunk B; migration generation deferred to TR-14.                |
-| 2      | Absolute volume floor value (`MIN_PRESENT_OBSERVATIONS`)?             | **Resolved 2026-11-20 — approved `10`** as a provisional operational minimum (not a calibrated threshold); applied in TR-08; revisit January 2027 after Batch II completes. |
-| 3      | Assisted tier: enforce edit-before-review server-side?               | **Resolved — approved,** reading the persisted snapshot tier with no recomputation (D4).                    |
-| 4 (A2) | Guardian block: all observed co-occurrence pairs, or a top-N?        | **Resolved by D6** — every nonzero pair; no top-N.                                                         |
-| 5 (A1) | Manual first save timing before the final month?                     | **Resolved by D5** — allowed from `term.startDate`; only AI generation/regeneration is D1-gated.           |
+| #      | Question                                                      | Status                                                                                                                                                                      |
+| ------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1      | Approve §7 table shape (now incl. `aggregation jsonb`)?       | **Resolved** — approved and implemented in Chunk B; migration generation deferred to TR-14.                                                                                 |
+| 2      | Absolute volume floor value (`MIN_PRESENT_OBSERVATIONS`)?     | **Resolved 2026-11-20 — approved `10`** as a provisional operational minimum (not a calibrated threshold); applied in TR-08; revisit January 2027 after Batch II completes. |
+| 3      | Assisted tier: enforce edit-before-review server-side?        | **Resolved — approved,** reading the persisted snapshot tier with no recomputation (D4).                                                                                    |
+| 4 (A2) | Guardian block: all observed co-occurrence pairs, or a top-N? | **Resolved by D6** — every nonzero pair; no top-N.                                                                                                                          |
+| 5 (A1) | Manual first save timing before the final month?              | **Resolved by D5** — allowed from `term.startDate`; only AI generation/regeneration is D1-gated.                                                                            |
 
 ---
 

@@ -18,10 +18,10 @@ clipboard+toast share pattern. No new component system, no new delivery channel.
 
 ### 1.1 Surfaces and navigation
 
-| Surface | Route | Component |
-| --- | --- | --- |
-| Kid termly workspace | `/dashboard/report/kid/[id]/termly?termId=…` | `TermlyKidReportClient` + `TermlyReportPanel` |
-| Class term overview | `/dashboard/report/term?termId=…&classSessionId=…` | `TermlyReportListClient` |
+| Surface              | Route                                              | Component                                     |
+| -------------------- | -------------------------------------------------- | --------------------------------------------- |
+| Kid termly workspace | `/dashboard/report/kid/[id]/termly?termId=…`       | `TermlyKidReportClient` + `TermlyReportPanel` |
+| Class term overview  | `/dashboard/report/term?termId=…&classSessionId=…` | `TermlyReportListClient`                      |
 
 Navigation:
 
@@ -33,16 +33,16 @@ Navigation:
 
 ### 1.2 Terminology and labels
 
-| Concept | Teacher-facing label | Notes |
-| --- | --- | --- |
-| Term | **Batch** | Matches `TermNotEndedError` copy and existing screens |
-| Report type | **Laporan Triwulanan** | Page title: "Laporan Triwulanan Anak" |
-| Full tier | Badge **Data lengkap** | AI generation available |
-| Assisted tier | Badge **Berbantuan** | AI draft available, edit required before review |
-| Manual tier | Badge **Manual** | AI generation disabled; teacher writes |
+| Concept          | Teacher-facing label             | Notes                                                                                                                                                                               |
+| ---------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Term             | **Batch**                        | Matches `TermNotEndedError` copy and existing screens                                                                                                                               |
+| Report type      | **Laporan Triwulanan**           | Page title: "Laporan Triwulanan Anak"                                                                                                                                               |
+| Full tier        | Badge **Data lengkap**           | AI generation available                                                                                                                                                             |
+| Assisted tier    | Badge **Berbantuan**             | AI draft available, edit required before review                                                                                                                                     |
+| Manual tier      | Badge **Manual**                 | AI generation disabled; teacher writes                                                                                                                                              |
 | Capture coverage | **Cakupan pencatatan observasi** | Spec §2.3 name; the teacher UI may shorten to "Cakupan observasi" only where space forces it — the guardian block always uses the full label. Always numerator/denominator + caveat |
-| Snapshot block | **Ringkasan Data Perkembangan** | Guardian-facing name, used on-screen and in copied text |
-| Live block | **Ringkasan Data Terkini** | Teacher-facing; computed at page load |
+| Snapshot block   | **Ringkasan Data Perkembangan**  | Guardian-facing name, used on-screen and in copied text                                                                                                                             |
+| Live block       | **Ringkasan Data Terkini**       | Teacher-facing; computed at page load                                                                                                                                               |
 
 Copy register: Indonesian, warm, plain; never scores, percentiles, diagnoses, or certainty
 language. Server-owned error messages are surfaced verbatim; this document's copy is the
@@ -164,29 +164,29 @@ lifecycle step, not the last button.
 
 ### 2.4 State matrix
 
-| # | State | Visible copy | Controls |
-| --- | --- | --- | --- |
-| A1 | No enrollment for the kid | `EmptyState` "Anak ini belum terdaftar pada batch mana pun." | none; page-level only |
-| A2 | Loading | Route `loading.tsx`: two skeleton cards matching the two-column shell; no spinner text | none |
-| A3 | No observations, no report | Live block: "Belum ada observasi pada periode ini." Tier badge **Manual**; editor visible | Generate **disabled**: "Data observasi belum cukup untuk draft AI. Tulis laporan secara manual." Review/send hidden. Save enabled once text exists |
-| A4 | Before generation window (D1), term started | Muted helper under the generate button: "Laporan AI dapat dibuat mulai {formatDate(generationOpensOn)}." Save and manual writing are available (D5) | Generate disabled; all manual controls normal |
-| A4b | Term has not started (`today < term.startDate`) | No aggregation: live block shows "Batch belum dimulai." Generate hidden/disabled with the D1 helper; save enabled but a save returns `FutureTermReportError`, shown verbatim | Only the editor is actionable; review/send hidden until a report exists |
-| A5 | Generation available | "Buat Draft dengan AI" / "Regenerate" | Generate enabled (unless busy/sent) |
-| A6 | Assisted tier | Badge **Berbantuan** + "Draft AI tersedia, tetapi wajib disunting guru sebelum direview." | Generate enabled. Review disabled until `isEdited`: "Laporan ini perlu diedit guru terlebih dahulu sebelum direview." |
-| A7 | Manual tier | Badge **Manual** + "Data observasi belum cukup untuk draft AI. Laporan ditulis manual." | Generate disabled: "Data observasi belum cukup untuk draft AI. Tulis laporan secara manual."; editor/save/review/send follow normal guards |
-| A8 | Draft, saved | Status **Draft**; preview shows the four sections | Review enabled when clean; send per §2.5 |
-| A9 | Reviewed | Status **Direview**; review control replaced by muted "Laporan sudah direview." | Send per §2.5 |
-| A9b | Reviewed → edited (unsaved) | Dirty note; save is the only lifecycle action | After saving the change the panel shows **Draft** again (TR-09A/TR-10B) with toast "Laporan berhasil disimpan" |
-| A9c | Identical-content save | No visible change | Toast carries the server's no-op message ("Tidak ada perubahan untuk disimpan"); the panel does not claim a save or a status change |
-| A10 | Sent (terminal) | Sent date; "Laporan sudah dikirim dan tidak dapat diubah lagi." (monthly copy) | No editor tab, no generate/review/send/refresh/undo |
-| A11 | Unsaved edits | Dirty note (2.3.4) | Save visible; review/send blocked with save-first note |
-| A12 | Undo available | Undo action in header | Restores baseline into the editor as an unsaved edit; no server call |
-| A13 | Regeneration confirmation | Dialog §2.6 | Applies when dirty, edited, or reviewed |
-| A14 | Provider failure | Toast with the server message; fallback "Terjadi kesalahan. Silahkan coba lagi." | Editor untouched; no optimistic replacement |
-| A15 | Invalid persisted snapshot | Guardian card replaced by: title "Ringkasan data tidak tersedia", body "Data ringkasan laporan tidak valid. Buat ulang laporan untuk memperbaikinya." | Share disabled with reason "Ringkasan data tidak tersedia."; review/send disabled per §2.5. Page renders; no crash |
-| A16 | Post-term, snapshot incomplete, AI unedited | Banner above the editor: "Batch sudah berakhir. Data laporan ini belum mencakup seluruh periode batch. Buat ulang laporan sebelum dikirim." | Regenerate action inside the banner; no refresh button |
-| A17 | Post-term, edited, unsent | Muted helper near refresh: "Perbarui bukti untuk menghitung ulang ringkasan dari seluruh periode batch." | Refresh button **Perbarui bukti** (confirmation in §2.6); regenerate also available |
-| A18 | Post-term, snapshot already complete | Helper: "Data sudah mencakup seluruh periode batch · data per {date}." | Refresh **still available** (R-4 override) — it recomputes the snapshot and resets review; sent reports are immutable |
+| #   | State                                           | Visible copy                                                                                                                                                                 | Controls                                                                                                                                           |
+| --- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A1  | No enrollment for the kid                       | `EmptyState` "Anak ini belum terdaftar pada batch mana pun."                                                                                                                 | none; page-level only                                                                                                                              |
+| A2  | Loading                                         | Route `loading.tsx`: two skeleton cards matching the two-column shell; no spinner text                                                                                       | none                                                                                                                                               |
+| A3  | No observations, no report                      | Live block: "Belum ada observasi pada periode ini." Tier badge **Manual**; editor visible                                                                                    | Generate **disabled**: "Data observasi belum cukup untuk draft AI. Tulis laporan secara manual." Review/send hidden. Save enabled once text exists |
+| A4  | Before generation window (D1), term started     | Muted helper under the generate button: "Laporan AI dapat dibuat mulai {formatDate(generationOpensOn)}." Save and manual writing are available (D5)                          | Generate disabled; all manual controls normal                                                                                                      |
+| A4b | Term has not started (`today < term.startDate`) | No aggregation: live block shows "Batch belum dimulai." Generate hidden/disabled with the D1 helper; save enabled but a save returns `FutureTermReportError`, shown verbatim | Only the editor is actionable; review/send hidden until a report exists                                                                            |
+| A5  | Generation available                            | "Buat Draft dengan AI" / "Regenerate"                                                                                                                                        | Generate enabled (unless busy/sent)                                                                                                                |
+| A6  | Assisted tier                                   | Badge **Berbantuan** + "Draft AI tersedia, tetapi wajib disunting guru sebelum direview."                                                                                    | Generate enabled. Review disabled until `isEdited`: "Laporan ini perlu diedit guru terlebih dahulu sebelum direview."                              |
+| A7  | Manual tier                                     | Badge **Manual** + "Data observasi belum cukup untuk draft AI. Laporan ditulis manual."                                                                                      | Generate disabled: "Data observasi belum cukup untuk draft AI. Tulis laporan secara manual."; editor/save/review/send follow normal guards         |
+| A8  | Draft, saved                                    | Status **Draft**; preview shows the four sections                                                                                                                            | Review enabled when clean; send per §2.5                                                                                                           |
+| A9  | Reviewed                                        | Status **Direview**; review control replaced by muted "Laporan sudah direview."                                                                                              | Send per §2.5                                                                                                                                      |
+| A9b | Reviewed → edited (unsaved)                     | Dirty note; save is the only lifecycle action                                                                                                                                | After saving the change the panel shows **Draft** again (TR-09A/TR-10B) with toast "Laporan berhasil disimpan"                                     |
+| A9c | Identical-content save                          | No visible change                                                                                                                                                            | Toast carries the server's no-op message ("Tidak ada perubahan untuk disimpan"); the panel does not claim a save or a status change                |
+| A10 | Sent (terminal)                                 | Sent date; "Laporan sudah dikirim dan tidak dapat diubah lagi." (monthly copy)                                                                                               | No editor tab, no generate/review/send/refresh/undo                                                                                                |
+| A11 | Unsaved edits                                   | Dirty note (2.3.4)                                                                                                                                                           | Save visible; review/send blocked with save-first note                                                                                             |
+| A12 | Undo available                                  | Undo action in header                                                                                                                                                        | Restores baseline into the editor as an unsaved edit; no server call                                                                               |
+| A13 | Regeneration confirmation                       | Dialog §2.6                                                                                                                                                                  | Applies when dirty, edited, or reviewed                                                                                                            |
+| A14 | Provider failure                                | Toast with the server message; fallback "Terjadi kesalahan. Silahkan coba lagi."                                                                                             | Editor untouched; no optimistic replacement                                                                                                        |
+| A15 | Invalid persisted snapshot                      | Guardian card replaced by: title "Ringkasan data tidak tersedia", body "Data ringkasan laporan tidak valid. Buat ulang laporan untuk memperbaikinya."                        | Share disabled with reason "Ringkasan data tidak tersedia."; review/send disabled per §2.5. Page renders; no crash                                 |
+| A16 | Post-term, snapshot incomplete, AI unedited     | Banner above the editor: "Batch sudah berakhir. Data laporan ini belum mencakup seluruh periode batch. Buat ulang laporan sebelum dikirim."                                  | Regenerate action inside the banner; no refresh button                                                                                             |
+| A17 | Post-term, edited, unsent                       | Muted helper near refresh: "Perbarui bukti untuk menghitung ulang ringkasan dari seluruh periode batch."                                                                     | Refresh button **Perbarui bukti** (confirmation in §2.6); regenerate also available                                                                |
+| A18 | Post-term, snapshot already complete            | Helper: "Data sudah mencakup seluruh periode batch · data per {date}."                                                                                                       | Refresh **still available** (R-4 override) — it recomputes the snapshot and resets review; sent reports are immutable                              |
 
 Refresh visibility rule (owner-ratified R-4 override, §7): the refresh control appears for **any
 unsent report after term end**, regardless of snapshot completeness. A refresh recomputes the
@@ -200,15 +200,15 @@ The panel derives **one** reason string in server-guard order (TR-09C steps 2, 4
 UI-only dirty guard). The button is disabled with that text as its helper line — not a bare
 disabled button and not a tooltip-only explanation.
 
-| Precedence | Condition | Copy |
-| ---: | --- | --- |
-| 0 | No report exists | Review/send controls are **hidden** (see R-6); the generate/editor path is shown instead |
-| 1 | Term not ended (`today ≤ term.endDate`) | "Batch belum berakhir. Laporan dapat dikirim setelah batch selesai." |
-| 2 | Status is not reviewed | "Tandai laporan sudah direview terlebih dahulu sebelum mengirim." |
-| 3 | Persisted snapshot invalid | "Data ringkasan laporan tidak valid. Buat ulang laporan untuk memperbaikinya." |
-| 4 | Snapshot not full-term | "Data laporan belum mencakup seluruh periode batch. Perbarui atau buat ulang laporan sebelum mengirim." |
-| 5 | Unsaved edits | "Simpan perubahan terlebih dahulu sebelum mengirim." |
-| — | Sent | Send control absent; terminal copy only |
+| Precedence | Condition                               | Copy                                                                                                    |
+| ---------: | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+|          0 | No report exists                        | Review/send controls are **hidden** (see R-6); the generate/editor path is shown instead                |
+|          1 | Term not ended (`today ≤ term.endDate`) | "Batch belum berakhir. Laporan dapat dikirim setelah batch selesai."                                    |
+|          2 | Status is not reviewed                  | "Tandai laporan sudah direview terlebih dahulu sebelum mengirim."                                       |
+|          3 | Persisted snapshot invalid              | "Data ringkasan laporan tidak valid. Buat ulang laporan untuk memperbaikinya."                          |
+|          4 | Snapshot not full-term                  | "Data laporan belum mencakup seluruh periode batch. Perbarui atau buat ulang laporan sebelum mengirim." |
+|          5 | Unsaved edits                           | "Simpan perubahan terlebih dahulu sebelum mengirim."                                                    |
+|          — | Sent                                    | Send control absent; terminal copy only                                                                 |
 
 Review disabled reasons, in order: persisted snapshot invalid (A15 message; TR-09B checks the
 snapshot before the tier) → assisted + `!isEdited` (A6 message) → dirty (save-first note) → not
@@ -341,13 +341,13 @@ entirely empty narrative is impossible on a saved report (save requires text).
 
 ### 3.3 Share states and toasts
 
-| State | Control | Copy |
-| --- | --- | --- |
-| No report | Share absent (block also absent) | — |
-| Snapshot invalid | Disabled | "Ringkasan data tidak tersedia." |
-| Available | "Salin untuk Orang Tua" | — |
-| Copy success | — | Toast: "Laporan {nama} disalin ke clipboard." |
-| Clipboard failure | — | Toast: "Gagal menyalin. Silakan salin manual." |
+| State             | Control                          | Copy                                           |
+| ----------------- | -------------------------------- | ---------------------------------------------- |
+| No report         | Share absent (block also absent) | —                                              |
+| Snapshot invalid  | Disabled                         | "Ringkasan data tidak tersedia."               |
+| Available         | "Salin untuk Orang Tua"          | —                                              |
+| Copy success      | —                                | Toast: "Laporan {nama} disalin ke clipboard."  |
+| Clipboard failure | —                                | Toast: "Gagal menyalin. Silakan salin manual." |
 
 The copied text is a projection of stored data; it recomputes nothing and triggers no server call.
 
@@ -413,18 +413,18 @@ open). Visibility: the card renders whenever the term exists. Its button appears
 `generationWindowOpen` **and** candidates exist; before the window the card shows only the D1
 notice; after term end it stays available (generation has no upper bound).
 
-| State | Rendering | Controls |
-| --- | --- | --- |
-| Candidates available | "Buat laporan tersisa ({n})" + muted line "{s} dilewati karena laporannya sudah ada · {m} tanpa data perlu ditulis manual." | Button + confirmation |
-| Confirmation | Title "Buat laporan yang belum ada?"; description "AI akan membuat draft untuk {n} anak yang belum punya laporan. Proses berjalan satu per satu; mengubah batch atau kelas akan menghentikan proses."; confirm "Ya, Buat {n} Laporan" | Cancel leaves state unchanged |
-| Running | Card header "Membuat laporan {i} dari {n} · {nama}" | Batch button disabled; scope change stops writes (stale-run guard) |
-| Per-child waiting | Badge "Menunggu" | — |
-| Per-child generating | Badge "Membuat…" with spinner | — |
-| Per-child generated | Badge **Dibuat** (success) | Row action "Buka laporan" |
-| Per-child skipped | Badge **Dilewati**, subtext "Laporan sudah ada." | Row action "Buka laporan" |
-| Per-child manual required | Badge **Perlu dibuat manual**, subtext = server message | Row action "Tulis manual" → kid workspace (no report exists yet); **no retry**, never styled as failure |
-| Per-child failed | Badge **Gagal** (destructive), subtext = safe server message | "Coba lagi" for that child only |
-| Completion | "Selesai: {g} dibuat · {s} dilewati · {m} perlu manual · {f} gagal." + toast with the same counts | Batch button re-enabled if candidates remain |
+| State                     | Rendering                                                                                                                                                                                                                             | Controls                                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Candidates available      | "Buat laporan tersisa ({n})" + muted line "{s} dilewati karena laporannya sudah ada · {m} tanpa data perlu ditulis manual."                                                                                                           | Button + confirmation                                                                                   |
+| Confirmation              | Title "Buat laporan yang belum ada?"; description "AI akan membuat draft untuk {n} anak yang belum punya laporan. Proses berjalan satu per satu; mengubah batch atau kelas akan menghentikan proses."; confirm "Ya, Buat {n} Laporan" | Cancel leaves state unchanged                                                                           |
+| Running                   | Card header "Membuat laporan {i} dari {n} · {nama}"                                                                                                                                                                                   | Batch button disabled; scope change stops writes (stale-run guard)                                      |
+| Per-child waiting         | Badge "Menunggu"                                                                                                                                                                                                                      | —                                                                                                       |
+| Per-child generating      | Badge "Membuat…" with spinner                                                                                                                                                                                                         | —                                                                                                       |
+| Per-child generated       | Badge **Dibuat** (success)                                                                                                                                                                                                            | Row action "Buka laporan"                                                                               |
+| Per-child skipped         | Badge **Dilewati**, subtext "Laporan sudah ada."                                                                                                                                                                                      | Row action "Buka laporan"                                                                               |
+| Per-child manual required | Badge **Perlu dibuat manual**, subtext = server message                                                                                                                                                                               | Row action "Tulis manual" → kid workspace (no report exists yet); **no retry**, never styled as failure |
+| Per-child failed          | Badge **Gagal** (destructive), subtext = safe server message                                                                                                                                                                          | "Coba lagi" for that child only                                                                         |
+| Completion                | "Selesai: {g} dibuat · {s} dilewati · {m} perlu manual · {f} gagal." + toast with the same counts                                                                                                                                     | Batch button re-enabled if candidates remain                                                            |
 
 Outcome mapping (TR-13B contract): success → generated; `error.type === 'conflict'` → skipped;
 `error.type === 'insufficient'` → manual required; anything else → failed. A run never
@@ -456,32 +456,32 @@ Laporan AI dapat dibuat mulai 1 Desember 2026.
 
 ## 5. State coverage against the packet's acceptance criteria
 
-| Packet requirement | Where |
-| --- | --- |
-| Three surfaces, desktop + mobile | §2.1–2.2, §3.1, §4.1, §4.4 |
-| Every workspace state with Indonesian copy and control state | §2.4 A1–A18 |
-| Empty (no enrollment / no observations) | A1, A3 |
-| Loading | A2 |
-| Generation not yet available (D1) | A4 |
-| Term not started | A4b |
-| Generation available | A5 |
-| Assisted tier edit-before-review | A6 |
-| Manual tier (no AI generation) | A7 |
-| Draft / reviewed / sent | A8–A10 |
-| Reviewed report edited → returns to draft; no-op save | A9b–A9c |
-| Send blocked — each reason, precedence | §2.5 |
-| Unsaved edits with undo | A11–A12, §2.3.5 |
-| Evidence refresh confirmation | A17, §2.6 |
-| Regeneration confirmation | A13, §2.6 |
-| Provider failure | A14 |
-| Snapshot-invalid unavailable state | A15, §3.1 |
-| Post-term regenerate-required banner | A16 |
-| Guardian share available/disabled + output layout + toast | §3.2–3.3 |
-| Batch candidates/running/outcomes/completion/retry | §4.3 |
-| Live vs. snapshot visual distinction + as-of label | §1.3, §2.1 |
-| Navigation kid ↔ list; term selector over enrolled terms | §1.1 |
-| Undo presented as unsaved-edit restore; sent terminal | A10, A12, §2.3.5 |
-| Distinguishable send-blocked reasons matching guard precedence | §2.5 |
+| Packet requirement                                             | Where                      |
+| -------------------------------------------------------------- | -------------------------- |
+| Three surfaces, desktop + mobile                               | §2.1–2.2, §3.1, §4.1, §4.4 |
+| Every workspace state with Indonesian copy and control state   | §2.4 A1–A18                |
+| Empty (no enrollment / no observations)                        | A1, A3                     |
+| Loading                                                        | A2                         |
+| Generation not yet available (D1)                              | A4                         |
+| Term not started                                               | A4b                        |
+| Generation available                                           | A5                         |
+| Assisted tier edit-before-review                               | A6                         |
+| Manual tier (no AI generation)                                 | A7                         |
+| Draft / reviewed / sent                                        | A8–A10                     |
+| Reviewed report edited → returns to draft; no-op save          | A9b–A9c                    |
+| Send blocked — each reason, precedence                         | §2.5                       |
+| Unsaved edits with undo                                        | A11–A12, §2.3.5            |
+| Evidence refresh confirmation                                  | A17, §2.6                  |
+| Regeneration confirmation                                      | A13, §2.6                  |
+| Provider failure                                               | A14                        |
+| Snapshot-invalid unavailable state                             | A15, §3.1                  |
+| Post-term regenerate-required banner                           | A16                        |
+| Guardian share available/disabled + output layout + toast      | §3.2–3.3                   |
+| Batch candidates/running/outcomes/completion/retry             | §4.3                       |
+| Live vs. snapshot visual distinction + as-of label             | §1.3, §2.1                 |
+| Navigation kid ↔ list; term selector over enrolled terms       | §1.1                       |
+| Undo presented as unsaved-edit restore; sent terminal          | A10, A12, §2.3.5           |
+| Distinguishable send-blocked reasons matching guard precedence | §2.5                       |
 
 ---
 
@@ -535,8 +535,8 @@ not change the product contract; they choose which existing rule wins.
   keeps the reason chain focused on real blockers.
 - **R-7 — Tier source split.** The live tier badge describes current data; the assisted review
   explanation reads the persisted snapshot tier (D4). Both are labeled so a teacher is never told
-  the wrong reason. (This refines R-3: R-3 says the *class list* shows no tier; R-7 says the
-  *workspace* shows a live tier badge while the review gate reads the persisted one.)
+  the wrong reason. (This refines R-3: R-3 says the _class list_ shows no tier; R-7 says the
+  _workspace_ shows a live tier badge while the review gate reads the persisted one.)
 
 None of these require a schema, service, action or message-text change. If the owner prefers a
 different resolution, the affected packet's UI acceptance criteria change, not the backend

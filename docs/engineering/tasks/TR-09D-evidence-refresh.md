@@ -87,14 +87,14 @@ narrative was derived from the earlier evidence and must be regenerated with it.
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00) |
-| Domain/data | N/A | — | Approved (D3, spec §7.1) | not_applicable |
-| UX | N/A | — | No UI | not_applicable |
-| Execution authorization | Yes | Agent | Plan | pending |
-| Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | No | — | Exercised via TR-10A–F / TR-14 | not_applicable |
+| Gate                    | Required? | Owner | Evidence                       | Status           |
+| ----------------------- | --------- | ----- | ------------------------------ | ---------------- |
+| Intent and scope        | Yes       | Human | This packet                    | approved (TR-00) |
+| Domain/data             | N/A       | —     | Approved (D3, spec §7.1)       | not_applicable   |
+| UX                      | N/A       | —     | No UI                          | not_applicable   |
+| Execution authorization | Yes       | Agent | Plan                           | pending          |
+| Quality evidence        | Yes       | Agent | Tests                          | pending          |
+| Human acceptance        | No        | —     | Exercised via TR-10A–F / TR-14 | not_applicable   |
 
 ## Execution plan and stop conditions
 

@@ -32,7 +32,7 @@ to the server generation guard (TR-08), which re-evaluates it from source data a
      authorization scope, exactly like monthly.
   4. Window: `term.startDate → min(term.endDate, today)` (Asia/Jakarta), plus
      `generationWindowOpen = today >= generationOpensOn(term)` (TR-08 helper), `isTermEnded =
-     today > term.endDate`.
+today > term.endDate`.
   5. **Bulk reads only — one enrollment query, one report query, one counts read:**
      - add `findManyByTerm({termId, kidIds})` to `src/features/report/kid/termly/repositories.ts`
        (mirror `findManyByTermMonth`), returning `kidId, reportStatus, isEdited, aggregation`;
@@ -117,14 +117,14 @@ to the server generation guard (TR-08), which re-evaluates it from source data a
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00/TR-00A) |
-| Domain/data | N/A | — | No contract change; truthful-metric policy approved (correction 5) | not_applicable |
-| UX | N/A | — | No UI | not_applicable |
-| Execution authorization | Yes | Agent | Plan | pending |
-| Quality evidence | Yes | Agent | Tests incl. query counts | pending |
-| Human acceptance | No | — | Exercised via TR-12B | not_applicable |
+| Gate                    | Required? | Owner | Evidence                                                           | Status                  |
+| ----------------------- | --------- | ----- | ------------------------------------------------------------------ | ----------------------- |
+| Intent and scope        | Yes       | Human | This packet                                                        | approved (TR-00/TR-00A) |
+| Domain/data             | N/A       | —     | No contract change; truthful-metric policy approved (correction 5) | not_applicable          |
+| UX                      | N/A       | —     | No UI                                                              | not_applicable          |
+| Execution authorization | Yes       | Agent | Plan                                                               | pending                 |
+| Quality evidence        | Yes       | Agent | Tests incl. query counts                                           | pending                 |
+| Human acceptance        | No        | —     | Exercised via TR-12B                                               | not_applicable          |
 
 ## Execution plan and stop conditions
 

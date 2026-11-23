@@ -75,13 +75,13 @@ proposed value for `MIN_PRESENT_OBSERVATIONS` in `src/features/report/kid/termly
 
 ## Required approvals and gates
 
-| Gate                          | Required? | Owner | Evidence                  | Status           |
-| ----------------------------- | --------- | ----- | ------------------------- | ---------------- |
-| Intent and scope              | Yes       | Human | This packet               | approved (TR-00) |
-| Investigation                 | Yes       | Agent | Analysis doc              | passed           |
-| Domain decision (floor value) | Yes       | Human | `MIN_PRESENT_OBSERVATIONS = 10` approved 2026-11-20 (provisional; revisit Jan 2027) | approved |
-| Implementation                | N/A       | —     | No code in this slice     | not_applicable   |
-| Human acceptance              | Yes       | Human | Recorded approval 2026-11-20 | approved      |
+| Gate                          | Required? | Owner | Evidence                                                                            | Status           |
+| ----------------------------- | --------- | ----- | ----------------------------------------------------------------------------------- | ---------------- |
+| Intent and scope              | Yes       | Human | This packet                                                                         | approved (TR-00) |
+| Investigation                 | Yes       | Agent | Analysis doc                                                                        | passed           |
+| Domain decision (floor value) | Yes       | Human | `MIN_PRESENT_OBSERVATIONS = 10` approved 2026-11-20 (provisional; revisit Jan 2027) | approved         |
+| Implementation                | N/A       | —     | No code in this slice                                                               | not_applicable   |
+| Human acceptance              | Yes       | Human | Recorded approval 2026-11-20                                                        | approved         |
 
 ## Execution plan and stop conditions
 
@@ -102,7 +102,7 @@ proposed value for `MIN_PRESENT_OBSERVATIONS` in `src/features/report/kid/termly
   this packet, `docs/engineering/SEQUENTIAL_BACKLOG.md`, `docs/specs/009-termly-report-v1.md`,
   `docs/engineering/tasks/TR-08-generation.md`, `temp/working-memory.md`.
 - Human verification handoff: approval recorded 2026-11-20 (value + provisional framing
-  + revisit trigger). `constants.ts` intentionally unchanged — TR-08 applies it.
+  - revisit trigger). `constants.ts` intentionally unchanged — TR-08 applies it.
 - Working-memory update: done — decision recorded; TR-08 unblocked.
 - Next action: TR-04 (UX proposal, G3 gate) in a fresh session; TR-08 applies the
   approved constant.

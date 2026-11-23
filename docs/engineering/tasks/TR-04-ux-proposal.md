@@ -100,13 +100,13 @@ Approval of this artifact is the G3 gate for TR-10A–TR-10F, TR-11B, TR-12B and
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00/TR-00A) |
-| UX proposal | Yes | Human | `docs/specs/termly-report-ux.md` | approved 2026-11-20 |
-| Domain/data | N/A | — | No contract change | not_applicable |
-| Implementation | N/A | — | Proposal only | not_applicable |
-| Human acceptance | Yes | Human | Recorded approval | pending |
+| Gate             | Required? | Owner | Evidence                         | Status                  |
+| ---------------- | --------- | ----- | -------------------------------- | ----------------------- |
+| Intent and scope | Yes       | Human | This packet                      | approved (TR-00/TR-00A) |
+| UX proposal      | Yes       | Human | `docs/specs/termly-report-ux.md` | approved 2026-11-20     |
+| Domain/data      | N/A       | —     | No contract change               | not_applicable          |
+| Implementation   | N/A       | —     | Proposal only                    | not_applicable          |
+| Human acceptance | Yes       | Human | Recorded approval                | pending                 |
 
 ## Execution plan and stop conditions
 

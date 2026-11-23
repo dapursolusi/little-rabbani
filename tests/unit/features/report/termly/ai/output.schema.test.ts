@@ -1,6 +1,5 @@
-import { describe, expect, it } from 'vitest';
-
 import { termlyReportOutputSchema } from '@/features/report/kid/termly/ai/output.schema';
+import { describe, expect, it } from 'vitest';
 
 // Spec §4.2: four required top-level keys. Missing keys must fail — the
 // provider's structured output relies on the JSON schema marking them required.

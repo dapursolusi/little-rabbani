@@ -90,9 +90,9 @@ describe('DailyClassReportPage initial state', () => {
 
     const props = await renderPage({ classSessionId: CLASS.id });
 
-    expect(
-      mocks.getCurrentTermEnrolledKidsByClassSession
-    ).toHaveBeenCalledWith(CLASS.id);
+    expect(mocks.getCurrentTermEnrolledKidsByClassSession).toHaveBeenCalledWith(
+      CLASS.id
+    );
     expect(props).toMatchObject({
       defaultClassSessionId: CLASS.id,
       enrolledKids: [{ id: 'kid-1', name: 'Aisyah', nickName: 'Aya' }],

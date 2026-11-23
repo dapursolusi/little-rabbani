@@ -10,11 +10,11 @@
 
 ## Ordered slices
 
-| Order | Slice ID | Task packet | Dependencies | Required human gates | Status | Acceptance evidence |
-|---:|---|---|---|---|---|---|
-| 1 | P1-01 | `tasks/P1-01.md` | — | UX / domain-data / N/A | planned | |
-| 2 | P1-02 | `tasks/P1-02.md` | P1-01 | UX / domain-data / N/A | planned | |
-| 3 | P1-03 | `tasks/P1-03.md` | P1-02 | UX / domain-data / N/A | planned | |
+| Order | Slice ID | Task packet      | Dependencies | Required human gates   | Status  | Acceptance evidence |
+| ----: | -------- | ---------------- | ------------ | ---------------------- | ------- | ------------------- |
+|     1 | P1-01    | `tasks/P1-01.md` | —            | UX / domain-data / N/A | planned |                     |
+|     2 | P1-02    | `tasks/P1-02.md` | P1-01        | UX / domain-data / N/A | planned |                     |
+|     3 | P1-03    | `tasks/P1-03.md` | P1-02        | UX / domain-data / N/A | planned |                     |
 
 Allowed statuses: `planned`, `packet_ready`, `in_progress`, `awaiting_human`, `accepted`, `blocked`, `cancelled`.
 

@@ -13,19 +13,19 @@
 
 ## 2. Stack
 
-| Area | Technology / version | Project-specific notes |
-|---|---|---|
-| Runtime / package manager | | |
-| Frontend / framework | | |
-| Backend / API | | |
-| Styling / component system | | |
-| Database / ORM / storage | | |
-| Authentication / authorization | | |
-| Validation / contracts | | |
-| Testing | | |
-| Hosting / deployment | | |
-| Observability / logging | | |
-| External integrations | | |
+| Area                           | Technology / version | Project-specific notes |
+| ------------------------------ | -------------------- | ---------------------- |
+| Runtime / package manager      |                      |                        |
+| Frontend / framework           |                      |                        |
+| Backend / API                  |                      |                        |
+| Styling / component system     |                      |                        |
+| Database / ORM / storage       |                      |                        |
+| Authentication / authorization |                      |                        |
+| Validation / contracts         |                      |                        |
+| Testing                        |                      |                        |
+| Hosting / deployment           |                      |                        |
+| Observability / logging        |                      |                        |
+| External integrations          |                      |                        |
 
 Verify versions from the lockfile and manifests before making version-sensitive changes.
 
@@ -54,8 +54,8 @@ Verify versions from the lockfile and manifests before making version-sensitive 
 ## 4. Source layout and file placement
 
 | Path | Responsibility | Rules / examples |
-|---|---|---|
-| | | |
+| ---- | -------------- | ---------------- |
+|      |                |                  |
 
 Include only conventions that help an agent place code correctly. Keep the full tree out if it is not useful.
 

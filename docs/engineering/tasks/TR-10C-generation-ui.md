@@ -73,15 +73,15 @@ disabled with the D1 explanation before the window opens and in the manual tier.
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00/TR-00A) |
-| UX | Yes | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
-| Volume floor | Yes | Human | TR-01 approval reaches the UI via `generationOpensOn`/tier | pending |
-| Domain/data | N/A | — | Approved (TR-08) | not_applicable |
-| Execution authorization | Yes | Agent | Plan | pending |
-| Quality evidence | Yes | Agent | Tests | pending |
-| Human acceptance | Yes | Human | TR-14 smoke step 2 | pending |
+| Gate                    | Required? | Owner | Evidence                                                   | Status                                        |
+| ----------------------- | --------- | ----- | ---------------------------------------------------------- | --------------------------------------------- |
+| Intent and scope        | Yes       | Human | This packet                                                | approved (TR-00/TR-00A)                       |
+| UX                      | Yes       | Human | `termly-report-ux.md` (TR-04)                              | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
+| Volume floor            | Yes       | Human | TR-01 approval reaches the UI via `generationOpensOn`/tier | pending                                       |
+| Domain/data             | N/A       | —     | Approved (TR-08)                                           | not_applicable                                |
+| Execution authorization | Yes       | Agent | Plan                                                       | pending                                       |
+| Quality evidence        | Yes       | Agent | Tests                                                      | pending                                       |
+| Human acceptance        | Yes       | Human | TR-14 smoke step 2                                         | pending                                       |
 
 ## Execution plan and stop conditions
 
