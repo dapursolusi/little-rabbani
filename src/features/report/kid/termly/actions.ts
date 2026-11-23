@@ -16,6 +16,10 @@ const generateInputSchema = z.object({
   termId: uuidSchema,
 });
 
+const saveInputSchema = generateInputSchema.extend({
+  narrative: z.string().min(1, 'Narasi tidak boleh kosong'),
+});
+
 /**
  * Server-side authorization for every termly-report mutation. Server Actions
  * are directly callable, so the proxy's route guard is not enough on its own.
@@ -54,6 +58,29 @@ export async function generateTermlyReport(input: unknown) {
       success: true as const,
       data: report,
       message: 'Berhasil membuat laporan dengan AI',
+    };
+  } catch (error) {
+    return handleActionError(error);
+  }
+}
+
+export async function saveTermlyReportNarrative(input: unknown) {
+  const session = await requireReportEditor();
+  if (!session.success) return session;
+
+  try {
+    const parsed = parseInput({ input, schema: saveInputSchema });
+    if (!parsed.success) return parsed;
+
+    const { report, changed } =
+      await termlyReportService.saveTermlyReportNarrative(parsed.data);
+    return {
+      success: true as const,
+      data: report,
+      // A no-op save (content unchanged) must not claim a save happened.
+      message: changed
+        ? 'Laporan berhasil disimpan'
+        : 'Tidak ada perubahan untuk disimpan',
     };
   } catch (error) {
     return handleActionError(error);

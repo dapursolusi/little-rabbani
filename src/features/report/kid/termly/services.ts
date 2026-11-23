@@ -1,4 +1,5 @@
 import { dcrService } from '@/features/daily-class-report/services';
+import * as kidEnrollmentService from '@/features/kid-enrollment/services';
 import * as kidService from '@/features/kid/services';
 import { formatTermlyDraft } from '@/features/report/utils/format';
 import * as termService from '@/features/term/services';
@@ -7,6 +8,7 @@ import { getLocalDateString } from '@/utils/date';
 import {
   AppError,
   FutureTermReportError,
+  KidNotEnrolledError,
   NoDcrsError,
   NoKidFoundError,
   ReportAlreadySentError,
@@ -126,4 +128,82 @@ export async function generateTermlyReport({
   if (!report) throw new ReportAlreadySentError();
 
   return report;
+}
+
+/**
+ * Save a teacher-authored narrative. D5: allowed from term start and not gated
+ * by D1 — only AI generation is. Skips the DCR-count/coverage guards (§3.2
+ * steps 3–4): a child with no observations (long absence) still gets a report,
+ * with a zeroed snapshot on first save. Step 2 (live enrollment) still applies.
+ *
+ * `changed` is false for an unchanged save — `isEdited` alone cannot signal
+ * that, since a prior manual save leaves it true forever.
+ */
+export async function saveTermlyReportNarrative({
+  kidId,
+  termId,
+  narrative,
+}: TermlyReportParams & { narrative: string }) {
+  const today = getLocalDateString();
+  const term = await termService.getTermById(termId);
+
+  if (!term || today < term.startDate) throw new FutureTermReportError();
+
+  const existing = await reportRepo.findTermlyReportRow({ kidId, termId });
+  if (existing?.reportStatus === TERMLY_REPORT_STATUS.SENT) {
+    throw new ReportAlreadySentError();
+  }
+
+  // Saving unchanged content is a no-op — it must not flag manual edits or
+  // invalidate a review.
+  if (existing?.narrative === narrative) {
+    return { report: existing, changed: false };
+  }
+
+  if (existing) {
+    // The create path gets this from the DCR read; an edit must check it
+    // itself (§3.2 step 2 is retained for manual save).
+    const enrollment = await kidEnrollmentService.verifyKidEnrollment({
+      kidId,
+      termId,
+    });
+    if (!enrollment) throw new KidNotEnrolledError();
+
+    const updated = await reportRepo.updateTermlyReport({
+      reportId: existing.id,
+      values: {
+        narrative,
+        isEdited: true,
+        // Editing invalidates a prior review: back to draft for re-review (D3).
+        reportStatus: TERMLY_REPORT_STATUS.DRAFT,
+        reviewedAt: null,
+      },
+    });
+    if (!updated) throw new ReportAlreadySentError();
+
+    return { report: updated, changed: true };
+  }
+
+  // First manual save: the snapshot is mandatory on every create path. The
+  // read also enforces live enrollment; zero DCRs aggregate to zeros.
+  // Non-null: `termWindow` is null only before term start, refused above.
+  const window = termWindow(term, today)!;
+  const dcrs = await dcrService.getDcrsWithObservationsByKidAndMonth({
+    kidId,
+    termId,
+    startDate: window.start,
+    endDate: window.end,
+  });
+  const aggregation = aggregateTermlyReport({ dcrs, term, today });
+
+  const report = await reportRepo.upsertTermlyReport({
+    kidId,
+    termId,
+    narrative,
+    aggregation: buildTermlyReportSnapshot({ aggregation, term }),
+    isEdited: true,
+  });
+  if (!report) throw new ReportAlreadySentError();
+
+  return { report, changed: true };
 }
