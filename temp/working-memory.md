@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-23 (TR-09B review complete; next TR-09C)
+Last updated: 2026-11-23 (TR-09C send complete; next TR-09D)
 
 ## 1. Project Status
 
@@ -89,7 +89,21 @@ Last updated: 2026-11-23 (TR-09B review complete; next TR-09C)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-09C (send). **TR-09B review complete 2026-11-23** (commit `1f3e823`):
+**Next action:** TR-09D (post-term evidence refresh), then TR-10D (review/send UI).
+**TR-09C send complete 2026-11-23:** `markTermlyReportSent` enforces the packet guard order
+(unknown term → `ReportNotFoundError`; `today <= term.endDate` → `TermNotEndedError`; missing →
+`ReportNotFoundError`; sent → `ReportAlreadySentError`; not reviewed → `ReportNotReviewedError`;
+invalid snapshot → `TermlySnapshotInvalidError`; `period.end !== term.endDate` →
+`TermlySnapshotStaleError`; empty narrative → `ReportEmptyError`), then writes
+`sent`+`sentAt`+`sentBy`. `updateTermlyReport` gained an optional `expectedStatus`
+compare-and-set (comparison-only callers unchanged) so a concurrent narrative save that reverts
+review (D3) cannot be overtaken; a refused write re-reads and re-classifies the guard. Owner-gated
+`sendTermlyReport` action takes `sentBy` from the session id only. New `TermNotEndedError`,
+`TermlySnapshotStaleError`. 13 lifecycle tests + repo SQL test + in-memory store contract; 120
+termly tests green, typecheck/prettier clean, eslint 0 errors. Full suite 465/469 (4 pre-existing
+failures out of campaign scope). **Open copy question for TR-10D:** unknown term surfaces
+"Laporan tidak ditemukan" (shared class; packet forbids changing shared wording) — the UI should
+decide whether to special-case the batch message. **TR-09B review complete 2026-11-23** (commit `1f3e823`):
 `markTermlyReportReviewed` loads the row (missing → `ReportNotFoundError`, sent →
 `ReportAlreadySentError`), refuses an empty narrative, parses the persisted snapshot
 (`parseTermlyReportSnapshot` → `TermlySnapshotInvalidError`, no write), then gates on
@@ -137,7 +151,7 @@ are unblocked once TR-05A → TR-08 land.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-07 AI layer, TR-05A snapshot parser, TR-08 generation and TR-09A manual save **complete** — next **TR-09B** (review); UI slices (TR-10A–F, TR-11B, TR-12B, TR-13B) are unblocked by G3 and by TR-08's helpers.
+1. TR-07 AI layer, TR-05A snapshot parser, TR-08 generation, TR-09A manual save, TR-09B review and TR-09C send **complete** — next **TR-09D** (evidence refresh); UI slices (TR-10A–F, TR-11B, TR-12B, TR-13B) are unblocked by G3 and by TR-08's helpers.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.

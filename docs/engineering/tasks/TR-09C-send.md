@@ -109,8 +109,16 @@ unrefreshed.
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: complete — implementation and agent verification done; human acceptance via TR-10/TR-14.
+- Delivery evidence: `markTermlyReportSent` (`termly/services.ts`) enforces the packet's guard
+  order; `sendTermlyReport` action derives `sentBy` from the session id (never input);
+  `TermNotEndedError` + `TermlySnapshotStaleError` added; `updateTermlyReport` gained an optional
+  `expectedStatus` compare-and-set so a concurrent narrative save (D3 revert to draft) cannot be
+  overtaken by a stale-reviewed send (review finding, applied). Tests:
+  `tests/integration/report/termly/send-lifecycle.test.ts` (13) + repository SQL test +
+  in-memory store contract. Verified: 120 termly tests green, `tsc --noEmit` clean, prettier
+  clean, eslint 0 errors (send carries the same pre-existing complexity warning shape as its two
+  siblings). Full suite 465 passed / 4 pre-existing failures (out of campaign scope).
 - Human verification handoff: none beyond TR-10.
 - Working-memory update: send built; TR-10D executable after TR-09D.
 - Next action: TR-09D.
