@@ -28,8 +28,8 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 
+import { NarrativePreview } from '../../../components/narrative-preview';
 import * as kidReportAction from '../actions';
-import { NarrativePreview } from './narrative-preview';
 
 export interface MonthlyInitialReport {
   id: string;

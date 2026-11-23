@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import {
@@ -190,10 +191,16 @@ export function MonthlyKidReportClient({
               Bulan ini adalah bulan terakhir batch. Laporan untuk orang tua
               dibuat sebagai laporan triwulanan.
             </p>
-            {/* The termly module does not exist yet; the link would 404. */}
-            <Button disabled>
+            <Button
+              nativeButton={false}
+              render={
+                <Link
+                  href={`/dashboard/report/kid/${currentKidId}/termly?termId=${currentTermId}`}
+                />
+              }
+            >
               <HugeiconsIcon icon={NoteEditIcon} />
-              Laporan triwulanan belum tersedia
+              Buka Laporan Triwulanan
             </Button>
           </div>
         ) : (

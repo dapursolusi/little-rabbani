@@ -8,6 +8,7 @@ import { getLocalDateString } from '@/utils/date';
 import {
   AppError,
   FutureTermReportError,
+  KidNoEligibleMonthsError,
   KidNotEnrolledError,
   NoDcrsError,
   NoKidFoundError,
@@ -35,6 +36,78 @@ import { TERMLY_ELIGIBILITY_TIER, TERMLY_REPORT_STATUS } from './constants';
 import * as reportRepo from './repositories';
 import { TermlyReportEvidence, TermlyReportParams } from './types';
 import { parseTermlyReportSnapshot } from './validation';
+
+// ============================================
+// SERVER COMPONENT QUERIES
+// ============================================
+
+/**
+ * The kid termly workspace's single read (TR-10A). Resolves the requested
+ * term against the kid's enrollments — an unknown term falls back to the term
+ * containing today, else the latest enrolled term — then loads everything the
+ * workspace renders in one pass: live aggregation over the term window, the
+ * persisted report row, and the parsed snapshot. A read only: it never writes
+ * or refreshes anything.
+ */
+export async function getKidTermlyReportPage({
+  kidId,
+  termId,
+}: {
+  kidId: string;
+  termId?: string;
+}) {
+  const today = getLocalDateString();
+  const enrolledTerms = await kidEnrollmentService.getKidEnrolledTerms(kidId);
+  if (enrolledTerms.length === 0) throw new KidNoEligibleMonthsError();
+
+  // Requested term → term containing today → latest ended/ongoing term (a
+  // future term is never picked by default; it only opens when requested).
+  const startedTerms = enrolledTerms.filter((term) => term.startDate <= today);
+  const selectedTerm =
+    enrolledTerms.find((term) => term.id === termId) ??
+    startedTerms.find((term) => today <= term.endDate) ??
+    startedTerms[startedTerms.length - 1] ??
+    enrolledTerms[enrolledTerms.length - 1];
+
+  const kid = await kidService.getKidBasicInfo(kidId);
+  if (!kid) throw new NoKidFoundError();
+
+  const report = await reportRepo.findTermlyReportRow({
+    kidId,
+    termId: selectedTerm.id,
+  });
+  // The parser never throws: an invalid stored snapshot renders the
+  // unavailable state, and the page does not crash.
+  const parsedSnapshot = report
+    ? parseTermlyReportSnapshot(report.aggregation)
+    : null;
+
+  // The window is clipped to today (`termWindow`), so the DCR read never asks
+  // for the future. Null only before term start — there is nothing to show.
+  const window = termWindow(selectedTerm, today);
+  const dcrs = window
+    ? await dcrService.getDcrsWithObservationsByKidAndMonth({
+        kidId,
+        // The live enrollment is checked by the DCR read itself; a removed
+        // enrollment has no live evidence to show.
+        termId: selectedTerm.id,
+        startDate: window.start,
+        endDate: window.end,
+      })
+    : [];
+
+  return {
+    enrolledTerms,
+    selectedTerm,
+    kid,
+    aggregation: aggregateTermlyReport({ dcrs, term: selectedTerm, today }),
+    report,
+    parsedSnapshot,
+    snapshotInvalid: parsedSnapshot !== null && !parsedSnapshot.ok,
+    generationOpensOn: generationOpensOn(selectedTerm),
+    isTermEnded: today > selectedTerm.endDate,
+  };
+}
 
 // ============================================
 // SERVER ACTION USE CASES

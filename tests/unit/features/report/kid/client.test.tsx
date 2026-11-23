@@ -122,14 +122,14 @@ describe('KidReportClient term final month', () => {
     expect(screen.queryByText('Simpan')).toBeNull();
   });
 
-  it('defers to termly reporting without linking to a missing route', () => {
+  it('links to the termly workspace in the final month', () => {
     renderClient({ isFinalMonth: true, nextMonth: null });
 
-    // The termly module does not exist yet, so the CTA is inert rather than
-    // pointing at a 404.
-    const cta = screen.getByText('Laporan triwulanan belum tersedia');
-    expect(cta.closest('a')).toBeNull();
-    expect(cta.closest('button')?.hasAttribute('disabled')).toBe(true);
+    const cta = screen.getByText('Buka Laporan Triwulanan');
+    expect(cta.closest('a')).toHaveAttribute(
+      'href',
+      `/dashboard/report/kid/k1/termly?termId=${TERM.id}`
+    );
   });
 
   it('keeps observations visible in the final month', () => {
