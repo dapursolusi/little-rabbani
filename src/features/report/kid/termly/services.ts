@@ -12,8 +12,12 @@ import {
   NoDcrsError,
   NoKidFoundError,
   ReportAlreadySentError,
+  ReportEmptyError,
+  ReportNotFoundError,
   TermlyGenerationNotOpenError,
   TermlyInsufficientCoverageError,
+  TermlyReviewRequiresEditError,
+  TermlySnapshotInvalidError,
 } from '@/lib/errors';
 
 import {
@@ -26,6 +30,7 @@ import { generateTermlyReportDraft } from './ai/generate';
 import { TERMLY_ELIGIBILITY_TIER, TERMLY_REPORT_STATUS } from './constants';
 import * as reportRepo from './repositories';
 import { TermlyReportEvidence, TermlyReportParams } from './types';
+import { parseTermlyReportSnapshot } from './validation';
 
 // ============================================
 // SERVER ACTION USE CASES
@@ -206,4 +211,43 @@ export async function saveTermlyReportNarrative({
   if (!report) throw new ReportAlreadySentError();
 
   return { report, changed: true };
+}
+
+/**
+ * Mark a draft as reviewed. Eligibility comes from the persisted snapshot
+ * (D4): tier is never recomputed from current data, so the report is judged
+ * on the evidence the teacher actually saw. A manual-tier report reviews
+ * freely — the manual tier blocks AI generation only.
+ */
+export async function markTermlyReportReviewed({
+  kidId,
+  termId,
+}: TermlyReportParams) {
+  const existing = await reportRepo.findTermlyReportRow({ kidId, termId });
+  if (!existing) throw new ReportNotFoundError();
+  if (existing.reportStatus === TERMLY_REPORT_STATUS.SENT) {
+    throw new ReportAlreadySentError();
+  }
+
+  if (!existing.narrative?.trim()) throw new ReportEmptyError();
+
+  const parsed = parseTermlyReportSnapshot(existing.aggregation);
+  if (!parsed.ok) throw new TermlySnapshotInvalidError();
+
+  const tier = parsed.snapshot.coverage.tier;
+  if (tier === TERMLY_ELIGIBILITY_TIER.ASSISTED && !existing.isEdited) {
+    throw new TermlyReviewRequiresEditError();
+  }
+
+  const report = await reportRepo.updateTermlyReport({
+    reportId: existing.id,
+    values: {
+      reportStatus: TERMLY_REPORT_STATUS.REVIEWED,
+      reviewedAt: new Date(),
+    },
+  });
+  // Null only when a concurrent send tripped the repo's sent-row guard.
+  if (!report) throw new ReportAlreadySentError();
+
+  return report;
 }

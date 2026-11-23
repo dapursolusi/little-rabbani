@@ -64,6 +64,27 @@ export async function generateTermlyReport(input: unknown) {
   }
 }
 
+export async function reviewTermlyReport(input: unknown) {
+  const session = await requireReportEditor();
+  if (!session.success) return session;
+
+  try {
+    const parsed = parseInput({ input, schema: generateInputSchema });
+    if (!parsed.success) return parsed;
+
+    const report = await termlyReportService.markTermlyReportReviewed(
+      parsed.data
+    );
+    return {
+      success: true as const,
+      data: report,
+      message: 'Laporan ditandai sudah direview',
+    };
+  } catch (error) {
+    return handleActionError(error);
+  }
+}
+
 export async function saveTermlyReportNarrative(input: unknown) {
   const session = await requireReportEditor();
   if (!session.success) return session;

@@ -83,7 +83,7 @@ export class ReportAlreadySentError extends AppError {
 
 export class ReportNotFoundError extends AppError {
   constructor() {
-    super('Monthly report not found', 'Laporan tidak ditemukan');
+    super('Report not found', 'Laporan tidak ditemukan');
   }
 }
 
@@ -112,6 +112,15 @@ export class TermlySnapshotInvalidError extends AppError {
     super(
       'Termly report snapshot is invalid',
       'Data ringkasan laporan tidak valid. Buat ulang laporan untuk memperbaikinya.'
+    );
+  }
+}
+
+export class TermlyReviewRequiresEditError extends AppError {
+  constructor() {
+    super(
+      'Assisted-tier termly report must be edited before review',
+      'Laporan ini perlu diedit guru terlebih dahulu sebelum direview'
     );
   }
 }
