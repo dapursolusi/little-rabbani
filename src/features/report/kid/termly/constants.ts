@@ -36,16 +36,13 @@ export const TERMLY_COVERAGE = {
 } as const;
 
 /**
- * Absolute present-day floor for eligibility (spec §3, decision pending).
- * `null` disables the volume gate — only the percentage gates apply, which is
- * an explicit known gap, not a silent omission.
- *
- * Chunk B measured the dev database (2026-11-18): 9 kid-terms, present days
- * 1/2/2/4/6/7/7/8/9 (median 6), but only 4–11 recorded opportunity days per
- * term — too thin to calibrate a full-term floor. The owner sets this value
- * after a full term of data; recommended provisional value is in spec §10.
+ * Absolute present-day floor for eligibility (spec §3). Approved as `10` on
+ * 2026-11-20 (TR-01, `docs/specs/termly-volume-analysis.md`): a **provisional
+ * operational minimum**, not a calibrated threshold and not proof of
+ * full-term evidence completeness. Revisit in January 2027, after Batch II
+ * 2026 completes, against the complete-term distribution.
  */
-export const MIN_PRESENT_OBSERVATIONS: number | null = null;
+export const MIN_PRESENT_OBSERVATIONS = 10;
 
 // —————————— Deterministic patterns (spec §2.6–2.7) ——————————
 

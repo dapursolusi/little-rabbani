@@ -1,3 +1,5 @@
+import { formatDate } from '@/utils/date';
+
 import { AppError } from './app-error';
 
 // Kid
@@ -110,6 +112,34 @@ export class TermlySnapshotInvalidError extends AppError {
     super(
       'Termly report snapshot is invalid',
       'Data ringkasan laporan tidak valid. Buat ulang laporan untuk memperbaikinya.'
+    );
+  }
+}
+
+export class FutureTermReportError extends AppError {
+  constructor() {
+    super(
+      'Cannot report on a term that has not started',
+      'Laporan belum bisa dibuat untuk batch yang belum berjalan'
+    );
+  }
+}
+
+/** D1: generation opens in the term's final calendar month (or at term start). */
+export class TermlyGenerationNotOpenError extends AppError {
+  constructor(opensOn: string) {
+    super(
+      'Termly generation window is not open yet',
+      `Laporan AI dapat dibuat mulai ${formatDate(opensOn)}.`
+    );
+  }
+}
+
+export class TermlyInsufficientCoverageError extends AppError {
+  constructor() {
+    super(
+      'Termly coverage is insufficient for AI generation',
+      'Data observasi belum cukup untuk draft AI. Tulis laporan secara manual.'
     );
   }
 }

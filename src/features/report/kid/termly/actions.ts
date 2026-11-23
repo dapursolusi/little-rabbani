@@ -1,0 +1,61 @@
+'use server';
+
+import { headers } from 'next/headers';
+
+import * as termlyReportService from '@/features/report/kid/termly/services';
+import { ActionResult } from '@/types';
+import { z } from 'zod';
+
+import { handleActionError } from '@/lib/action/action-error';
+import { parseInput } from '@/lib/action/parse-input';
+import { auth } from '@/lib/auth';
+import { uuidSchema } from '@/lib/validation/common.schema';
+
+const generateInputSchema = z.object({
+  kidId: uuidSchema,
+  termId: uuidSchema,
+});
+
+/**
+ * Server-side authorization for every termly-report mutation. Server Actions
+ * are directly callable, so the proxy's route guard is not enough on its own.
+ * Reports are owner-only (mirrors ROLE_ROUTES in proxy.ts).
+ */
+async function requireReportEditor(): Promise<ActionResult<undefined>> {
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  if (!session) {
+    return {
+      success: false as const,
+      message: 'Anda harus masuk untuk mengubah laporan',
+    };
+  }
+
+  if (session.user.role !== 'owner') {
+    return {
+      success: false as const,
+      message: 'Akses ditolak. Hanya Owner yang dapat mengubah laporan.',
+    };
+  }
+
+  return { success: true as const, data: undefined };
+}
+
+export async function generateTermlyReport(input: unknown) {
+  const session = await requireReportEditor();
+  if (!session.success) return session;
+
+  try {
+    const parsed = parseInput({ input, schema: generateInputSchema });
+    if (!parsed.success) return parsed;
+
+    const report = await termlyReportService.generateTermlyReport(parsed.data);
+    return {
+      success: true as const,
+      data: report,
+      message: 'Berhasil membuat laporan dengan AI',
+    };
+  } catch (error) {
+    return handleActionError(error);
+  }
+}

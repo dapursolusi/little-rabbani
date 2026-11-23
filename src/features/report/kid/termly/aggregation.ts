@@ -45,10 +45,19 @@ export function termWindow(
 }
 
 /**
- * Dual eligibility gate (spec §3): capture percentage **and** an absolute
- * present-day floor. `MIN_PRESENT_OBSERVATIONS` is null until the owner
- * confirms the Chunk B volume review — the volume gate is then disabled and
- * only the percentage gates apply.
+ * D1 generation window: AI generation/regeneration opens on the later of the
+ * term start and the first day of the calendar month containing the term end,
+ * with no upper bound.
+ */
+export function generationOpensOn(term: TermlyTermInput): string {
+  const finalMonthStart = `${term.endDate.slice(0, 7)}-01`;
+
+  return term.startDate > finalMonthStart ? term.startDate : finalMonthStart;
+}
+
+/**
+ * Dual eligibility gate (spec §3): capture percentage **and** the
+ * owner-approved absolute present-day floor (10, provisional — TR-01).
  */
 export function eligibilityTier({
   capturePercent,
@@ -57,10 +66,7 @@ export function eligibilityTier({
   capturePercent: number;
   presentDays: number;
 }): TermlyEligibilityTier {
-  const volumeOk =
-    MIN_PRESENT_OBSERVATIONS === null ||
-    presentDays >= MIN_PRESENT_OBSERVATIONS;
-  if (!volumeOk) return 'manual';
+  if (presentDays < MIN_PRESENT_OBSERVATIONS) return 'manual';
 
   if (capturePercent >= TERMLY_COVERAGE.FULL_MIN) return 'full';
   if (capturePercent >= TERMLY_COVERAGE.ASSISTED_MIN) return 'assisted';

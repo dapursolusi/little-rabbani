@@ -72,7 +72,7 @@ D1–D4 are the TR-00 owner decisions of 2026-11-20. D5–D10 are the TR-00A cor
 | TR-05A | Snapshot runtime validation parser | packet_ready | `tasks/TR-05A-snapshot-validation.md` |
 | TR-06 | Eligibility classifier and policy | merged into TR-08 (classifier exists; approved volume floor applied there) | — |
 | TR-07 | AI narrative schema, prompt, adapter, formatting | packet_ready | `tasks/TR-07-ai-layer.md` |
-| TR-08 | Single-child generation and regeneration | packet_ready (floor approved: `MIN_PRESENT_OBSERVATIONS = 10`, applied in TR-08) | `tasks/TR-08-generation.md` |
+| TR-08 | Single-child generation and regeneration | **complete** 2026-11-23 (floor `MIN_PRESENT_OBSERVATIONS = 10` applied; D1 window helper; service + action; 85 tests green) | `tasks/TR-08-generation.md` |
 | TR-09A | Manual report creation and narrative persistence | packet_ready | `tasks/TR-09A-manual-save.md` |
 | TR-09B | Review operation | packet_ready | `tasks/TR-09B-review.md` |
 | TR-09C | Send operation | packet_ready | `tasks/TR-09C-send.md` |

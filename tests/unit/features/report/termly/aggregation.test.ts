@@ -7,6 +7,7 @@ import {
   aggregateTermlyReport,
   buildTermlyReportSnapshot,
   eligibilityTier,
+  generationOpensOn,
   termWindow,
 } from '@/features/report/kid/termly/aggregation';
 import type {
@@ -76,6 +77,38 @@ describe('termWindow', () => {
 
   it('returns null before the term starts', () => {
     expect(termWindow(TERM, '2026-06-30')).toBeNull();
+  });
+});
+
+describe('generationOpensOn (D1)', () => {
+  it('opens on the first of the month containing the term end', () => {
+    expect(
+      generationOpensOn({
+        name: 'Batch I 2026',
+        startDate: '2026-07-01',
+        endDate: '2026-09-30',
+      })
+    ).toBe('2026-09-01');
+  });
+
+  it('opens on the term start when the term starts inside the final month', () => {
+    expect(
+      generationOpensOn({
+        name: 'Batch II 2026',
+        startDate: '2026-09-15',
+        endDate: '2026-09-30',
+      })
+    ).toBe('2026-09-15');
+  });
+
+  it('is a fixed date for an already-ended term', () => {
+    expect(
+      generationOpensOn({
+        name: 'Batch 2025',
+        startDate: '2025-01-10',
+        endDate: '2025-04-30',
+      })
+    ).toBe('2025-04-01');
   });
 });
 
@@ -200,6 +233,15 @@ describe('eligibilityTier', () => {
     );
     expect(eligibilityTier({ capturePercent: 0, presentDays: 0 })).toBe(
       'manual'
+    );
+  });
+
+  it('is manual below the approved volume floor even at full capture', () => {
+    expect(eligibilityTier({ capturePercent: 100, presentDays: 9 })).toBe(
+      'manual'
+    );
+    expect(eligibilityTier({ capturePercent: 100, presentDays: 10 })).toBe(
+      'full'
     );
   });
 });

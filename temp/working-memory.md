@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-20 (TR-07 AI layer complete; next TR-05A/TR-08)
+Last updated: 2026-11-23 (TR-08 generation complete; next TR-09A)
 
 ## 1. Project Status
 
@@ -45,7 +45,7 @@ Last updated: 2026-11-20 (TR-07 AI layer complete; next TR-05A/TR-08)
   - TR-00A corrections (2026-11-20, docs only): TR-05A added (shared snapshot parser); TR-10 split into TR-10A–TR-10F; TR-12A/B truthful metrics (no projected eligibility, bulk reads only); TR-13A/B four batch outcomes (+`'insufficient'` ActionError literal, approved); TR-11B now includes guardian clipboard share; TR-09D `isEdited` = teacher-authored OR teacher-edited. **No undo-send exists** in the monthly reference (its "undo" is a single-level editor restore) — none added; sent stays terminal. Also: monthly has no copy/share; the established share is the daily report's clipboard copy.
 - **Contract decided (rev. 2):** 4 top-level narrative sections (school/home recommendations are subsections); guardian-facing deterministic quantitative block rendered from snapshot, separate from AI text; deterministic mood×appetite co-occurrence counts (no inference); **observation capture coverage** (kid observation days / recorded DCR days — not term coverage); eligibility = percentage gate (75/50) **and** absolute present-day floor; `aggregation jsonb` snapshot persisted at generation and replaced on regeneration; generation allowed during final month, sending blocked until term ends.
 - **Rev. 3 decisions (2026-11-20):** D1 generation opens the month containing `term.endDate` (not term start); D2 send requires `period.end === term.endDate` (full-term snapshot); D3 snapshot replacement invalidates review, evidence refresh preserves narrative; D4 review tier read from persisted snapshot. **Rev. 4 (TR-00A):** D5 manual save from term start approved; D6 all nonzero co-occurrence pairs approved; D7 no undo-send (sent terminal); D8 shared runtime snapshot parser (TR-05A); D9 four batch outcomes; D10 guardian clipboard share output. Spec appendix has the full text.
-- **Open decisions:** none (G3 approved 2026-11-20). `MIN_PRESENT_OBSERVATIONS = 10` was **approved 2026-11-20** as a provisional operational minimum — not statistically calibrated, not proof of full-term evidence completeness. `constants.ts` stays `null` until TR-08 applies it. **Scheduled revisit: January 2027**, after Batch II 2026 completes, against a complete-term distribution (`docs/specs/termly-volume-analysis.md` §8). A1/A2 are closed (D5/D6).
+- **Open decisions:** none (G3 approved 2026-11-20). `MIN_PRESENT_OBSERVATIONS = 10` is **applied** (TR-08, 2026-11-23) as a provisional operational minimum — not statistically calibrated, not proof of full-term evidence completeness. **Scheduled revisit: January 2027**, after Batch II 2026 completes, against a complete-term distribution (`docs/specs/termly-volume-analysis.md` §8). A1/A2 are closed (D5/D6).
 - **Planned, not implemented:** the 21-slice campaign is fully specified in `docs/engineering/SEQUENTIAL_BACKLOG.md` (packets in `docs/engineering/tasks/`); only the data layer is built. **TR-01 accepted 2026-11-20** (owner approved the floor): dev DB measured read-only — 9 kid-terms, present days `1,2,2,4,6,7,7,8,9` (min/median/p75/p90/max = 1/6/7/9/9), opportunity days 4 (Batch I, a 4-day tail backfill) and 11 (Batch II, mid-term); approved `MIN_PRESENT_OBSERVATIONS = 10` (provisional; revisit Jan 2027); analysis in `docs/specs/termly-volume-analysis.md`. Note for TR-08: `hasKidEnrollment` does not filter enrollment status, so a `waiting` enrollment (1 exists in Batch I) would be reportable. **TR-04 accepted (G3 2026-11-20, owner Sena):** UX artifact `docs/specs/termly-report-ux.md` delivered — kid workspace (A1–A18 states, desktop+mobile), guardian block/share copy (clipboard+toast, D10), class overview + four batch outcomes (D9). §7 records R-1…R-7 for owner ratification: R-1 send-reason precedence follows TR-09C server order (TR-10D's list was out of order); R-2 single D1 copy "Laporan AI dapat dibuat mulai {date}"; R-3 no tier on the class list (TR-12A truthful metrics); R-4 refresh shown only when `snapshotComplete === false`; R-5 run dates as prose for guardians; R-6 review/send hidden (not disabled) without a report; R-7 live tier badge vs persisted review gate. No backend contract change. **Owner must approve G3 before TR-10A–F / TR-11B / TR-12B / TR-13B.** Next executable: TR-05A. The AI layer (prompt/output schema/format, `generateReportModel` move to `report/ai/model.ts`) is **implemented (TR-07)**; lifecycle services/actions, editor, pages, list and batch generation remain planned in their packets. Migration generation is TR-14.
 - **Won't Have:** Developmental assessment (DTO leaves an optional extension seam only), co-occurrence/correlation statistics.
 
@@ -89,7 +89,17 @@ Last updated: 2026-11-20 (TR-07 AI layer complete; next TR-05A/TR-08)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-08 (generation) in a fresh session; TR-05A is complete.
+**Next action:** TR-09A (manual report creation). **TR-08 generation complete 2026-11-23**:
+`MIN_PRESENT_OBSERVATIONS = 10` applied (`constants.ts`, narrowed to `number`; dead `null` branch
+removed); `generationOpensOn(term)` in `termly/aggregation.ts` (D1: later of term start and the
+first of the term-end month); `FutureTermReportError`/`TermlyGenerationNotOpenError`/
+`TermlyInsufficientCoverageError` added; `termly/services.ts` `generateTermlyReport` (guard order
+§3.2 + D1 after term-start, sent checked before the provider call, tier from this call's
+aggregation, evidence + snapshot share one `aggregatedAt`, upsert writes both, empty upsert →
+concurrent send); `termly/actions.ts` owner-gated `generateTermlyReport`. 85 tests green in the
+packet's set (12 new lifecycle tests); typecheck/prettier clean; lint 0 errors. **Open owner
+question carried forward:** `hasKidEnrollment` filters only `deletedAt`, so a `waiting`/`cancelled`
+enrollment is reportable — fixing it changes monthly too, so it needs an explicit decision.
 **TR-05A snapshot parser complete 2026-11-20** (commit `8c86f36`): `src/features/report/kid/termly/validation.ts`
 adds `termlyReportSnapshotSchema` (zod, mirrors `TermlyReportSnapshot` incl. `coverage.tier`,
 `coOccurrence.pairs`, `patterns` runs, `provenance`) and
@@ -109,7 +119,7 @@ are unblocked once TR-05A → TR-08 land.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-07 AI layer and TR-05A snapshot parser **complete** — next TR-08 (generation); UI slices (TR-10A–F, TR-11B, TR-12B, TR-13B) are unblocked by G3.
+1. TR-07 AI layer, TR-05A snapshot parser and TR-08 generation **complete** — next **TR-09A** (manual save); UI slices (TR-10A–F, TR-11B, TR-12B, TR-13B) are unblocked by G3 and by TR-08's helpers.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.

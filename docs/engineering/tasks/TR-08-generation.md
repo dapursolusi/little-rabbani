@@ -112,11 +112,11 @@ tier eligibility, and sent-immutability.
 | Gate | Required? | Owner | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | Intent and scope | Yes | Human | This packet | approved (TR-00) |
-| Volume floor value | Yes | Human | TR-01 analysis doc | pending |
+| Volume floor value | Yes | Human | TR-01 analysis doc | approved 2026-11-20 (provisional `10`; applied here) |
 | Domain/data | N/A | — | Contract approved; floor applied as approved | not_applicable |
 | UX | N/A | — | No UI in this slice | not_applicable |
-| Execution authorization | Yes | Agent | Plan below | pending |
-| Quality evidence | Yes | Agent | Tests, typecheck | pending |
+| Execution authorization | Yes | Agent | Plan below | passed |
+| Quality evidence | Yes | Agent | Tests, typecheck | passed |
 | Human acceptance | No | — | Exercised via TR-10A–F / TR-14 | not_applicable |
 
 ## Execution plan and stop conditions
@@ -130,8 +130,20 @@ tier eligibility, and sent-immutability.
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: **complete** (2026-11-23).
+- Delivery evidence: `MIN_PRESENT_OBSERVATIONS = 10` applied (constant narrowed to `number`;
+  dead `null` branch removed from `eligibilityTier`); `generationOpensOn` added to
+  `termly/aggregation.ts` (3 unit tests: month boundary, term starting inside the final month,
+  ended term); `FutureTermReportError`, `TermlyGenerationNotOpenError(opensOn)` (D1 message
+  "Laporan AI dapat dibuat mulai …"), `TermlyInsufficientCoverageError` added; `termly/services.ts`
+  `generateTermlyReport` with the packet's guard order; `termly/actions.ts` owner-gated action.
+  Verification: `bunx vitest run tests/unit/features/report/termly tests/integration/report/termly`
+  → 85 passed (12 new lifecycle tests); `bunx tsc --noEmit` exit 0; lint 0 errors (warnings only,
+  pre-existing); prettier clean. Two-axis review applied: dead window guard removed, regeneration
+  test now asserts draft/reviewedAt cleared/isEdited false.
+- Known limitation carried forward (owner note in TR-01/working memory, **not changed here**):
+  `hasKidEnrollment` filters only `deletedAt`, so a `waiting`/`cancelled` enrollment is reportable.
+  Changing it would alter monthly behavior too; needs an explicit decision.
 - Human verification handoff: run `generateTermlyReport` via the future workspace or a temporary
   action call in dev; confirm tier message/behavior.
 - Working-memory update: generation built; TR-09A/TR-12A/TR-13A executable.
