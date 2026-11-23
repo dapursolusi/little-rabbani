@@ -29,7 +29,7 @@ status, and a read-only view of the narrative and snapshot block. No mutations i
     `term.startDate → min(term.endDate, today)` + `aggregateTermlyReport`.
   - `generationOpensOn` (TR-08 helper), `isTermEnded`, `snapshotInvalid` flag.
   - returns `{ enrolledTerms, selectedTerm, kid, aggregation, report, parsedSnapshot,
-    generationOpensOn, isTermEnded }`.
+generationOpensOn, isTermEnded }`.
 - `src/app/(auth)/dashboard/report/kid/[id]/termly/page.tsx` — real page: `metadata`
   (`baseMetadata`, "Laporan Triwulanan Anak"), `maxDuration = 120`, canonicalizing redirect when
   `termId` is missing/invalid, `EmptyState` for no enrollments, renders the client.
@@ -90,14 +90,14 @@ status, and a read-only view of the narrative and snapshot block. No mutations i
 
 ## Required approvals and gates
 
-| Gate | Required? | Owner | Evidence | Status |
-| --- | --- | --- | --- | --- |
-| Intent and scope | Yes | Human | This packet | approved (TR-00/TR-00A) |
-| UX | Yes | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
-| Domain/data | N/A | — | No contract change | not_applicable |
-| Execution authorization | Yes | Agent | Plan | pending |
-| Quality evidence | Yes | Agent | Tests, typecheck, manual dev run | pending |
-| Human acceptance | Yes | Human | Open the page in dev (TR-14 smoke) | pending |
+| Gate                    | Required? | Owner | Evidence                           | Status                                        |
+| ----------------------- | --------- | ----- | ---------------------------------- | --------------------------------------------- |
+| Intent and scope        | Yes       | Human | This packet                        | approved (TR-00/TR-00A)                       |
+| UX                      | Yes       | Human | `termly-report-ux.md` (TR-04)      | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
+| Domain/data             | N/A       | —     | No contract change                 | not_applicable                                |
+| Execution authorization | Yes       | Agent | Plan                               | pending                                       |
+| Quality evidence        | Yes       | Agent | Tests, typecheck, manual dev run   | pending                                       |
+| Human acceptance        | Yes       | Human | Open the page in dev (TR-14 smoke) | pending                                       |
 
 ## Execution plan and stop conditions
 
@@ -109,8 +109,24 @@ status, and a read-only view of the narrative and snapshot block. No mutations i
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: implementation complete 2026-11-23 — human acceptance pending (TR-14 smoke)
+- Delivery evidence: `getKidTermlyReportPage` in `termly/services.ts` (requested → containing today →
+  latest ended/ongoing term, never a future one by default; returns `snapshotInvalid` as
+  `parsedSnapshot !== null && !ok`); real termly page (metadata, `maxDuration = 120`,
+  canonicalizing redirect, no-enrollment `EmptyState`); `TermlyKidReportClient` (live summary with
+  coverage numerator/denominator + caveat, counts, all nonzero pairs, runs, themes; live tier badge
+  - assisted/manual explainer; D1 availability text; A3/A4b empty/pre-start copy) and
+    `TermlyReportPanel` (status/edited/sent, narrative preview, snapshot-invalid state). Monthly
+    final-month CTA now links here. `NarrativePreview` moved to `features/report/components/` (second
+    consumer). Tests: `page-loader.test.ts` (11), `client.test.tsx` (12), `termly-page.test.tsx` (5),
+    monthly final-month link (1). Full suite 505/505, typecheck clean, eslint 0 errors. Dev walk
+    (dev-session login, kid `dfe57b3e…`): final-month Batch II renders coverage 82%, Manual tier,
+    D1 date 1 Des 2026; Batch I post-term renders the approved post-term copy; missing/invalid
+    `termId` 307-redirects to the resolved term. Review: 2-axis (standards + spec) agent review;
+    fixed the future-term fallback, A3/A4b copy, loader-owned flag, `TEST` avatar placeholder,
+    dead prop, test state leak. Not done: A2 `loading.tsx` skeleton (unassigned; no `loading.tsx`
+    exists anywhere in `src/app`), shared kid-header extraction from the monthly client (working
+    code, deferred).
 - Human verification handoff: open a kid termly page before the final month, in the final month,
   and after term end; confirm summary, tier and status rendering.
 - Working-memory update: workspace shell built; TR-10B–TR-10F and TR-11B executable.

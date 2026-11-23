@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-23 (TR-09D evidence refresh complete; next TR-10D)
+Last updated: 2026-11-23 (TR-10A workspace complete; next TR-10B)
 
 ## 1. Project Status
 
@@ -89,7 +89,21 @@ Last updated: 2026-11-23 (TR-09D evidence refresh complete; next TR-10D)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-10D (review/send UI).
+**Next action:** TR-10B (narrative editor + manual save UI).
+**TR-10A page loader + read-only workspace complete 2026-11-23:** `getKidTermlyReportPage`
+(requested term → term containing today → latest ended/ongoing term, **never a future term by
+default**; returns `parseTermlyReportSnapshot` result plus a loader-owned `snapshotInvalid`); real
+`/dashboard/report/kid/[id]/termly` page (metadata, `maxDuration = 120`, canonicalizing redirect,
+no-enrollment `EmptyState`); `TermlyKidReportClient` (term selector over enrolled terms, live
+summary with coverage + caveat, counts, all nonzero co-occurrence pairs, runs, themes, live tier
+badge + assisted/manual explainer, D1 text, A3/A4b copy) and `TermlyReportPanel` shell (status,
+edited badge, sent date, `NarrativePreview`, snapshot-invalid state). Monthly final-month CTA now
+links here. `NarrativePreview` moved to `features/report/components/` (2 consumers). 28 new tests;
+full suite 505/505, typecheck clean, lint 0 errors. Dev walk recorded (dev-session login): final
+month Batch II (82%, Manual, D1 1 Des 2026), post-term Batch I approved copy, missing/invalid
+`termId` → 307 to resolved term. Deferred: A2 `loading.tsx` skeleton (no `loading.tsx` exists
+anywhere yet — unassigned to any packet), shared kid-header extraction from monthly (working
+code). No mutations in this slice.
 **TR-09D evidence refresh complete 2026-11-23:** `refreshTermlyReportEvidence` (post-term only;
 row exists, not sent, `isEdited === true` else `TermlyRegenerateRequiredError`; aggregates full
 term; replaces `aggregation` + `aggregatedAt`, resets to `draft`/`reviewedAt: null`; narrative
@@ -161,7 +175,7 @@ are unblocked once TR-05A → TR-08 land.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-07 AI layer, TR-05A snapshot parser, TR-08 generation, TR-09A manual save, TR-09B review and TR-09C send **complete** — next **TR-09D** (evidence refresh); UI slices (TR-10A–F, TR-11B, TR-12B, TR-13B) are unblocked by G3 and by TR-08's helpers.
+1. TR-07, TR-05A, TR-08, TR-09A/B/C/D and TR-10A **complete** — next **TR-10B** (editor + manual save UI). Remaining UI slices TR-10B–F, TR-11B, TR-12B, TR-13B are unblocked by G3 and by TR-10A's workspace shell.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.
