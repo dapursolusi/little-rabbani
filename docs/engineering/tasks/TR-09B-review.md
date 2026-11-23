@@ -58,14 +58,14 @@ the teacher has edited it.
 
 ## Acceptance criteria
 
-- [ ] Review succeeds for `full` and `manual` tiers with a non-empty narrative.
-- [ ] `assisted` + `isEdited = false` is refused with the specific message; no write occurs.
-- [ ] `assisted` + `isEdited = true` succeeds.
-- [ ] Review never recomputes tier from current data (test asserts the aggregation collaborator is
+- [x] Review succeeds for `full` and `manual` tiers with a non-empty narrative.
+- [x] `assisted` + `isEdited = false` is refused with the specific message; no write occurs.
+- [x] `assisted` + `isEdited = true` succeeds.
+- [x] Review never recomputes tier from current data (test asserts the aggregation collaborator is
       not invoked).
-- [ ] An invalid persisted snapshot is refused with `TermlySnapshotInvalidError`, no write.
-- [ ] Sent report refused; empty narrative refused; missing report refused.
-- [ ] Tests, typecheck, lint pass.
+- [x] An invalid persisted snapshot is refused with `TermlySnapshotInvalidError`, no write.
+- [x] Sent report refused; empty narrative refused; missing report refused.
+- [x] Tests, typecheck, lint pass.
 
 ## Domain and data
 
@@ -96,8 +96,15 @@ the teacher has edited it.
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: complete (implementation + agent verification), 2026-11-23
+- Delivery evidence: commit `1f3e823`. Files: `termly/services.ts` (`markTermlyReportReviewed`),
+  `termly/actions.ts` (`reviewTermlyReport`), `business-error.ts`
+  (`TermlyReviewRequiresEditError`; `ReportNotFoundError` internal message generalized to
+  "Report not found"). Tests: `tests/integration/report/termly/review-lifecycle.test.ts`
+  (11 tests). Verified: 106 termly tests green, `tsc --noEmit` clean, eslint 0 errors (2
+  pre-existing complexity warnings in the same file). Full suite: 451 passed, 4 pre-existing
+  failures out of campaign scope. Code review (standards + spec, parallel): one real finding
+  (concurrent-send null path now throws `ReportAlreadySentError`), applied; nits applied.
 - Human verification handoff: none beyond TR-10.
 - Working-memory update: review built; TR-09C executable.
-- Next action: TR-09C.
+- Next action: TR-09C (send).

@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-23 (TR-09A manual save complete; next TR-09B)
+Last updated: 2026-11-23 (TR-09B review complete; next TR-09C)
 
 ## 1. Project Status
 
@@ -89,7 +89,19 @@ Last updated: 2026-11-23 (TR-09A manual save complete; next TR-09B)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-09B (review). **TR-09A manual save complete 2026-11-23** (commit `f7e3f37`):
+**Next action:** TR-09C (send). **TR-09B review complete 2026-11-23** (commit `1f3e823`):
+`markTermlyReportReviewed` loads the row (missing → `ReportNotFoundError`, sent →
+`ReportAlreadySentError`), refuses an empty narrative, parses the persisted snapshot
+(`parseTermlyReportSnapshot` → `TermlySnapshotInvalidError`, no write), then gates on
+`snapshot.coverage.tier` (D4 — never a live recomputation): `assisted` + `!isEdited` →
+`TermlyReviewRequiresEditError`; `manual`/`full` allowed. Writes only
+`reportStatus: reviewed` + `reviewedAt`; a null update (concurrent send) → `ReportAlreadySentError`.
+Owner-gated `reviewTermlyReport` action with the shared `{kidId, termId}` schema. New
+`TermlyReviewRequiresEditError`; `ReportNotFoundError` internal message generalized to
+"Report not found" (it is now used by termly too; all call sites only assert `instanceof`).
+11 lifecycle tests (`tests/integration/report/termly/review-lifecycle.test.ts`, incl. the
+aggregation collaborator asserted uncalled); 106 termly tests green, typecheck clean, lint 0
+errors. Full suite 451 passed / 4 pre-existing failures (out of campaign scope). **TR-09A manual save complete 2026-11-23** (commit `f7e3f37`):
 `saveTermlyReportNarrative` service (term-start guard, sent refusal, unchanged-content no-op,
 edit invalidates review D3, first save writes a zero-safe snapshot with `isEdited: true`; skips
 §3.2 steps 3–4 but keeps live enrollment) + owner-gated action with a `min(1)` narrative schema.
