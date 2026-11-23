@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-23 (TR-08 generation complete; next TR-09A)
+Last updated: 2026-11-23 (TR-09A manual save complete; next TR-09B)
 
 ## 1. Project Status
 
@@ -89,7 +89,13 @@ Last updated: 2026-11-23 (TR-08 generation complete; next TR-09A)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-09A (manual report creation). **TR-08 generation complete 2026-11-23**:
+**Next action:** TR-09B (review). **TR-09A manual save complete 2026-11-23** (commit `f7e3f37`):
+`saveTermlyReportNarrative` service (term-start guard, sent refusal, unchanged-content no-op,
+edit invalidates review D3, first save writes a zero-safe snapshot with `isEdited: true`; skips
+§3.2 steps 3–4 but keeps live enrollment) + owner-gated action with a `min(1)` narrative schema.
+Returns `{ report, changed }` — the no-op message keys off `changed`, not the persisted
+`isEdited`. 10 lifecycle tests (`tests/integration/report/termly/manual-save-lifecycle.test.ts`);
+95 termly tests green, typecheck/prettier clean, lint 0 errors. **TR-08 generation complete 2026-11-23**:
 `MIN_PRESENT_OBSERVATIONS = 10` applied (`constants.ts`, narrowed to `number`; dead `null` branch
 removed); `generationOpensOn(term)` in `termly/aggregation.ts` (D1: later of term start and the
 first of the term-end month); `FutureTermReportError`/`TermlyGenerationNotOpenError`/
@@ -119,7 +125,7 @@ are unblocked once TR-05A → TR-08 land.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-07 AI layer, TR-05A snapshot parser and TR-08 generation **complete** — next **TR-09A** (manual save); UI slices (TR-10A–F, TR-11B, TR-12B, TR-13B) are unblocked by G3 and by TR-08's helpers.
+1. TR-07 AI layer, TR-05A snapshot parser, TR-08 generation and TR-09A manual save **complete** — next **TR-09B** (review); UI slices (TR-10A–F, TR-11B, TR-12B, TR-13B) are unblocked by G3 and by TR-08's helpers.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.

@@ -52,14 +52,14 @@ without replacing the snapshot. A later AI regeneration (TR-08) still works on t
 
 ## Acceptance criteria
 
-- [ ] Manual first save with zero DCRs/observations succeeds and persists a snapshot whose
+- [x] Manual first save with zero DCRs/observations succeeds and persists a snapshot whose
       coverage is all zeros and `capturePercent = 0`.
-- [ ] Manual first save on an existing draft replaces the narrative, keeps the stored snapshot,
+- [x] Manual first save on an existing draft replaces the narrative, keeps the stored snapshot,
       sets `isEdited = true`, returns to draft, clears `reviewedAt`.
-- [ ] Saving identical content performs no write and does not flag `isEdited`.
-- [ ] Sent report refused server-side with the standard message.
-- [ ] Not-started term refused with `FutureTermReportError`.
-- [ ] Tests pass; typecheck, lint pass.
+- [x] Saving identical content performs no write and does not flag `isEdited`.
+- [x] Sent report refused server-side with the standard message.
+- [x] Not-started term refused with `FutureTermReportError`.
+- [x] Tests pass; typecheck, lint pass.
 
 ## Domain and data
 
@@ -77,11 +77,11 @@ without replacing the snapshot. A later AI regeneration (TR-08) still works on t
 | Gate | Required? | Owner | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | Intent and scope | Yes | Human | This packet | approved (TR-00) |
-| Existing-state investigation | Yes | Agent | Code cited | pending |
+| Existing-state investigation | Yes | Agent | Code cited | passed |
 | UX | N/A | — | No UI | not_applicable |
 | Domain/data | N/A | — | Approved (spec §3.2, §7.1) | not_applicable |
-| Execution authorization | Yes | Agent | Plan | pending |
-| Quality evidence | Yes | Agent | Tests | pending |
+| Execution authorization | Yes | Agent | Plan | passed |
+| Quality evidence | Yes | Agent | Tests | passed |
 | Human acceptance | No | — | Exercised via TR-10A–F / TR-14 | not_applicable |
 
 ## Execution plan and stop conditions
@@ -93,8 +93,12 @@ without replacing the snapshot. A later AI regeneration (TR-08) still works on t
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: complete 2026-11-23
+- Delivery evidence: `saveTermlyReportNarrative` service + action (commit f7e3f37);
+  `tests/integration/report/termly/manual-save-lifecycle.test.ts` (10 tests). 95 termly tests pass,
+  typecheck/prettier clean, lint 0 errors. Review fix: no-op message uses an explicit `changed`
+  flag (a persisted `isEdited` cannot signal it); edit path now enforces live enrollment (§3.2
+  step 2 retained).
 - Human verification handoff: none beyond TR-10's smoke test.
 - Working-memory update: manual path built; TR-09B/TR-09D executable.
 - Next action: TR-09B.
