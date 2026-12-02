@@ -137,8 +137,21 @@ today > term.endDate`.
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: implementation complete (read model; no human UI step — exercised via TR-12B)
+- Delivery evidence (2026-12-02): `getTermlyReportOverview` (`src/features/report/term/services.ts`) —
+  input validation mirroring monthly; term flags (`generationWindowOpen`, `generationOpensOn`,
+  `isTermEnded`); enrollment-scoped rows; **bulk reads only** — `findManyByTerm` (new,
+  `kid/termly/repositories.ts`) + `getObservationCountsByKidSessions` (new repo/service, two
+  aggregate SQL statements regardless of class count). Per-child facts: `reportStatus`,
+  `isEdited`, `snapshotInvalid`, `snapshotComplete` (valid + full-term), `hasEvidence`, and
+  `sendBlockedReason` built from the TR-09C guard error messages themselves (term not ended →
+  not reviewed → invalid snapshot → stale snapshot; sent → null). No tier/eligibility claim.
+  Summary `totalKids/withReport/hasEvidenceWithoutReport/noEvidenceWithoutReport` reduced from the
+  same rows. Types in `src/features/report/types.ts` (`TermlyOverviewKid/Summary/Overview`).
+  Tests: 18 in `tests/unit/features/report/term/overview.test.ts` — scoping, window clipping,
+  query-count assertion (one report read, one counts read for 4 kids / 2 classes), summary/list
+  agreement, snapshot flags, one fixture per send-guard step, sent → null, empty term. Full suite
+  600/600, typecheck clean, prettier clean, lint 0 errors (pre-existing warnings only).
 - Human verification handoff: none beyond TR-12B.
 - Working-memory update: overview read model built; TR-12B executable.
 - Next action: TR-12B.

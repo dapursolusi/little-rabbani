@@ -9,6 +9,7 @@ import {
   count as drizzleCount,
   eq,
   gte,
+  inArray,
   isNull,
   lt,
   lte,
@@ -90,6 +91,77 @@ export async function findObservationCountsByKid({
     dcrCount: Number(dcrCountRows[0]?.count ?? 0),
     observationCountByKidId: Object.fromEntries(
       rows.map((row) => [row.kidId, Number(row.count)])
+    ) as Record<string, number>,
+  };
+}
+
+/**
+ * The term overview's bulk read: day count per class session and observation
+ * count per kid across a date window, both as single aggregate queries —
+ * exactly two SQL statements regardless of how many class sessions or
+ * children are in scope. Mirrors `findObservationCountsByKid` but takes the
+ * session list instead of issuing one call per session.
+ */
+export async function findObservationCountsByKidSessions({
+  classSessionIds,
+  startDate,
+  endDate,
+}: {
+  classSessionIds: string[];
+  startDate: string;
+  endDate: string;
+}) {
+  if (classSessionIds.length === 0) {
+    return {
+      observationCountByKidId: {} as Record<string, number>,
+      dcrCountByClassSessionId: {} as Record<string, number>,
+    };
+  }
+
+  const [dcrCountRows, rows] = await Promise.all([
+    db
+      .select({
+        classSessionId: dailyClassReport.classSessionId,
+        count: drizzleCount(),
+      })
+      .from(dailyClassReport)
+      .where(
+        and(
+          inArray(dailyClassReport.classSessionId, classSessionIds),
+          gte(dailyClassReport.date, startDate),
+          lte(dailyClassReport.date, endDate),
+          isNull(dailyClassReport.deletedAt)
+        )
+      )
+      .groupBy(dailyClassReport.classSessionId),
+    db
+      .select({
+        kidId: dcrObservation.kidId,
+        count: drizzleCount(),
+      })
+      .from(dcrObservation)
+      .innerJoin(
+        dailyClassReport,
+        eq(dcrObservation.dcrId, dailyClassReport.id)
+      )
+      .where(
+        and(
+          inArray(dailyClassReport.classSessionId, classSessionIds),
+          gte(dailyClassReport.date, startDate),
+          lte(dailyClassReport.date, endDate),
+          isNull(dailyClassReport.deletedAt),
+          isNull(dcrObservation.deletedAt)
+        )
+      )
+      .groupBy(dcrObservation.kidId),
+  ]);
+
+  return {
+    observationCountByKidId: Object.fromEntries(
+      rows.map((row) => [row.kidId, Number(row.count)])
+    ) as Record<string, number>,
+    dcrCountByClassSessionId: Object.fromEntries(
+      dcrCountRows.map((row) => [row.classSessionId, Number(row.count)])
     ) as Record<string, number>,
   };
 }

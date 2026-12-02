@@ -9,7 +9,7 @@ import type {
   TermlyReportParams,
   TermlyReportSnapshot,
 } from '@/features/report/kid/termly/types';
-import { and, eq, isNotNull, isNull, ne } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm';
 
 const termlyReportColumns = {
   id: true,
@@ -50,6 +50,35 @@ export async function findTermlyReportRow({
 }
 
 // Create
+
+/**
+ * The class overview's bulk read: every live report in one term for the given
+ * (already authorization-scoped) kid ids. One query for the whole list —
+ * never one findFirst per child.
+ */
+export async function findManyByTerm({
+  termId,
+  kidIds,
+}: {
+  termId: string;
+  kidIds: string[];
+}) {
+  if (kidIds.length === 0) return [];
+
+  return db.query.termlyKidReport.findMany({
+    where: and(
+      eq(termlyKidReport.termId, termId),
+      inArray(termlyKidReport.kidId, kidIds),
+      isNull(termlyKidReport.deletedAt)
+    ),
+    columns: {
+      kidId: true,
+      reportStatus: true,
+      isEdited: true,
+      aggregation: true,
+    },
+  });
+}
 
 /**
  * Insert-only creation for batch generation. If a live row already occupies

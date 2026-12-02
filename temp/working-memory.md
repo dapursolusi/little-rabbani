@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-12-02 (TR-11B guardian block + share built; next TR-12B)
+Last updated: 2026-12-02 (TR-12A overview read model built; next TR-12B)
 
 ## 1. Project Status
 
@@ -90,6 +90,7 @@ Last updated: 2026-12-02 (TR-11B guardian block + share built; next TR-12B)
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
 **Next action:** TR-12B (class list UI). TR-11B awaiting human validation (visual check + TR-14 smoke step 5).
+**TR-12A overview read model complete 2026-12-02:** `getTermlyReportOverview` (`src/features/report/term/services.ts`) — one read feeding TR-12B; bulk reads only (`findManyByTerm` + `getObservationCountsByKidSessions`, 2 aggregate SQL statements); per-child `reportStatus/isEdited/snapshotInvalid/snapshotComplete/hasEvidence/sendBlockedReason` (TR-09C guard order via the guard errors' own messages); truthful summary `totalKids/withReport/hasEvidenceWithoutReport/noEvidenceWithoutReport`; no tier/eligibility claim. 18 tests; full suite 600/600.
 **TR-11B guardian block + share complete 2026-12-02:** `guardian-summary.tsx` renders
 **Ringkasan Data Perkembangan** from the parsed persisted snapshot only (mint card, as-of date,
 period, coverage n/d + caveat, attendance/mood/appetite/co-occurrence shares with spec denominators,
@@ -247,7 +248,7 @@ are unblocked once TR-05A → TR-08 land.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-07, TR-05A, TR-08, TR-09A/B/C/D, TR-10A/B/C/D/E/F **complete** — next **TR-11B** (guardian block/share) or **TR-12B** (class list UI). Remaining UI slices TR-11B, TR-12B, TR-13B are unblocked by G3 and by TR-10A's workspace shell.
+1. TR-07, TR-05A, TR-08, TR-09A/B/C/D, TR-10A/B/C/D/E/F, TR-12A **complete** — next **TR-12B** (class list UI). Remaining UI slices TR-11B, TR-12B, TR-13B are unblocked by G3, TR-10A's workspace shell and TR-12A's read model. TR-11B awaiting human validation.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.
