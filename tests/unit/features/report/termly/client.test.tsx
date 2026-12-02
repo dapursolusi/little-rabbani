@@ -78,6 +78,7 @@ function renderClient(
       aggregation={aggregationOf(PRESENT_DCRS)}
       report={null}
       snapshotInvalid={false}
+      parsedSnapshot={null}
       generationOpensOn="2026-09-01"
       isTermEnded={false}
       {...props}

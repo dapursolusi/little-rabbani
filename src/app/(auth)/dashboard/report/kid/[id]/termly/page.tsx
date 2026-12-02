@@ -68,6 +68,7 @@ export default async function TermlyKidReportPage({
       aggregation={page.aggregation}
       report={page.report ?? null}
       snapshotInvalid={page.snapshotInvalid}
+      parsedSnapshot={page.parsedSnapshot}
       generationOpensOn={page.generationOpensOn}
       isTermEnded={page.isTermEnded}
     />

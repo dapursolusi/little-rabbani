@@ -97,8 +97,8 @@ sent-report immutability is preserved. Recorded in `TR-00-reconciliation.md` §5
 | Intent and scope        | Yes       | Human | This packet + §5.1 evidence                      | approved (TR-00A D7)                          |
 | UX                      | Yes       | Human | `termly-report-ux.md` (TR-04)                    | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
 | Domain/data             | N/A       | —     | No transition added                              | not_applicable                                |
-| Execution authorization | Yes       | Agent | Plan                                             | pending                                       |
-| Quality evidence        | Yes       | Agent | Tests                                            | pending                                       |
+| Execution authorization | Yes       | Agent | Plan                                             | passed (2026-12-02)                           |
+| Quality evidence        | Yes       | Agent | Tests                                            | passed (159 termly / 567 full; lint 0 errors) |
 | Human acceptance        | Yes       | Human | TR-14 smoke (undo before send; sent is terminal) | pending                                       |
 
 ## Execution plan and stop conditions
@@ -112,8 +112,18 @@ sent-report immutability is preserved. Recorded in `TR-00-reconciliation.md` §5
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: implementation complete — human validation pending (G8 via TR-14)
+- Delivery evidence (2026-12-02): `TermlyReportPanel` gained the monthly undo state machine —
+  `undoNarrative` baseline captured by `handleGenerate` (previous editor content, including a
+  typed first draft with no row), `undoRestores = isDirty ? savedNarrative : undoNarrative`,
+  header Undo visible only when `!isSent` and a baseline exists; confirmation dialog with the
+  monthly copy ("Batalkan perubahan?" / "Ya, Batalkan Perubahan"); undo restores into the editor
+  as an unsaved edit, switches to the Editor tab, clears the baseline and toasts "Perubahan
+  dibatalkan. Simpan untuk menyimpan."; a successful save clears the baseline; no server call.
+  Sent terminal state (A10) verified by test: no Editor tab, no generate/review/send/refresh/undo
+  controls, sent date and terminal copy visible. 11 new tests; termly suite 159/159, full suite
+  567/567, typecheck clean, prettier clean, lint 0 errors (pre-existing max-statements/complexity
+  warnings only).
 - Human verification handoff: dirty editor → undo → save; regenerate → undo; sent report shows no
   actions.
 - Working-memory update: undo/terminal UI built; TR-14 executable.

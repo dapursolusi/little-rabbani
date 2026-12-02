@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-12-02 (TR-10C generation UI complete; next TR-10D)
+Last updated: 2026-12-02 (TR-10F undo + sent terminal complete; next TR-11B/TR-12B)
 
 ## 1. Project Status
 
@@ -89,7 +89,17 @@ Last updated: 2026-12-02 (TR-10C generation UI complete; next TR-10D)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-10D (review/send UI).
+**Next action:** TR-11B (guardian block/share) or TR-12B (class list UI).
+**TR-10F undo + sent terminal complete 2026-12-02:** `TermlyReportPanel` mirrors the monthly
+undo state machine — regenerate captures the previous editor content (incl. a typed first draft
+with no row) as `undoNarrative`; `undoRestores = isDirty ? savedNarrative : undoNarrative`;
+header Undo shows only when `!isSent` and a baseline exists; §2.6 confirmation; undo restores
+into the editor as an unsaved edit, switches to Editor, clears the baseline, toasts "Perubahan
+dibatalkan. Simpan untuk menyimpan."; a successful save clears the baseline; never a server call.
+Sent state (A10) is terminal: no editor/generate/review/send/refresh/undo, sent date + terminal
+copy. 11 new tests; termly suite 159/159, full suite 567/567, typecheck clean, prettier clean,
+lint 0 errors (pre-existing complexity warnings only). Human verification (TR-14): dirty → undo →
+save; regenerate → undo; sent report shows no actions.
 **TR-10E post-term evidence refresh UI complete 2026-12-02:** `TermlyReportPanel` gained an
 `aggregatedAt` prop (client passes the parsed snapshot's value). **Perbarui bukti** shows for any
 edited, unsent report after term end regardless of snapshot completeness (TR-04 R-4 override) —
@@ -103,7 +113,20 @@ banner nor button for them (R-4/R-6 boundary: refresh is an edited-report contro
 show nothing. Self-review caught one bug (refresh overwrote unsaved local editor text — fixed).
 Termly suite 148/148, full suite 556/556, typecheck clean, prettier clean, lint 0 errors. Human
 verification (TR-14): refresh a manual report after term end, narrative survives, review reset.
-
+**TR-10D review/send UI complete 2026-12-02:** `TermlyReportPanel` gained `persistedTier`,
+`snapshotFullTerm` and `termEnded` (client derives them from the loader's `parsedSnapshot` — D2/D4,
+never a live aggregation). Pure `reviewBlockedReason` (empty narrative → invalid snapshot →
+assisted+unedited, TR-09B order) and `sendBlockedReason` (term ended → not reviewed → invalid
+snapshot → not full-term → empty narrative → dirty, TR-09C order per TR-04 R-1). Review shows only
+on a saved, clean, unsent draft (A9b) and is replaced by "Laporan sudah direview." once reviewed;
+send is a right-pinned `ConfirmationDialog` with the monthly copy; each control renders only its
+first failing guard's message; send success adopts the returned narrative/status/flags (terminal
+preview never shows text typed during the in-flight send); refusal toasts the server message
+verbatim; sent hides every lifecycle control, no report hides review/send (R-6). Termly suite
+135/135, full suite 543/543, typecheck clean, lint 0 errors. Independent review: 3 findings fixed
+(empty-narrative guard, send narrative adoption, dirty masking earlier guards). Human verification
+(TR-14): review → blocked send before term end → send after term end, message distinguishes the
+blocker.
 **TR-10C AI generation UI complete 2026-12-02:** `TermlyReportPanel` gained `tier`,
 `generationOpen` and `generationOpensOn` props; one derived disabled reason in TR-08 guard order
 (D1 window **before** manual tier — a closed window reports the date, not the tier); outline
@@ -213,7 +236,7 @@ are unblocked once TR-05A → TR-08 land.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-07, TR-05A, TR-08, TR-09A/B/C/D, TR-10A/B/C **complete** — next **TR-10D** (review/send UI). Remaining UI slices TR-10D–F, TR-11B, TR-12B, TR-13B are unblocked by G3 and by TR-10A's workspace shell.
+1. TR-07, TR-05A, TR-08, TR-09A/B/C/D, TR-10A/B/C/D/E/F **complete** — next **TR-11B** (guardian block/share) or **TR-12B** (class list UI). Remaining UI slices TR-11B, TR-12B, TR-13B are unblocked by G3 and by TR-10A's workspace shell.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.

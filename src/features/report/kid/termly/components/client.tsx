@@ -15,6 +15,7 @@ import {
   TermlyEligibilityTier,
 } from '@/features/report/kid/termly/constants';
 import type { TermlyAggregation } from '@/features/report/kid/termly/types';
+import type { TermlySnapshotParseResult } from '@/features/report/kid/termly/validation';
 import { Term } from '@/features/term/types';
 import { formatDate, getLocalDateString } from '@/utils/date';
 
@@ -57,6 +58,8 @@ interface TermlyKidReportClientProps {
   report: TermlyInitialReport | null;
   /** The persisted snapshot did not parse — render the unavailable state. */
   snapshotInvalid: boolean;
+  /** Parsed snapshot — the review/send gates read it (D4/R-7, D2). */
+  parsedSnapshot: TermlySnapshotParseResult | null;
   /** D1: date AI generation opens for this term. */
   generationOpensOn: string;
   isTermEnded: boolean;
@@ -191,6 +194,7 @@ export function TermlyKidReportClient({
   aggregation,
   report,
   snapshotInvalid,
+  parsedSnapshot,
   generationOpensOn,
   isTermEnded,
 }: TermlyKidReportClientProps) {
@@ -246,13 +250,24 @@ export function TermlyKidReportClient({
             termName={selectedTerm.name}
             report={report}
             snapshotInvalid={snapshotInvalid}
+            persistedTier={
+              parsedSnapshot?.ok ? parsedSnapshot.snapshot.coverage.tier : null
+            }
+            snapshotFullTerm={
+              parsedSnapshot?.ok === true &&
+              parsedSnapshot.snapshot.period.end === selectedTerm.endDate
+            }
+            aggregatedAt={
+              parsedSnapshot?.ok ? parsedSnapshot.snapshot.aggregatedAt : null
+            }
+            termEnded={isTermEnded}
             tier={tier}
             generationOpen={generationOpen}
             generationOpensOn={generationOpensOn}
           />
         </div>
 
-        <aside>
+        <aside className="space-y-4">
           <LiveSummary
             aggregation={aggregation}
             termNotStarted={termNotStarted}
