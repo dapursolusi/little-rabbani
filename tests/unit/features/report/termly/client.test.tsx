@@ -15,6 +15,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock('@/features/report/kid/termly/actions', () => ({
+  generateTermlyReport: vi.fn(),
   saveTermlyReportNarrative: vi.fn(),
 }));
 vi.mock('@/contexts/ongoing-term', () => ({
@@ -161,7 +162,27 @@ describe('TermlyKidReportClient tier', () => {
     expect(screen.queryByText(/wajib disunting guru/)).toBeNull();
   });
 
-  it('shows the assisted message when capture is between 50% and 75%', () => {
+  it('shows the assisted message and keeps generation enabled at 50–74% capture', () => {
+    // 11 present days (clears the 10-day floor) over 15 opportunity days →
+    // 73%, in the assisted band.
+    const emptyDays: TermlyDcrInput[] = ['12', '13', '14', '15'].map((day) => ({
+      date: `2026-07-${day}`,
+      observations: [],
+      subTheme: null,
+    }));
+    renderClient({
+      aggregation: aggregationOf([...PRESENT_DCRS, ...emptyDays]),
+      generationOpensOn: '2026-07-01',
+    });
+
+    expect(screen.getByText('Berbantuan')).toBeDefined();
+    expect(screen.getByText(/wajib disunting guru/)).toBeDefined();
+    expect(
+      screen.getByRole('button', { name: /Regenerate|Buat Draft dengan AI/ })
+    ).not.toHaveAttribute('disabled');
+  });
+
+  it('shows the manual message when the present-day floor is not met', () => {
     // 3 present observations but 5 opportunity days → 60%, under the floor.
     const dcrs: TermlyDcrInput[] = [
       ...SPARSE_DCRS,
@@ -176,11 +197,23 @@ describe('TermlyKidReportClient tier', () => {
         subTheme: null,
       },
     ];
-    renderClient({ aggregation: aggregationOf(dcrs) });
+    // Window open — the manual tier is then the blocking reason.
+    renderClient({
+      aggregation: aggregationOf(dcrs),
+      generationOpensOn: '2026-07-01',
+    });
 
     expect(screen.getByText('Manual')).toBeDefined();
+    // Tier explainer (live) and the panel's disabled-generation reason.
     expect(
-      screen.getByText(/Data observasi belum cukup untuk draft AI\./)
+      screen.getByText(
+        'Data observasi belum cukup untuk draft AI. Laporan ditulis manual.'
+      )
+    ).toBeDefined();
+    expect(
+      screen.getByText(
+        'Data observasi belum cukup untuk draft AI. Tulis laporan secara manual.'
+      )
     ).toBeDefined();
   });
 

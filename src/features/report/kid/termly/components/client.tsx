@@ -232,11 +232,6 @@ export function TermlyKidReportClient({
                 {TIER_MESSAGES[tier]}
               </p>
             )}
-            {!generationOpen && (
-              <p className="w-full text-xs text-muted-foreground">
-                {`Laporan AI dapat dibuat mulai ${formatDate(generationOpensOn)}.`}
-              </p>
-            )}
             {isTermEnded && (
               <p className="w-full text-xs text-muted-foreground">
                 Batch sudah berakhir. Laporan yang dibuat sekarang mencakup
@@ -251,6 +246,9 @@ export function TermlyKidReportClient({
             termName={selectedTerm.name}
             report={report}
             snapshotInvalid={snapshotInvalid}
+            tier={tier}
+            generationOpen={generationOpen}
+            generationOpensOn={generationOpensOn}
           />
         </div>
 

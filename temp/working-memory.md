@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-11-23 (TR-10A workspace complete; next TR-10B)
+Last updated: 2026-12-02 (TR-10C generation UI complete; next TR-10D)
 
 ## 1. Project Status
 
@@ -41,7 +41,7 @@ Last updated: 2026-11-23 (TR-10A workspace complete; next TR-10B)
 - **MVP:** Contract specified (`docs/specs/009-termly-report-v1.md`); **Chunk B (data layer) implemented 2026-11-18**; **campaign planned 2026-11-20 (TR-00) and corrected 2026-11-20 (TR-00A)**, not yet migrated/applied.
 - **Built:** `/dashboard/report/term` page resolves term + class scope via `resolveReportPageContext` (shared with the monthly page); `TermAndClassSessionSelector`; `SelectTermMessage` empty state. `ClassSessionSelector` defaults to `all`.
   - Chunk B: `termly_report_status` enum + `termly_kid_report` table with `aggregation jsonb NOT NULL` and the 4 spec indexes (schema in `src/db/schema/report.ts`; **synced via `db:push`, no migration file — per `docs/patterns/database.md`, `db:generate` runs once at PR time**); `termly/constants.ts`, `termly/types.ts` (`TermlyReportEvidence`, `TermlyReportSnapshot`, tier/co-occurrence/patterns/runs), pure `termly/aggregation.ts` (`termWindow`, `eligibilityTier`, `aggregateTermlyReport`, `buildTermlyReportSnapshot`), `termly/repositories.ts` (find, insert-if-missing revive-only, upsert-that-refuses-sent, narrative-only update), 38 unit tests + `tests/helpers/termly-report-store.ts`.
-  - TR-00 reconciliation (2026-11-20): TR-02/03/05 **accepted** (schema, aggregation engine, repositories); TR-06 merged into TR-08; the current campaign is **21 slices**, all with packets. Actual status: only the data layer is implemented; every other slice is `packet_ready`. Campaign plan: `docs/engineering/SEQUENTIAL_BACKLOG.md`; report: `docs/engineering/TR-00-reconciliation.md`.
+  - TR-00 reconciliation (2026-11-20): TR-02/03/05 **accepted** (schema, aggregation engine, repositories); TR-06 merged into TR-08; the current campaign is **21 slices**, all with packets. Actual status: the data layer, AI layer and TR-07–TR-10C are implemented; the remaining UI slices are `packet_ready`. Campaign plan: `docs/engineering/SEQUENTIAL_BACKLOG.md`; report: `docs/engineering/TR-00-reconciliation.md`.
   - TR-00A corrections (2026-11-20, docs only): TR-05A added (shared snapshot parser); TR-10 split into TR-10A–TR-10F; TR-12A/B truthful metrics (no projected eligibility, bulk reads only); TR-13A/B four batch outcomes (+`'insufficient'` ActionError literal, approved); TR-11B now includes guardian clipboard share; TR-09D `isEdited` = teacher-authored OR teacher-edited. **No undo-send exists** in the monthly reference (its "undo" is a single-level editor restore) — none added; sent stays terminal. Also: monthly has no copy/share; the established share is the daily report's clipboard copy.
 - **Contract decided (rev. 2):** 4 top-level narrative sections (school/home recommendations are subsections); guardian-facing deterministic quantitative block rendered from snapshot, separate from AI text; deterministic mood×appetite co-occurrence counts (no inference); **observation capture coverage** (kid observation days / recorded DCR days — not term coverage); eligibility = percentage gate (75/50) **and** absolute present-day floor; `aggregation jsonb` snapshot persisted at generation and replaced on regeneration; generation allowed during final month, sending blocked until term ends.
 - **Rev. 3 decisions (2026-11-20):** D1 generation opens the month containing `term.endDate` (not term start); D2 send requires `period.end === term.endDate` (full-term snapshot); D3 snapshot replacement invalidates review, evidence refresh preserves narrative; D4 review tier read from persisted snapshot. **Rev. 4 (TR-00A):** D5 manual save from term start approved; D6 all nonzero co-occurrence pairs approved; D7 no undo-send (sent terminal); D8 shared runtime snapshot parser (TR-05A); D9 four batch outcomes; D10 guardian clipboard share output. Spec appendix has the full text.
@@ -89,7 +89,20 @@ Last updated: 2026-11-23 (TR-10A workspace complete; next TR-10B)
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-10C (AI generation UI).
+**Next action:** TR-10D (review/send UI).
+**TR-10C AI generation UI complete 2026-12-02:** `TermlyReportPanel` gained `tier`,
+`generationOpen` and `generationOpensOn` props; one derived disabled reason in TR-08 guard order
+(D1 window **before** manual tier — a closed window reports the date, not the tier); outline
+"Buat Draft dengan AI" / "Regenerate" button with the reason line beneath; monthly-precedence
+`ConfirmationDialog` when dirty/edited/reviewed; success adopts `narrative`/`reportStatus`/
+`isEdited` + `router.refresh()`; failure toasts the server message and leaves the editor
+untouched; sent shows no control. Save and the editor are blocked while generating — the
+generation upsert has no compare-and-set, so a racing save would be silently overwritten (review
+blocker, fixed). The D1 helper moved from the client's tier line into the panel (single copy, R-2
+string) — it previously appeared even in the manual tier. No undo baseline yet (TR-10F). Termly
+suite 117/117, full suite 525/525, typecheck clean, lint 0 errors. Human verification (TR-14):
+generate in the final month, regenerate an edited report, confirm the confirmation and resulting
+draft state.
 **TR-10B narrative editor + manual save complete 2026-11-23:** `TermlyReportPanel` is now a
 client component — Editor/Pratinjau tabs over a `Textarea` (placeholder "Tulis laporan untuk
 orang tua di sini"), `isDirty = narrative !== savedNarrative`, save appears only while dirty and
@@ -186,7 +199,7 @@ are unblocked once TR-05A → TR-08 land.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-07, TR-05A, TR-08, TR-09A/B/C/D, TR-10A/B **complete** — next **TR-10C** (generation UI). Remaining UI slices TR-10C–F, TR-11B, TR-12B, TR-13B are unblocked by G3 and by TR-10A's workspace shell.
+1. TR-07, TR-05A, TR-08, TR-09A/B/C/D, TR-10A/B/C **complete** — next **TR-10D** (review/send UI). Remaining UI slices TR-10D–F, TR-11B, TR-12B, TR-13B are unblocked by G3 and by TR-10A's workspace shell.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.

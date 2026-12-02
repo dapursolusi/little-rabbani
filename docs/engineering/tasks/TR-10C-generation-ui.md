@@ -52,14 +52,14 @@ disabled with the D1 explanation before the window opens and in the manual tier.
 
 ## Acceptance criteria
 
-- [ ] Before the generation window: control disabled with the D1 explanation; after: enabled.
-- [ ] Manual tier: AI generation disabled with the insufficient-coverage message; save remains.
-- [ ] Regeneration over dirty/edited/reviewed content requires confirmation; cancel changes
+- [x] Before the generation window: control disabled with the D1 explanation; after: enabled.
+- [x] Manual tier: AI generation disabled with the insufficient-coverage message; save remains.
+- [x] Regeneration over dirty/edited/reviewed content requires confirmation; cancel changes
       nothing.
-- [ ] Success adopts the AI narrative and draft status; failure shows the server message and
+- [x] Success adopts the AI narrative and draft status; failure shows the server message and
       leaves the editor untouched.
-- [ ] Sent report shows no generation control.
-- [ ] Responsive; tests, typecheck, lint pass.
+- [x] Sent report shows no generation control.
+- [x] Responsive; tests, typecheck, lint pass.
 
 ## Domain and data
 
@@ -73,15 +73,15 @@ disabled with the D1 explanation before the window opens and in the manual tier.
 
 ## Required approvals and gates
 
-| Gate                    | Required? | Owner | Evidence                                                   | Status                                        |
-| ----------------------- | --------- | ----- | ---------------------------------------------------------- | --------------------------------------------- |
-| Intent and scope        | Yes       | Human | This packet                                                | approved (TR-00/TR-00A)                       |
-| UX                      | Yes       | Human | `termly-report-ux.md` (TR-04)                              | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
-| Volume floor            | Yes       | Human | TR-01 approval reaches the UI via `generationOpensOn`/tier | pending                                       |
-| Domain/data             | N/A       | —     | Approved (TR-08)                                           | not_applicable                                |
-| Execution authorization | Yes       | Agent | Plan                                                       | pending                                       |
-| Quality evidence        | Yes       | Agent | Tests                                                      | pending                                       |
-| Human acceptance        | Yes       | Human | TR-14 smoke step 2                                         | pending                                       |
+| Gate                    | Required? | Owner | Evidence                                                   | Status                                                               |
+| ----------------------- | --------- | ----- | ---------------------------------------------------------- | -------------------------------------------------------------------- |
+| Intent and scope        | Yes       | Human | This packet                                                | approved (TR-00/TR-00A)                                              |
+| UX                      | Yes       | Human | `termly-report-ux.md` (TR-04)                              | approved 2026-11-20 (R-1…R-7; R-4 overridden)                        |
+| Volume floor            | Yes       | Human | TR-01 approval reaches the UI via `generationOpensOn`/tier | ready_for_review (TR-01 approved 2026-11-20; wired by TR-08/10A/10C) |
+| Domain/data             | N/A       | —     | Approved (TR-08)                                           | not_applicable                                                       |
+| Execution authorization | Yes       | Agent | Plan                                                       | passed                                                               |
+| Quality evidence        | Yes       | Agent | Tests                                                      | passed                                                               |
+| Human acceptance        | Yes       | Human | TR-14 smoke step 2                                         | pending                                                              |
 
 ## Execution plan and stop conditions
 
@@ -93,8 +93,24 @@ disabled with the D1 explanation before the window opens and in the manual tier.
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: implementation complete — human validation pending (G8 via TR-14).
+- Delivery evidence: `TermlyReportPanel` gained `tier`/`generationOpen`/`generationOpensOn` props;
+  one derived disabled reason in TR-08 guard order (D1 before manual tier), outline
+  "Buat Draft dengan AI"/"Regenerate" button with the reason line beneath, monthly-precedence
+  `ConfirmationDialog` (dirty/edited/reviewed), success adopts `narrative`/`reportStatus`/`isEdited`
+  and refreshes; failure toasts the server message and leaves the editor untouched; sent renders
+  no control. The D1 helper moved from the client's tier line into the panel next to the disabled
+  button (single copy, R-2 string). Save and the editor are blocked while a generation is in
+  flight (the generation upsert has no compare-and-set, so a save racing it would be silently
+  overwritten). No undo baseline (TR-10F).
+  Tests: `tests/unit/features/report/termly/report-panel.test.tsx` now 19 tests (11 new —
+  D1-disabled, manual-tier disabled, D1-before-tier precedence, generate-no-confirm + adoption,
+  dirty/edit/reviewed confirm, cancel-no-op, confirm-then-adopt asserts status/edited adoption,
+  save-disabled-during-generate, failure-toast, sent-no-control); client test split into a true
+  assisted-band case (73% capture, generation enabled) and the manual floor case.
+  Termly suite 117/117; full suite 525/525; `bun run typecheck` clean; `bun run lint` 0 errors
+  (panel complexity warning matches the monthly reference); prettier clean. Independent review
+  (cavecrew-reviewer): 1 blocker (save racing an in-flight generate) fixed, 3 warnings addressed.
 - Human verification handoff: generate in the final month, regenerate an edited report, confirm
   the confirmation and resulting draft state.
 - Working-memory update: generation UI built; TR-10F executable with TR-10D.
