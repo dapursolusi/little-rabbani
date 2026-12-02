@@ -125,9 +125,7 @@ describe('TermlyReportListClient generation-window notice', () => {
       overview: overview({ generationWindowOpen: false }),
     });
 
-    expect(
-      screen.getByText(/Laporan AI dapat dibuat mulai/)
-    ).toBeDefined();
+    expect(screen.getByText(/Laporan AI dapat dibuat mulai/)).toBeDefined();
   });
 
   it('shows the term-ended state after the term ends', () => {
@@ -135,9 +133,7 @@ describe('TermlyReportListClient generation-window notice', () => {
       overview: overview({ isTermEnded: true }),
     });
 
-    expect(
-      screen.getByText(/Batch sudah berakhir\./)
-    ).toBeDefined();
+    expect(screen.getByText(/Batch sudah berakhir\./)).toBeDefined();
     expect(screen.queryByText(/Laporan AI dapat dibuat mulai/)).toBeNull();
   });
 
@@ -153,7 +149,8 @@ describe('TermlyReportListClient rows', () => {
   const WITH_REPORT = kid('k-a', 'Aisyah', {
     reportStatus: TERMLY_REPORT_STATUS.REVIEWED,
     isEdited: true,
-    sendBlockedReason: 'Batch belum berakhir. Laporan dapat dikirim setelah batch selesai.',
+    sendBlockedReason:
+      'Batch belum berakhir. Laporan dapat dikirim setelah batch selesai.',
   });
   const EVIDENCE_ONLY = kid('k-b', 'Bima');
   const NO_EVIDENCE = kid('k-c', 'Citra', { hasEvidence: false });
@@ -173,9 +170,7 @@ describe('TermlyReportListClient rows', () => {
     expect(screen.getByText('Diedit manual')).toBeDefined();
     expect(screen.getByText('Data ringkasan tidak valid')).toBeDefined();
     // The read model's reason is rendered verbatim, not recomputed.
-    expect(
-      screen.getByText(WITH_REPORT.sendBlockedReason!)
-    ).toBeDefined();
+    expect(screen.getByText(WITH_REPORT.sendBlockedReason!)).toBeDefined();
     expect(screen.getByText(INVALID.sendBlockedReason!)).toBeDefined();
   });
 
