@@ -106,8 +106,14 @@ generation yet (TR-13B adds it).
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: implemented 2026-12-02 (commit `496cbce`); human acceptance pending.
+- Delivery evidence: page exports `metadata`, calls `getTermlyReportOverview`; client renders
+  selectors, D1 notice / term-ended state, the four truthful tiles, per-child status / edited /
+  invalid-snapshot badges, the verbatim `sendBlockedReason`, evidence-aware row action ("Buka
+  laporan" / "Tulis manual"), and a link to `/dashboard/report/kid/{kidId}/termly?termId=…`.
+  "Siap dibuat" does not appear. 11 new tests (8 component + 3 page); report suites 406/406,
+  term suite 200/200, typecheck clean, eslint clean. Batch composition point left as a comment
+  below the tiles for TR-13B. Term date range line added above the notice.
 - Human verification handoff: open the term report page, compare summary to rows, follow a link.
 - Working-memory update: class list built; TR-13B executable.
 - Next action: TR-13B.
