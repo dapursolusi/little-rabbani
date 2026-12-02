@@ -80,8 +80,8 @@ report to draft. AI-generated unedited reports show the regenerate path instead.
 | Intent and scope        | Yes       | Human | This packet                   | approved (TR-00/TR-00A)                       |
 | UX                      | Yes       | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
 | Domain/data             | N/A       | —     | Approved (D3)                 | not_applicable                                |
-| Execution authorization | Yes       | Agent | Plan                          | pending                                       |
-| Quality evidence        | Yes       | Agent | Tests                         | pending                                       |
+| Execution authorization | Yes       | Agent | Plan                          | passed                                        |
+| Quality evidence        | Yes       | Agent | Tests                         | passed                                        |
 | Human acceptance        | Yes       | Human | TR-14 smoke step 4            | pending                                       |
 
 ## Execution plan and stop conditions
@@ -95,8 +95,16 @@ report to draft. AI-generated unedited reports show the regenerate path instead.
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: implementation complete — human validation pending (G8 via TR-14)
+- Delivery evidence (2026-12-02): `TermlyReportPanel` gained `aggregatedAt`; **Perbarui bukti**
+  shows for any edited, unsent report after term end regardless of snapshot completeness (R-4);
+  A16 regenerate banner for unedited AI drafts with an incomplete snapshot (never the refresh
+  button); helper line A17 (incomplete) / A18 (complete, `· data per {aggregatedAt}`); §2.6
+  confirmation; success adopts `draft` + refreshed `aggregatedAt` locally (loader can lag),
+  keeps the local editor text (the server never writes the narrative), toasts and
+  `router.refresh()`; refusals toast the server message verbatim. Termly suite 148/148, full
+  suite 556/556, typecheck clean, prettier clean, lint 0 errors. Self-review caught one bug
+  (refresh overwrote unsaved local editor text) — fixed.
 - Human verification handoff: refresh a manual report after term end; confirm narrative survives
   and review is reset.
 - Working-memory update: refresh UI built; TR-10F and TR-14 executable.

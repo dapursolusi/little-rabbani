@@ -90,6 +90,20 @@ Last updated: 2026-12-02 (TR-10C generation UI complete; next TR-10D)
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
 **Next action:** TR-10D (review/send UI).
+**TR-10E post-term evidence refresh UI complete 2026-12-02:** `TermlyReportPanel` gained an
+`aggregatedAt` prop (client passes the parsed snapshot's value). **Perbarui bukti** shows for any
+edited, unsent report after term end regardless of snapshot completeness (TR-04 R-4 override) —
+helper line is A17 "Perbarui bukti untuk menghitung ulang…" when incomplete and A18 "Data sudah
+mencakup seluruh periode batch · data per {date}" when complete; §2.6 confirmation; success adopts
+`draft` + the refreshed `aggregatedAt` locally (the loader can lag one render) while leaving the
+local editor text untouched (the server never writes the narrative), toasts, `router.refresh()`;
+refusals toast the server message verbatim. Unedited AI drafts with an incomplete post-term
+snapshot get the A16 regenerate banner, never the refresh button; complete snapshots show neither
+banner nor button for them (R-4/R-6 boundary: refresh is an edited-report control). Sent reports
+show nothing. Self-review caught one bug (refresh overwrote unsaved local editor text — fixed).
+Termly suite 148/148, full suite 556/556, typecheck clean, prettier clean, lint 0 errors. Human
+verification (TR-14): refresh a manual report after term end, narrative survives, review reset.
+
 **TR-10C AI generation UI complete 2026-12-02:** `TermlyReportPanel` gained `tier`,
 `generationOpen` and `generationOpensOn` props; one derived disabled reason in TR-08 guard order
 (D1 window **before** manual tier — a closed window reports the date, not the tier); outline
