@@ -9,6 +9,12 @@ import { z } from 'zod';
 import { handleActionError } from '@/lib/action/action-error';
 import { parseInput } from '@/lib/action/parse-input';
 import { auth } from '@/lib/auth';
+import {
+  NoDcrsError,
+  ReportAlreadyExistsError,
+  TermlyGenerationNotOpenError,
+  TermlyInsufficientCoverageError,
+} from '@/lib/errors';
 import { uuidSchema } from '@/lib/validation/common.schema';
 
 const generateInputSchema = z.object({
@@ -61,6 +67,59 @@ export async function generateTermlyReport(input: unknown) {
       message: 'Berhasil membuat laporan dengan AI',
     };
   } catch (error) {
+    return handleActionError(error);
+  }
+}
+
+/**
+ * Batch generation for one child. Insert-only: refuses to regenerate or
+ * overwrite an existing report. The batch client calls this once per child so
+ * each child is its own server request. The four-outcome mapping lives here:
+ * skip → `conflict`; not AI-generatable → `insufficient` (the teacher can
+ * still write it by hand, so the client must not offer a retry); everything
+ * else is a real failure.
+ */
+export async function generateTermlyReportForBatch(input: unknown) {
+  const session = await requireReportEditor();
+  if (!session.success) return session;
+
+  try {
+    const parsed = parseInput({ input, schema: generateInputSchema });
+    if (!parsed.success) return parsed;
+
+    const report = await termlyReportService.generateTermlyReportIfMissing(
+      parsed.data
+    );
+    return {
+      success: true as const,
+      data: report,
+      message: 'Berhasil membuat laporan dengan AI',
+    };
+  } catch (error) {
+    // A row exists (or won the race): a skip, not a failure — the batch
+    // client must not count it as an error nor retry it.
+    if (error instanceof ReportAlreadyExistsError) {
+      return {
+        success: false as const,
+        message: error.publicMessage,
+        error: { type: 'conflict' as const },
+      };
+    }
+
+    // AI generation is impossible, but the report is still writable by hand.
+    // A retry would fail identically, so this is not rendered as a failure.
+    if (
+      error instanceof TermlyInsufficientCoverageError ||
+      error instanceof NoDcrsError ||
+      error instanceof TermlyGenerationNotOpenError
+    ) {
+      return {
+        success: false as const,
+        message: error.publicMessage,
+        error: { type: 'insufficient' as const },
+      };
+    }
+
     return handleActionError(error);
   }
 }

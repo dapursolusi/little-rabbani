@@ -12,6 +12,7 @@ import {
   KidNotEnrolledError,
   NoDcrsError,
   NoKidFoundError,
+  ReportAlreadyExistsError,
   ReportAlreadySentError,
   ReportEmptyError,
   ReportNotFoundError,
@@ -208,6 +209,90 @@ export async function generateTermlyReport({
   });
   // The upsert returns nothing only for a sent row — a concurrent send.
   if (!report) throw new ReportAlreadySentError();
+
+  return report;
+}
+
+/**
+ * Batch generation entry point: create a termly report only when none exists.
+ * Same guard pipeline as `generateTermlyReport` (TR-08 steps 1–6), but
+ * insert-only persistence — an existing row, even one written concurrently
+ * between the read and the provider call, is never regenerated or overwritten.
+ */
+export async function generateTermlyReportIfMissing({
+  kidId,
+  termId,
+}: TermlyReportParams) {
+  const today = getLocalDateString();
+  const term = await termService.getTermById(termId);
+
+  if (!term || today < term.startDate) throw new FutureTermReportError();
+
+  const opensOn = generationOpensOn(term);
+  if (today < opensOn) throw new TermlyGenerationNotOpenError(opensOn);
+
+  // Cheap skip: any live row means the child is done — never regenerate.
+  const existing = await reportRepo.findTermlyReportRow({ kidId, termId });
+  if (existing) throw new ReportAlreadyExistsError();
+
+  // Non-null: `termWindow` is null only before term start, refused above.
+  const window = termWindow(term, today)!;
+  const dcrs = await dcrService.getDcrsWithObservationsByKidAndMonth({
+    kidId,
+    termId,
+    startDate: window.start,
+    endDate: window.end,
+  });
+  if (dcrs.length === 0) throw new NoDcrsError({ term: true });
+
+  const kid = await kidService.getKidBasicInfo(kidId);
+  if (!kid) throw new NoKidFoundError();
+
+  const aggregation = aggregateTermlyReport({ dcrs, term, today });
+  if (aggregation.coverage.tier === TERMLY_ELIGIBILITY_TIER.MANUAL) {
+    throw new TermlyInsufficientCoverageError();
+  }
+
+  const aggregatedAt = new Date().toISOString();
+  const evidence: TermlyReportEvidence = {
+    child: { name: kid.name, nickName: kid.nickName },
+    period: {
+      termName: term.name,
+      start: aggregation.window.start,
+      end: aggregation.window.end,
+      asOf: aggregatedAt,
+    },
+    coverage: aggregation.coverage,
+    attendance: aggregation.attendance,
+    mood: aggregation.mood,
+    appetite: aggregation.appetite,
+    coOccurrence: aggregation.coOccurrence,
+    patterns: aggregation.patterns,
+    notes: aggregation.notes,
+    themes: aggregation.themes,
+  };
+
+  const aiDraft = await generateTermlyReportDraft(evidence);
+  if (!aiDraft) {
+    throw new AppError(
+      'Failed to generate text from LLM',
+      'Gagal membuat draft'
+    );
+  }
+
+  const report = await reportRepo.insertTermlyReportIfMissing({
+    kidId,
+    termId,
+    narrative: formatTermlyDraft(aiDraft),
+    aggregation: buildTermlyReportSnapshot({
+      aggregation,
+      term,
+      aggregatedAt,
+    }),
+  });
+  // The insert is conflict-safe: an empty result means a concurrent request
+  // won the slot, so report it as an existing report.
+  if (!report) throw new ReportAlreadyExistsError();
 
   return report;
 }
