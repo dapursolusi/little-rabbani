@@ -1,161 +1,226 @@
-# Little Rabbani — Preschool LMS
+# Little Rabbani LMS
 
-Aplikasi **Learning Management System (LMS)** untuk TK/PAUD Islami. Phase 1 mencakup manajemen data master, pencatatan harian kegiatan siswa, laporan orang tua, laporan bulanan/triwulan, dan sistem pengingat.
+A preschool management and reporting system for managing student enrollment, daily classroom observations, and AI-assisted monthly parent reports.
 
-Dibangun dengan **Next.js 16**, **BetterAuth**, **Drizzle ORM + Neon Postgres**, dan **shadcn/ui (base-nova)**.
+> **Project status:** V2 rebuild. This README documents the current mainline application. Termly reporting is being developed separately and is not part of the current main release.
 
-> Proyek ini awalnya menggunakan [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app) sebagai template dasar.
+## Overview
 
----
+Little Rabbani LMS is a back-office management application developed for an Indonesian Islamic preschool (TK/PAUD).
 
-## Fitur (Phase 1 — 6 Milestone)
+The application helps preschool administrators manage student records, guardians, classroom observations, and personalized parent reports. Its primary goal is to simplify the process of turning daily classroom observations into meaningful reports for parents.
 
-### M1 — Scaffold + Auth
+The system is designed around two user roles: owner and teacher, with role-based access controls enforced through server-side authorization.
 
-- Skema database lengkap (Owner, Teacher, Kid, Guardian, Term, Session, Activity Catalog, Attendance, Report, dll.)
-- BetterAuth + Google OAuth (peran **Owner** dan **Teacher**)
-- Proteksi rute proxy berdasarkan role
-- Halaman login + dashboard shell
+## Core Features
 
-### M2 — Master Data
+### Student and Enrollment Management
 
-- **CRUD Santri (Kid)** & **Wali (Guardian)** — data anak dan orang tua/wali
-- **CRUD Term/Session** — tahun ajaran dan semester
-- **Activity Catalog** — katalog aktivitas harian dengan **impor CSV**
+- Manage student and guardian records.
+- Register students into batches and academic terms.
+- Maintain enrollment information for classroom reporting.
 
-### M3 — Daily Capture
+### Daily Classroom Reports
 
-- **Weekly Schedule** — jadwal mingguan per grup/kelas
-- **Daily Class Report** — laporan harian kelas
-- **Teacher Capture** — pencatatan observasi guru dalam 2 pass (Pass 1 / Pass 2)
-- **Conflict handling** — deteksi bentrok data antar teacher
-- **Offline queue (Dexie/IndexedDB)** — tetap bisa mencatat saat offline
+- Record individual student observations, including attendance, mood, appetite, and teacher notes.
+- Generate narrative content using configurable report templates and placeholders.
+- Manage report drafts and sent states.
+- Restrict editing of sent reports through a seven-day edit window.
+- Review historical daily reports.
 
-### M4 — Daily Parent Report
+### AI-Assisted Monthly Reports
 
-- **OpenRouter AI client** dengan fallback chain (deepseek-v4-flash → fallback model)
-- Generate laporan harian per siswa untuk dibagikan ke orang tua
-- **Copy-to-clipboard** dan **mark-as-sent** workflow
+- Generate individual or batch monthly parent reports from accumulated daily classroom observations.
+- Use AI-generated structured content to produce personalized report drafts.
+- Review, edit, preview, and manage reports through a save, review, and send workflow.
+- Configure report templates to align generated narratives with the preschool's reporting style.
 
-### M5 — Monthly & Quarterly Reports
+### Authentication and Access Control
 
-- **Monthly report** — statistik bulanan + narasi AI otomatis
-- **Quarterly report** — PDF 3 seksi (Perubahan / Peningkatan / Rekomendasi) menggunakan `react-pdf`
+- Google OAuth authentication through Better Auth.
+- Separate owner and teacher roles.
+- Server-side authorization for protected routes and reporting operations.
 
-### M6 — Reminders
+## AI Integration
 
-- **Browser push notifications** (web-push / VAPID)
-- **Cron endpoint** untuk pengiriman terjadwal
-- **Pengaturan pengingat** di dashboard Owner
-- **Pending-capture banner** untuk Teacher (5s polling)
+Monthly report generation uses OpenRouter through the Vercel AI SDK.
 
----
+The current default model is `deepseek/deepseek-v4-flash`.
 
-## Tech Stack
+AI-generated reports use structured output validated against Zod schemas before being returned to the application.
 
-| Layer                 | Teknologi                                                            |
-| --------------------- | -------------------------------------------------------------------- |
-| **Runtime**           | bun 1.3.x, Node.js 22+, Next.js 16, React 19                         |
-| **Auth**              | BetterAuth + Google OAuth (roles: Owner, Teacher)                    |
-| **Database**          | Neon Postgres + Drizzle ORM                                          |
-| **AI / LLM**          | OpenRouter (deepseek-v4-flash) — narasi laporan                      |
-| **UI**                | shadcn/ui (base-nova / `@base-ui/react` / hugeicons), Tailwind CSS 4 |
-| **PDF**               | `@react-pdf/renderer` — laporan triwulan                             |
-| **Push Notification** | web-push / VAPID — pengingat browser                                 |
-| **Offline**           | Dexie.js + IndexedDB — antrean offline                               |
-| **Testing**           | Vitest (unit), Playwright (E2E)                                      |
-| **Code quality**      | TypeScript strict, ESLint, Prettier, Husky, commitlint, lint-staged  |
-| **Env safety**        | `@t3-oss/env-nextjs` + zod                                           |
+The generation process is designed to assist report preparation rather than replace teacher judgment. Generated content can be reviewed and edited before being sent to parents.
 
----
+## Technology Stack
 
-## Persiapan & Menjalankan
+| Layer                | Technology                                     |
+| -------------------- | ---------------------------------------------- |
+| Runtime              | Bun, Node.js                                   |
+| Framework            | Next.js 16, React 19, TypeScript               |
+| UI                   | Tailwind CSS 4, shadcn/ui (Base UI), Hugeicons |
+| Forms and Validation | React Hook Form, Zod 4                         |
+| Backend              | Next.js Server Components and Server Actions   |
+| Authentication       | Better Auth, Google OAuth                      |
+| Database             | Neon PostgreSQL                                |
+| ORM                  | Drizzle ORM                                    |
+| AI Integration       | Vercel AI SDK, OpenRouter, DeepSeek            |
+| Testing              | Vitest, Playwright                             |
+| Deployment           | Vercel, GitHub Actions                         |
 
-### Prasyarat
+## Architecture
 
-- **bun** 1.3.x ([install](https://bun.sh/docs/installation))
+The application follows a feature-oriented architecture with a clear separation between application logic and data access.
 
-### Setup
+```text
+              Next.js Application
+                      |
+          +-----------+-----------+
+          |                       |
+   Server Components       Server Actions
+          |                       |
+          |                 Zod Validation
+          |                       |
+          +-----------+-----------+
+                      |
+               Feature Services
+                 /         \
+        Repositories     AI Integration
+             |                |
+         Drizzle ORM       OpenRouter
+             |
+       Neon PostgreSQL
+```
+
+Server Components retrieve data through feature services. Server Actions validate incoming requests and delegate mutations to the appropriate services.
+
+Repositories encapsulate database access through Drizzle ORM.
+
+Authentication and authorization are enforced server-side. AI report generation is handled through a dedicated AI integration layer using the Vercel AI SDK and OpenRouter.
+
+## Getting Started
+
+### Prerequisites
+
+- Bun 1.3.13
+- Node.js 20 or newer
+- A PostgreSQL database
+- Google OAuth credentials
+- An OpenRouter API key
+
+### Installation
+
+Clone the repository and install dependencies:
 
 ```bash
-# 1. Clone repository
-git clone <repo-url>
+git clone https://github.com/dapursolusi/little-rabbani.git
 cd little-rabbani
-
-# 2. Install dependencies
 bun install
+```
 
-# 3. Setup environment variables
-cp .env.example .env
-# Isi variabel berikut (lihat bagian Environment Variables)
+Create the local environment file:
 
-# 4. Setup database
-bun run db:push    # Migrasi skema ke database
+```bash
+cp .env.example .env.local
+```
 
-# 5. Jalankan development server
+Configure the required environment variables:
+
+| Variable                       | Description                                |
+| ------------------------------ | ------------------------------------------ |
+| `DATABASE_URL`                 | PostgreSQL connection string               |
+| `BETTER_AUTH_SECRET`           | Better Auth secret                         |
+| `GOOGLE_CLIENT_ID`             | Google OAuth client ID                     |
+| `GOOGLE_CLIENT_SECRET`         | Google OAuth client secret                 |
+| `OPENROUTER_API_KEY`           | OpenRouter API key                         |
+| `NEXT_PUBLIC_APP_URL`          | Application public URL                     |
+| `NEXT_PUBLIC_BETTER_AUTH_URL`  | Better Auth base URL                       |
+| `VAPID_PUBLIC_KEY`             | Required by the current environment schema |
+| `VAPID_PRIVATE_KEY`            | Required by the current environment schema |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Required by the current environment schema |
+
+Note: VAPID environment variables remain required by the current validation schema for legacy reasons. Push notification delivery is not implemented in the current application.
+
+### Database Setup
+
+For a development database, synchronize the schema:
+
+```bash
+bun run db:push
+```
+
+Alternatively, generate and apply database migrations:
+
+```bash
+bun run db:generate
+bun run db:migrate
+```
+
+Use a dedicated development database. Do not run schema synchronization or migrations against production without an appropriate deployment procedure.
+
+### Run Development Server
+
+```bash
 bun run dev
 ```
 
-### Environment Variables
+The application will be available at [http://localhost:3000](http://localhost:3000).
 
-Semua variabel lingkungan divalidasi di `env.mjs`. Yang wajib diisi:
+## Available Commands
 
-| Variable               | Keterangan                                 |
-| ---------------------- | ------------------------------------------ |
-| `DATABASE_URL`         | Connection string Neon Postgres            |
-| `BETTERAUTH_SECRET`    | Secret untuk session encryption            |
-| `GOOGLE_CLIENT_ID`     | Client ID Google OAuth                     |
-| `GOOGLE_CLIENT_SECRET` | Client Secret Google OAuth                 |
-| `OPENROUTER_API_KEY`   | API key OpenRouter untuk AI narasi laporan |
-| `VAPID_PUBLIC_KEY`     | Public key VAPID untuk push notification   |
-| `VAPID_PRIVATE_KEY`    | Private key VAPID untuk push notification  |
+| Command                 | Description                      |
+| ----------------------- | -------------------------------- |
+| `bun run dev`           | Start the development server     |
+| `bun run build`         | Build the production application |
+| `bun run start`         | Start the production server      |
+| `bun run lint`          | Run ESLint                       |
+| `bun run typecheck`     | Run TypeScript checks            |
+| `bun run test:run`      | Run Vitest tests                 |
+| `bun run test:coverage` | Run tests with coverage          |
+| `bun run test:e2e`      | Run Playwright end-to-end tests  |
+| `bun run db:generate`   | Generate database migrations     |
+| `bun run db:migrate`    | Apply database migrations        |
+| `bun run db:studio`     | Open Drizzle Studio              |
 
-### Scripts
+To run browser tests, install the Playwright browsers first:
 
-| Command               | Keterangan                       |
-| --------------------- | -------------------------------- |
-| `bun run dev`         | Jalankan dev server              |
-| `bun run build`       | Build production                 |
-| `bun run lint`        | ESLint check                     |
-| `bun run lint:fix`    | ESLint + auto-fix                |
-| `bun run format`      | Prettier — format semua file     |
-| `bun run typecheck`   | `tsc --noEmit` — cek tipe        |
-| `bun run test`        | Vitest (watch mode)              |
-| `bun run test:run`    | Vitest (single run)              |
-| `bun run test:e2e`    | Playwright — tes E2E             |
-| `bun run db:push`     | Drizzle — push skema ke database |
-| `bun run db:generate` | Drizzle — generate migrasi       |
-| `bun run db:migrate`  | Drizzle — jalankan migrasi       |
-| `bun run db:studio`   | Drizzle Studio — GUI database    |
-
----
-
-## Struktur Direktori
-
-```
-src/
-├── app/                   → App Router (halaman & API route)
-│   ├── (auth)/            → Halaman login
-│   ├── (dashboard)/       → Dashboard Owner & Teacher
-│   └── api/               → Cron, web-push, dll.
-├── components/
-│   ├── layout/            → Header, Sidebar, dll.
-│   ├── sections/          → Komponen fitur per halaman
-│   └── ui/                → shadcn/base-nova (auto-generated)
-├── lib/
-│   ├── actions/           → Server Actions
-│   ├── services/          → Service layer
-│   └── ...                → metadata, pii, feature-flags, utils
-├── types/                 → Shared TypeScript types
-├── db/                    → Drizzle schema & migrations
-drizzle/                   → Migrations (auto-generated)
-tests/                     → Unit tests (Vitest)
-e2e/                       → E2E tests (Playwright)
-docs/                      → Dokumentasi tambahan
+```bash
+bunx playwright install
 ```
 
----
+## Testing and CI
 
-## Lisensi
+The project uses Vitest for unit and integration testing and Playwright for browser-based end-to-end testing.
 
-Lihat file [LICENSE](./LICENSE).
+GitHub Actions runs automated quality checks on pull requests, including:
+
+- Prettier formatting validation.
+- ESLint.
+- TypeScript type checking.
+- Automated tests and coverage.
+- Production build verification.
+- Additional repository quality checks.
+
+Production deployment to Vercel is handled through GitHub Actions when changes are pushed to the `main` branch.
+
+## Project Documentation
+
+Additional engineering and product documentation is available in the repository:
+
+- `CONTEXT.md` — Domain terminology and project context.
+- `DESIGN.md` — UI and design specifications.
+- `docs/PRD.md` — Product requirements.
+- `docs/adr/` — Architecture Decision Records.
+- `docs/patterns/` — Engineering patterns and implementation conventions.
+- `docs/manuals/` — Application usage and setup guides.
+
+## Development Status
+
+The current mainline application includes student management, enrollment, daily classroom reporting, and AI-assisted monthly parent reports.
+
+Termly reporting is under development on the separate `feat/term-report` branch. It is not included in the current `main` release.
+
+The application is actively developed based on the operational needs of the preschool.
+
+## License
+
+See [LICENSE](./LICENSE).
