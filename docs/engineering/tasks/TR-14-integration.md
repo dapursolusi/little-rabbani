@@ -80,14 +80,15 @@ one child with sparse data.
 
 ## Acceptance criteria
 
-- [ ] One migration file generated for the branch; SQL reviewed against spec §7; not applied to
+- [x] One migration file generated for the branch; SQL reviewed against spec §7; not applied to
       any shared database.
-- [ ] `bun run lint`, `bun run typecheck`, `bun run test:run`, `bun run build` pass (or failures
+- [x] `bun run lint`, `bun run typecheck`, `bun run test:run`, `bun run build` pass (or failures
       explicitly attributed to pre-existing issues and accepted).
-- [ ] Both termly pages export `metadata`; no placeholder components remain.
-- [ ] Reindexing completed and noted.
-- [ ] Human smoke test executed and recorded (or explicitly pending with the reason).
-- [ ] `temp/working-memory.md` updated.
+- [x] Both termly pages export `metadata`; no placeholder components remain.
+- [x] Reindexing completed and noted.
+- [ ] Human smoke test executed and recorded (or explicitly pending with the reason). — pending
+      owner execution.
+- [x] `temp/working-memory.md` updated.
 
 ## Required approvals and gates
 
@@ -108,9 +109,22 @@ one child with sparse data.
 
 ## Completion
 
-- Status:
+- Status: agent-side complete 2026-12-02 — human smoke test (G8) and migration application pending.
 - Delivery evidence:
-- Human verification handoff: the smoke-test checklist with results.
-- Working-memory update: campaign status → shipped/pending-smoke.
-- Next action: PR via the project ship flow (`/ship-it` per user preference), then merge and
-  cleanup.
+  - Migration generated once: `drizzle/0011_known_blade.sql` (+ `meta/0011_snapshot.json` + journal
+    entry). SQL matches spec §7: `termly_report_status` enum, `termly_kid_report` (13 columns incl.
+    `aggregation jsonb NOT NULL`), FKs kid/term `ON DELETE cascade`, sent_by `set null`, 4 indexes
+    incl. unique `(kid_id, term_id)`. Not applied to any database.
+  - Gates: typecheck 0; lint 0 errors (426 pre-existing warnings); test:run 639/639; build OK.
+  - Cross-feature: monthly final-month CTA links to termly workspace; monthly generation still
+    defers on final month; `getStatusBadge` generic; both termly pages export `metadata`; env
+    unchanged vs main; no placeholder terminology remains.
+  - Invariants: only `termly/repositories.ts` writes `termly_kid_report` (sent rows refused in SQL,
+    `expectedStatus` CAS); `parseTermlyReportSnapshot` used only by services/overview, components
+    never parse `aggregation`; four batch outcomes classified only in the batch action and mapped
+    only in `report/term/components/client.tsx`.
+  - Reindexed: `graphify update . --force` (3848 nodes), `codegraph index` (5384 nodes).
+- Human verification handoff: the smoke-test checklist above; results to be recorded here after the
+  owner runs it.
+- Working-memory update: campaign status → agent-complete, human smoke pending.
+- Next action: human smoke test, then PR via the project ship flow (`/ship-it`), merge and cleanup.
