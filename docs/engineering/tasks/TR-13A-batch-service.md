@@ -105,8 +105,8 @@ candidates require an open generation window.
 | Intent and scope        | Yes       | Human | This packet                                           | approved (TR-00A D9) |
 | Domain/data             | Yes       | Human | `ActionError` additive literal approved as part of D9 | approved (TR-00A)    |
 | UX                      | N/A       | —     | No UI                                                 | not_applicable       |
-| Execution authorization | Yes       | Agent | Plan                                                  | pending              |
-| Quality evidence        | Yes       | Agent | Tests                                                 | pending              |
+| Execution authorization | Yes       | Agent | Plan                                                  | approved             |
+| Quality evidence        | Yes       | Agent | Tests                                                 | passed               |
 | Human acceptance        | No        | —     | Exercised via TR-13B/TR-14                            | not_applicable       |
 
 ## Execution plan and stop conditions
@@ -121,8 +121,20 @@ candidates require an open generation window.
 
 ## Completion
 
-- Status:
+- Status: complete (commit `e651bf4`); human acceptance via TR-13B/TR-14.
 - Delivery evidence:
+  - `src/types/index.ts` — `ActionError` non-validation union now
+    `'not_found' | 'conflict' | 'insufficient' | 'internal'`.
+  - `src/features/report/kid/termly/services.ts` — `generateTermlyReportIfMissing`.
+  - `src/features/report/kid/termly/actions.ts` — `generateTermlyReportForBatch`
+    (owner gate, parse, explicit four-outcome mapping; `FutureTermReportError`
+    falls through to `handleActionError`).
+  - `tests/integration/report/termly/batch-lifecycle.test.ts` — 13 tests
+    (conflict before provider, concurrent loser, per-class `insufficient`,
+    failed, snapshot+`isEdited = false`, shared guards, auth, input).
+  - Verification: `bunx vitest run tests/unit/features/report/termly
+    tests/integration/report` → 265/265 passed; `bunx tsc --noEmit` exit 0;
+    `bun run lint` 0 errors (no new warnings in touched files).
 - Human verification handoff: none beyond TR-13B.
-- Working-memory update: batch service built; TR-13B executable.
+- Working-memory update: done (batch service built; TR-13B executable).
 - Next action: TR-13B.

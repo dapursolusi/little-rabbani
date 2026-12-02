@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-12-02 (TR-12B class list UI built; next TR-13B)
+Last updated: 2026-12-02 (TR-13A batch service built; next TR-13B)
 
 ## 1. Project Status
 
@@ -90,6 +90,7 @@ Last updated: 2026-12-02 (TR-12B class list UI built; next TR-13B)
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
 **Next action:** TR-13B (batch generation UI). TR-12B and TR-11B awaiting human validation (visual check + TR-14 smoke steps).
+**TR-13A batch service complete 2026-12-02 (commit `e651bf4`):** `generateTermlyReportIfMissing` (insert-only, same TR-08 guards, cheap skip before the provider call, `insertTermlyReportIfMissing` with narrative + snapshot, empty insert → `ReportAlreadyExistsError`) and `generateTermlyReportForBatch` action with the four-outcome mapping: existing/lost race → `error.type: 'conflict'`; `TermlyInsufficientCoverageError` / `NoDcrsError` / `TermlyGenerationNotOpenError` → `'insufficient'`; all else → `handleActionError`. `ActionError` union gained the approved additive `'insufficient'` literal (types/index.ts; no consumer changes). 13 new tests in `tests/integration/report/termly/batch-lifecycle.test.ts`; report suites 265/265, typecheck clean, eslint clean. Next action: TR-13B.
 **TR-12B class list UI complete 2026-12-02 (commit `496cbce`):** `/dashboard/report/term` now exports `metadata` and renders the real list from `getTermlyReportOverview` — the four truthful tiles (Total anak / Laporan ada / Berdata tanpa laporan / Tanpa data; "siap dibuat" absent), D1 notice before the window / term-ended state after, per-child status + Diedit manual + Data ringkasan tidak valid badges, the verbatim `sendBlockedReason` (never recomputed), evidence-aware action ("Tulis manual" only for report-less evidence-less children, otherwise "Buka laporan"), and links to `/dashboard/report/kid/{kidId}/termly?termId=…`; empty state "Belum ada anak di kelas ini". Batch composition point left as a comment below the tiles for TR-13B. 11 new tests (8 component + 3 page); report suites 406/406, typecheck clean, eslint clean. Human verification (TR-14): compare tiles to rows, follow a link, check the D1/term-ended notice. Next action: TR-13B.
 **TR-12A overview read model complete 2026-12-02:** `getTermlyReportOverview` (`src/features/report/term/services.ts`) — one read feeding TR-12B; bulk reads only (`findManyByTerm` + `getObservationCountsByKidSessions`, 2 aggregate SQL statements); per-child `reportStatus/isEdited/snapshotInvalid/snapshotComplete/hasEvidence/sendBlockedReason` (TR-09C guard order via the guard errors' own messages); truthful summary `totalKids/withReport/hasEvidenceWithoutReport/noEvidenceWithoutReport`; no tier/eligibility claim. 18 tests; full suite 600/600.
 **TR-11B guardian block + share complete 2026-12-02:** `guardian-summary.tsx` renders
@@ -249,7 +250,7 @@ are unblocked once TR-05A → TR-08 land.
 The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
 decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
-1. TR-07, TR-05A, TR-08, TR-09A/B/C/D, TR-10A/B/C/D/E/F, TR-11B, TR-12A, TR-12B **complete** — next **TR-13B** (batch generation UI). TR-11B and TR-12B awaiting human validation.
+1. TR-07, TR-05A, TR-08, TR-09A/B/C/D, TR-10A/B/C/D/E/F, TR-11B, TR-12A, TR-12B, TR-13A **complete** — next **TR-13B** (batch generation UI). TR-11B and TR-12B awaiting human validation.
 2. TR-14 (final slice) runs `bun run db:generate` once to produce the branch's single migration.
 3. Human smoke test the kid monthly report page: generate → edit → undo (restores unsaved editor
    content; it does not undo a sent report) → review → send — still pending from PR #102.
