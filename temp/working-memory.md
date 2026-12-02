@@ -1,6 +1,6 @@
 # Project Working Memory
 
-Last updated: 2026-12-02 (TR-10F undo + sent terminal complete; next TR-11B/TR-12B)
+Last updated: 2026-12-02 (TR-11B guardian block + share built; next TR-12B)
 
 ## 1. Project Status
 
@@ -89,7 +89,18 @@ Last updated: 2026-12-02 (TR-10F undo + sent terminal complete; next TR-11B/TR-1
 
 Monthly reports are live. Termly report is scaffolded (route + shared page context); the actual list, generation and editor are next.
 
-**Next action:** TR-11B (guardian block/share) or TR-12B (class list UI).
+**Next action:** TR-12B (class list UI). TR-11B awaiting human validation (visual check + TR-14 smoke step 5).
+**TR-11B guardian block + share complete 2026-12-02:** `guardian-summary.tsx` renders
+**Ringkasan Data Perkembangan** from the parsed persisted snapshot only (mint card, as-of date,
+period, coverage n/d + caveat, attendance/mood/appetite/co-occurrence shares with spec denominators,
+all nonzero pairs D6, runs as prose R-5, "Belum ada data." for empty groups except runs). One pure
+`guardianSummarySections` feeds both the block and `buildGuardianSummaryText` (clipboard text =
+narrative + sections + as-of + caveat, never recomputed); share uses `navigator.clipboard.writeText`
++ sonner toasts (success/failure), disabled via `GuardianSummaryUnavailable` (A15) when the snapshot
+is invalid. Mounted in the TR-10A workspace aside; absent without a report. 11 new tests; termly
+suite 170/170, full suite 578/578, typecheck clean, prettier clean, lint 0 errors (pre-existing
+warnings only). Human verification (TR-14): compare block numbers to the live summary, confirm as-of,
+copy and read the share text.
 **TR-10F undo + sent terminal complete 2026-12-02:** `TermlyReportPanel` mirrors the monthly
 undo state machine — regenerate captures the previous editor content (incl. a typed first draft
 with no row) as `undoNarrative`; `undoRestores = isDirty ? savedNarrative : undoNarrative`;

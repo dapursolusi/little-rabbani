@@ -120,8 +120,8 @@ caveat. What the guardian receives can never drift from the evidence behind it.
 | UX                      | Yes       | Human | `termly-report-ux.md` (TR-04)                              | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
 | Co-occurrence display   | —         | —     | All nonzero pairs approved (D6); no owner override pending | not_applicable                                |
 | Domain/data             | N/A       | —     | No contract change                                         | not_applicable                                |
-| Execution authorization | Yes       | Agent | Plan                                                       | pending                                       |
-| Quality evidence        | Yes       | Agent | Tests                                                      | pending                                       |
+| Execution authorization | Yes       | Agent | Plan                                                       | passed                                        |
+| Quality evidence        | Yes       | Agent | Tests                                                      | passed 2026-12-02                             |
 | Human acceptance        | Yes       | Human | Visual check + TR-14 smoke step 5                          | pending                                       |
 
 ## Execution plan and stop conditions
@@ -135,8 +135,12 @@ caveat. What the guardian receives can never drift from the evidence behind it.
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: implementation complete — human validation pending (G8)
+- Delivery evidence: `guardian-summary.tsx` (block + `guardianSummarySections` + pure
+  `buildGuardianSummaryText` + A15 unavailable card); mounted in the TR-10A workspace aside only
+  when a report exists and the snapshot parses; `tests/unit/features/report/termly/guardian-summary.test.tsx`
+  (8 tests) + 3 mount tests in `client.test.tsx`. Termly suite 170/170, full suite 578/578,
+  typecheck clean, prettier clean, lint 0 errors.
 - Human verification handoff: open a reviewed/sent report, compare block numbers to the live
   summary, confirm the as-of label, copy the share text and read it.
 - Working-memory update: guardian block + share built; TR-14 executable when everything else lands.

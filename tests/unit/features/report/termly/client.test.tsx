@@ -6,7 +6,11 @@ import {
 import { aggregateTermlyReport } from '@/features/report/kid/termly/aggregation';
 import { TermlyKidReportClient } from '@/features/report/kid/termly/components/client';
 import { TERMLY_REPORT_STATUS } from '@/features/report/kid/termly/constants';
-import type { TermlyDcrInput } from '@/features/report/kid/termly/types';
+import type {
+  TermlyDcrInput,
+  TermlyReportSnapshot,
+} from '@/features/report/kid/termly/types';
+import type { TermlySnapshotParseResult } from '@/features/report/kid/termly/validation';
 import { Term } from '@/features/term/types';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -281,5 +285,93 @@ describe('TermlyKidReportClient report panel', () => {
     expect(
       screen.getByText('Belum ada laporan triwulanan untuk batch ini.')
     ).toBeDefined();
+  });
+});
+
+describe('TermlyKidReportClient guardian block', () => {
+  const REPORT = {
+    id: 'r1',
+    narrative: 'Ringkasan Perkembangan\nAnak berkembang baik.',
+    reportStatus: TERMLY_REPORT_STATUS.DRAFT,
+    isEdited: true,
+    sentAt: null,
+  };
+
+  const SNAPSHOT: TermlyReportSnapshot = {
+    version: 1,
+    aggregatedAt: '2026-12-18T10:00:00.000Z',
+    period: {
+      termName: 'Batch I 2026',
+      start: '2026-07-01',
+      end: '2026-09-30',
+    },
+    coverage: {
+      dcrOpportunityDays: 11,
+      kidObservationDays: 11,
+      presentDays: 11,
+      capturePercent: 100,
+      moodRecordedDays: 11,
+      appetiteRecordedDays: 11,
+      tier: 'full',
+    },
+    attendance: { present: 11, absent: 0, excused: 0, sick: 0 },
+    mood: { happy: 11, angry: 0, sad: 0, fear: 0, bored: 0, shy: 0 },
+    appetite: { good: 11, fair: 0, small: 0, none: 0 },
+    coOccurrence: {
+      total: 11,
+      pairs: [{ mood: 'happy', appetite: 'good', count: 11 }],
+    },
+    patterns: {
+      dominantMood: 'happy',
+      dominantAppetite: 'good',
+      longestMoodRun: {
+        value: 'happy',
+        days: 11,
+        from: '2026-07-01',
+        to: '2026-07-11',
+      },
+      longestAppetiteRun: null,
+    },
+    themes: ['Diri Sendiri'],
+    provenance: { dcrDays: 11, observationDays: 11, noteCount: 0 },
+  };
+
+  const PARSED: TermlySnapshotParseResult = { ok: true, snapshot: SNAPSHOT };
+
+  it('renders the guardian block from the parsed persisted snapshot', () => {
+    renderClient({ report: REPORT, parsedSnapshot: PARSED });
+
+    expect(screen.getByText('Ringkasan Data Perkembangan')).toBeDefined();
+    expect(screen.getByText(/Data per 18 Desember 2026/)).toBeDefined();
+    expect(
+      screen.getByRole('button', { name: /Salin untuk Orang Tua/ })
+    ).not.toBeDisabled();
+  });
+
+  it('is absent when there is no report', () => {
+    renderClient({ report: null, parsedSnapshot: null });
+
+    expect(screen.queryByText('Ringkasan Data Perkembangan')).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: /Salin untuk Orang Tua/ })
+    ).toBeNull();
+  });
+
+  it('replaces the block with the unavailable state when the snapshot is invalid', () => {
+    renderClient({ report: REPORT, snapshotInvalid: true });
+
+    // Panel's A15 notice and the replaced guardian card share the title.
+    expect(
+      screen.getAllByText('Ringkasan data tidak tersedia').length
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getByRole('button', { name: /Salin untuk Orang Tua/ })
+    ).toBeDisabled();
+    // The panel's own unavailable notice is separate and still renders.
+    expect(
+      screen.getAllByText(
+        'Data ringkasan laporan tidak valid. Buat ulang laporan untuk memperbaikinya.'
+      ).length
+    ).toBeGreaterThan(0);
   });
 });

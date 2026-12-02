@@ -24,6 +24,10 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import {
+  GuardianSummary,
+  GuardianSummaryUnavailable,
+} from './guardian-summary';
 import TermlyReportPanel, { TermlyInitialReport } from './report-panel';
 
 /** Teacher-facing tier badges and explainers (TR-04 §1.2, A6/A7). */
@@ -272,6 +276,24 @@ export function TermlyKidReportClient({
             aggregation={aggregation}
             termNotStarted={termNotStarted}
           />
+          {/* Guardian block: persisted snapshot only (TR-04 §3.1). No report →
+              absent; invalid snapshot → A15 unavailable card, share disabled. */}
+          {report &&
+            (snapshotInvalid ? (
+              <GuardianSummaryUnavailable />
+            ) : (
+              parsedSnapshot?.ok && (
+                <GuardianSummary
+                  snapshot={parsedSnapshot.snapshot}
+                  kidName={
+                    kidInfo.nickName
+                      ? `${kidInfo.name} (${kidInfo.nickName})`
+                      : kidInfo.name
+                  }
+                  narrative={report.narrative ?? ''}
+                />
+              )
+            ))}
         </aside>
       </div>
     </div>
