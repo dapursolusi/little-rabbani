@@ -86,8 +86,8 @@ snapshot or an invalid snapshot.
 | Intent and scope        | Yes       | Human | This packet                   | approved (TR-00)                              |
 | UX                      | Yes       | Human | `termly-report-ux.md` (TR-04) | approved 2026-11-20 (R-1…R-7; R-4 overridden) |
 | Domain/data             | N/A       | —     | Approved (D2, D4)             | not_applicable                                |
-| Execution authorization | Yes       | Agent | Plan                          | pending                                       |
-| Quality evidence        | Yes       | Agent | Tests                         | pending                                       |
+| Execution authorization | Yes       | Agent | Plan                          | passed                                        |
+| Quality evidence        | Yes       | Agent | Tests                         | passed                                        |
 | Human acceptance        | Yes       | Human | TR-14 smoke steps 3–4         | pending                                       |
 
 ## Execution plan and stop conditions
@@ -101,8 +101,28 @@ snapshot or an invalid snapshot.
 
 ## Completion
 
-- Status:
-- Delivery evidence:
+- Status: implementation complete — human validation pending (G8 via TR-14).
+- Delivery evidence: `TermlyReportPanel` gained `persistedTier`/`snapshotFullTerm`/`termEnded`;
+  `reviewBlockedReason` (empty saved narrative → invalid snapshot → assisted+unedited) and
+  `sendBlockedReason` (term ended → not reviewed → invalid snapshot → not full-term → empty
+  narrative → dirty) are pure helpers in exact TR-09B/TR-09C order (R-1); the empty-narrative
+  guard mirrors `ReportEmptyError` (reachable when `formatTermlyDraft` persists `''` from an
+  all-empty AI output); review shown only on a saved, clean, unsent draft and replaced by the
+  A9 muted "Laporan sudah direview."; send is a right-pinned `ConfirmationDialog` with the
+  monthly copy; each control renders only its first failing guard's message (dirty last, so the
+  save-first note appears only when every earlier guard passes); send success adopts the
+  returned narrative/status/flags so the terminal preview never shows text typed during the
+  in-flight send; failures toast the server message verbatim; sent hides every lifecycle
+  control (R-6 for no report). `TermlyKidReportClient` now receives `parsedSnapshot` from the
+  loader and derives the three panel props (D2/D4/R-7 — no live aggregation in the gates).
+  Tests: `report-panel.test.tsx` 37 (18 new — review assisted-disabled, edited-enabled,
+  persisted-vs-live tier, review success + control swap, review refusal; send reason per guard
+  (four fixtures), precedence cases, empty-narrative review/send, dirty-blocks-and-does-not-send,
+  earlier-guard-wins-while-dirty, confirm→send→terminal adoption of the sent text, refusal stays
+  reviewed, hidden without a report); client/page fixtures updated for the new prop.
+  Termly suite 135/135, full suite 543/543, typecheck clean, lint 0 errors; prettier clean.
+  Independent review (cavecrew-reviewer): 2 warnings + 1 minor — missing empty-narrative guard,
+  send not adopting the returned narrative, dirty branch masking earlier guards — all fixed.
 - Human verification handoff: review a draft, attempt send before term end, finish the term and
   send, confirm the message distinguishes the blocker.
 - Working-memory update: review/send UI built; TR-10E/TR-10F executable.
