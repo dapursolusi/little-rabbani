@@ -133,7 +133,7 @@ candidates require an open generation window.
     (conflict before provider, concurrent loser, per-class `insufficient`,
     failed, snapshot+`isEdited = false`, shared guards, auth, input).
   - Verification: `bunx vitest run tests/unit/features/report/termly
-    tests/integration/report` → 265/265 passed; `bunx tsc --noEmit` exit 0;
+tests/integration/report` → 265/265 passed; `bunx tsc --noEmit` exit 0;
     `bun run lint` 0 errors (no new warnings in touched files).
 - Human verification handoff: none beyond TR-13B.
 - Working-memory update: done (batch service built; TR-13B executable).

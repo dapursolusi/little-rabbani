@@ -95,13 +95,13 @@ one child with sparse data.
 
 ## Required approvals and gates
 
-| Gate                           | Required? | Owner                                        | Evidence               | Status                            |
-| ------------------------------ | --------- | -------------------------------------------- | ---------------------- | --------------------------------- |
-| Intent and scope               | Yes       | Human                                        | This packet            | approved (TR-00)                  |
-| Migration content              | Yes       | Agent verifies; Human authorizes application | Generated SQL          | verified; application pending     |
-| Quality evidence               | Yes       | Agent                                        | Commands above         | passed                            |
-| Human acceptance (G8)          | Yes       | Human                                        | Smoke-test result      | approved 2026-12-03               |
-| Production/migration execution | Yes       | Human                                        | Explicit authorization | pending (owner action at ship)    |
+| Gate                           | Required? | Owner                                        | Evidence               | Status                         |
+| ------------------------------ | --------- | -------------------------------------------- | ---------------------- | ------------------------------ |
+| Intent and scope               | Yes       | Human                                        | This packet            | approved (TR-00)               |
+| Migration content              | Yes       | Agent verifies; Human authorizes application | Generated SQL          | verified; application pending  |
+| Quality evidence               | Yes       | Agent                                        | Commands above         | passed                         |
+| Human acceptance (G8)          | Yes       | Human                                        | Smoke-test result      | approved 2026-12-03            |
+| Production/migration execution | Yes       | Human                                        | Explicit authorization | pending (owner action at ship) |
 
 ## Execution plan and stop conditions
 

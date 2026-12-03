@@ -102,156 +102,157 @@ period, coverage n/d + caveat, attendance/mood/appetite/co-occurrence shares wit
 all nonzero pairs D6, runs as prose R-5, "Belum ada data." for empty groups except runs). One pure
 `guardianSummarySections` feeds both the block and `buildGuardianSummaryText` (clipboard text =
 narrative + sections + as-of + caveat, never recomputed); share uses `navigator.clipboard.writeText`
-+ sonner toasts (success/failure), disabled via `GuardianSummaryUnavailable` (A15) when the snapshot
-is invalid. Mounted in the TR-10A workspace aside; absent without a report. 11 new tests; termly
-suite 170/170, full suite 578/578, typecheck clean, prettier clean, lint 0 errors (pre-existing
-warnings only). Human verification (TR-14): compare block numbers to the live summary, confirm as-of,
-copy and read the share text.
-**TR-10F undo + sent terminal complete 2026-12-02:** `TermlyReportPanel` mirrors the monthly
-undo state machine — regenerate captures the previous editor content (incl. a typed first draft
-with no row) as `undoNarrative`; `undoRestores = isDirty ? savedNarrative : undoNarrative`;
-header Undo shows only when `!isSent` and a baseline exists; §2.6 confirmation; undo restores
-into the editor as an unsaved edit, switches to Editor, clears the baseline, toasts "Perubahan
-dibatalkan. Simpan untuk menyimpan."; a successful save clears the baseline; never a server call.
-Sent state (A10) is terminal: no editor/generate/review/send/refresh/undo, sent date + terminal
-copy. 11 new tests; termly suite 159/159, full suite 567/567, typecheck clean, prettier clean,
-lint 0 errors (pre-existing complexity warnings only). Human verification (TR-14): dirty → undo →
-save; regenerate → undo; sent report shows no actions.
-**TR-10E post-term evidence refresh UI complete 2026-12-02:** `TermlyReportPanel` gained an
-`aggregatedAt` prop (client passes the parsed snapshot's value). **Perbarui bukti** shows for any
-edited, unsent report after term end regardless of snapshot completeness (TR-04 R-4 override) —
-helper line is A17 "Perbarui bukti untuk menghitung ulang…" when incomplete and A18 "Data sudah
-mencakup seluruh periode batch · data per {date}" when complete; §2.6 confirmation; success adopts
-`draft` + the refreshed `aggregatedAt` locally (the loader can lag one render) while leaving the
-local editor text untouched (the server never writes the narrative), toasts, `router.refresh()`;
-refusals toast the server message verbatim. Unedited AI drafts with an incomplete post-term
-snapshot get the A16 regenerate banner, never the refresh button; complete snapshots show neither
-banner nor button for them (R-4/R-6 boundary: refresh is an edited-report control). Sent reports
-show nothing. Self-review caught one bug (refresh overwrote unsaved local editor text — fixed).
-Termly suite 148/148, full suite 556/556, typecheck clean, prettier clean, lint 0 errors. Human
-verification (TR-14): refresh a manual report after term end, narrative survives, review reset.
-**TR-10D review/send UI complete 2026-12-02:** `TermlyReportPanel` gained `persistedTier`,
-`snapshotFullTerm` and `termEnded` (client derives them from the loader's `parsedSnapshot` — D2/D4,
-never a live aggregation). Pure `reviewBlockedReason` (empty narrative → invalid snapshot →
-assisted+unedited, TR-09B order) and `sendBlockedReason` (term ended → not reviewed → invalid
-snapshot → not full-term → empty narrative → dirty, TR-09C order per TR-04 R-1). Review shows only
-on a saved, clean, unsent draft (A9b) and is replaced by "Laporan sudah direview." once reviewed;
-send is a right-pinned `ConfirmationDialog` with the monthly copy; each control renders only its
-first failing guard's message; send success adopts the returned narrative/status/flags (terminal
-preview never shows text typed during the in-flight send); refusal toasts the server message
-verbatim; sent hides every lifecycle control, no report hides review/send (R-6). Termly suite
-135/135, full suite 543/543, typecheck clean, lint 0 errors. Independent review: 3 findings fixed
-(empty-narrative guard, send narrative adoption, dirty masking earlier guards). Human verification
-(TR-14): review → blocked send before term end → send after term end, message distinguishes the
-blocker.
-**TR-10C AI generation UI complete 2026-12-02:** `TermlyReportPanel` gained `tier`,
-`generationOpen` and `generationOpensOn` props; one derived disabled reason in TR-08 guard order
-(D1 window **before** manual tier — a closed window reports the date, not the tier); outline
-"Buat Draft dengan AI" / "Regenerate" button with the reason line beneath; monthly-precedence
-`ConfirmationDialog` when dirty/edited/reviewed; success adopts `narrative`/`reportStatus`/
-`isEdited` + `router.refresh()`; failure toasts the server message and leaves the editor
-untouched; sent shows no control. Save and the editor are blocked while generating — the
-generation upsert has no compare-and-set, so a racing save would be silently overwritten (review
-blocker, fixed). The D1 helper moved from the client's tier line into the panel (single copy, R-2
-string) — it previously appeared even in the manual tier. No undo baseline yet (TR-10F). Termly
-suite 117/117, full suite 525/525, typecheck clean, lint 0 errors. Human verification (TR-14):
-generate in the final month, regenerate an edited report, confirm the confirmation and resulting
-draft state.
-**TR-10B narrative editor + manual save complete 2026-11-23:** `TermlyReportPanel` is now a
-client component — Editor/Pratinjau tabs over a `Textarea` (placeholder "Tulis laporan untuk
-orang tua di sini"), `isDirty = narrative !== savedNarrative`, save appears only while dirty and
-is disabled while saving or when the text is empty. `saveTermlyReportNarrative` (TR-09A) wired
-with sonner toasts + `handleActionError` messages; success adopts the returned row (`hasReport`,
-`reportStatus`, `isEdited`, `sentAt`) as the new baseline, then `router.refresh()`. A no-op save
-keeps the edited text dirty so the panel never claims a save. Sent reports render
-`NarrativePreview` only (no tabs, no save). `TermlyKidReportClient` now passes `kidId`/`termId`;
-kid prop type gained `id`. New `report-panel.test.tsx` (7 tests). Full suite 512/512, typecheck
-clean, lint 0 errors. Not done (later slices): undo (TR-10F), generation (TR-10C), review/send
-(TR-10D), refresh (TR-10E).
-**TR-10A page loader + read-only workspace complete 2026-11-23:** `getKidTermlyReportPage`
-(requested term → term containing today → latest ended/ongoing term, **never a future term by
-default**; returns `parseTermlyReportSnapshot` result plus a loader-owned `snapshotInvalid`); real
-`/dashboard/report/kid/[id]/termly` page (metadata, `maxDuration = 120`, canonicalizing redirect,
-no-enrollment `EmptyState`); `TermlyKidReportClient` (term selector over enrolled terms, live
-summary with coverage + caveat, counts, all nonzero co-occurrence pairs, runs, themes, live tier
-badge + assisted/manual explainer, D1 text, A3/A4b copy) and `TermlyReportPanel` shell (status,
-edited badge, sent date, `NarrativePreview`, snapshot-invalid state). Monthly final-month CTA now
-links here. `NarrativePreview` moved to `features/report/components/` (2 consumers). 28 new tests;
-full suite 505/505, typecheck clean, lint 0 errors. Dev walk recorded (dev-session login): final
-month Batch II (82%, Manual, D1 1 Des 2026), post-term Batch I approved copy, missing/invalid
-`termId` → 307 to resolved term. Deferred: A2 `loading.tsx` skeleton (no `loading.tsx` exists
-anywhere yet — unassigned to any packet), shared kid-header extraction from monthly (working
-code). No mutations in this slice.
-**TR-09D evidence refresh complete 2026-11-23:** `refreshTermlyReportEvidence` (post-term only;
-row exists, not sent, `isEdited === true` else `TermlyRegenerateRequiredError`; aggregates full
-term; replaces `aggregation` + `aggregatedAt`, resets to `draft`/`reviewedAt: null`; narrative
-untouched). `updateTermlyReport` gained `aggregation` in `values` (only the refresh path passes
-it); in-memory store updated. Owner-gated action. 8 lifecycle tests; termly suite 128/128 green,
-typecheck clean, lint 0 errors. Full suite 477/477 (the 4 previously red tests were branch-caused
-by the route move — stale mock export + stale `/monthly` link and redirect — and are fixed on this
-branch; they were mislabeled pre-existing). Known limitation: refresh reads DCRs through
-`getDcrsWithObservationsByKidAndMonth`, so a kid whose enrollment was removed after term end cannot
-refresh (`KidNotEnrolledError`).
-**TR-09C send complete 2026-11-23:** `markTermlyReportSent` enforces the packet guard order
-(unknown term → `ReportNotFoundError`; `today <= term.endDate` → `TermNotEndedError`; missing →
-`ReportNotFoundError`; sent → `ReportAlreadySentError`; not reviewed → `ReportNotReviewedError`;
-invalid snapshot → `TermlySnapshotInvalidError`; `period.end !== term.endDate` →
-`TermlySnapshotStaleError`; empty narrative → `ReportEmptyError`), then writes
-`sent`+`sentAt`+`sentBy`. `updateTermlyReport` gained an optional `expectedStatus`
-compare-and-set (comparison-only callers unchanged) so a concurrent narrative save that reverts
-review (D3) cannot be overtaken; a refused write re-reads and re-classifies the guard. Owner-gated
-`sendTermlyReport` action takes `sentBy` from the session id only. New `TermNotEndedError`,
-`TermlySnapshotStaleError`. 13 lifecycle tests + repo SQL test + in-memory store contract; 120
-termly tests green, typecheck/prettier clean, eslint 0 errors. Full suite 465/469 (4 pre-existing
-failures out of campaign scope). **Open copy question for TR-10D:** unknown term surfaces
-"Laporan tidak ditemukan" (shared class; packet forbids changing shared wording) — the UI should
-decide whether to special-case the batch message. **TR-09B review complete 2026-11-23** (commit `1f3e823`):
-`markTermlyReportReviewed` loads the row (missing → `ReportNotFoundError`, sent →
-`ReportAlreadySentError`), refuses an empty narrative, parses the persisted snapshot
-(`parseTermlyReportSnapshot` → `TermlySnapshotInvalidError`, no write), then gates on
-`snapshot.coverage.tier` (D4 — never a live recomputation): `assisted` + `!isEdited` →
-`TermlyReviewRequiresEditError`; `manual`/`full` allowed. Writes only
-`reportStatus: reviewed` + `reviewedAt`; a null update (concurrent send) → `ReportAlreadySentError`.
-Owner-gated `reviewTermlyReport` action with the shared `{kidId, termId}` schema. New
-`TermlyReviewRequiresEditError`; `ReportNotFoundError` internal message generalized to
-"Report not found" (it is now used by termly too; all call sites only assert `instanceof`).
-11 lifecycle tests (`tests/integration/report/termly/review-lifecycle.test.ts`, incl. the
-aggregation collaborator asserted uncalled); 106 termly tests green, typecheck clean, lint 0
-errors. Full suite 451 passed / 4 pre-existing failures (out of campaign scope). **TR-09A manual save complete 2026-11-23** (commit `f7e3f37`):
-`saveTermlyReportNarrative` service (term-start guard, sent refusal, unchanged-content no-op,
-edit invalidates review D3, first save writes a zero-safe snapshot with `isEdited: true`; skips
-§3.2 steps 3–4 but keeps live enrollment) + owner-gated action with a `min(1)` narrative schema.
-Returns `{ report, changed }` — the no-op message keys off `changed`, not the persisted
-`isEdited`. 10 lifecycle tests (`tests/integration/report/termly/manual-save-lifecycle.test.ts`);
-95 termly tests green, typecheck/prettier clean, lint 0 errors. **TR-08 generation complete 2026-11-23**:
-`MIN_PRESENT_OBSERVATIONS = 10` applied (`constants.ts`, narrowed to `number`; dead `null` branch
-removed); `generationOpensOn(term)` in `termly/aggregation.ts` (D1: later of term start and the
-first of the term-end month); `FutureTermReportError`/`TermlyGenerationNotOpenError`/
-`TermlyInsufficientCoverageError` added; `termly/services.ts` `generateTermlyReport` (guard order
-§3.2 + D1 after term-start, sent checked before the provider call, tier from this call's
-aggregation, evidence + snapshot share one `aggregatedAt`, upsert writes both, empty upsert →
-concurrent send); `termly/actions.ts` owner-gated `generateTermlyReport`. 85 tests green in the
-packet's set (12 new lifecycle tests); typecheck/prettier clean; lint 0 errors. **Open owner
-question carried forward:** `hasKidEnrollment` filters only `deletedAt`, so a `waiting`/`cancelled`
-enrollment is reportable — fixing it changes monthly too, so it needs an explicit decision.
-**TR-05A snapshot parser complete 2026-11-20** (commit `8c86f36`): `src/features/report/kid/termly/validation.ts`
-adds `termlyReportSnapshotSchema` (zod, mirrors `TermlyReportSnapshot` incl. `coverage.tier`,
-`coOccurrence.pairs`, `patterns` runs, `provenance`) and
-`parseTermlyReportSnapshot` — never throws, `{ ok: true; snapshot } | { ok: false }`, logs only the
-failing schema path. `TermlySnapshotInvalidError` added to `business-error.ts`. `TermlyEligibilityTier`
-moved to `termly/constants.ts` as `TERMLY_ELIGIBILITY_TIER`/`_VALUES` (re-exported by `types.ts`).
-69 tests green in `tests/unit/features/report/termly`; typecheck/lint/prettier exit 0. Consumer
-packets (TR-09B/09C/10A/11B/12A) already reference the parser; none wired yet — they own that work.
-**TR-07 AI layer complete 2026-11-20:** `generateReportModel` moved to
-`src/features/report/ai/model.ts` (monthly now imports it there); `termly/ai/{output.schema,prompt,generate}.ts`
-built (`TERMLY_PROVIDER_TIMEOUT_MS = 90_000`, `maxRetries: 1`); `formatTermlyDraft` added to
-`report/utils/format.ts` (four headings, empty-section/subsection omission, blank-bullet filtering).
-67 tests green in the packet's set; typecheck exit 0. Prompt forbids the §1 "Must avoid" items and
-returns empty values instead of dropping keys (all four schema keys required by the provider). TR-04 G3 approved 2026-11-20
-(R-1…R-7; R-4 overridden — refresh available for any unsent post-term report), so the UI slices
-are unblocked once TR-05A → TR-08 land.
-The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
-decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
+
+- sonner toasts (success/failure), disabled via `GuardianSummaryUnavailable` (A15) when the snapshot
+  is invalid. Mounted in the TR-10A workspace aside; absent without a report. 11 new tests; termly
+  suite 170/170, full suite 578/578, typecheck clean, prettier clean, lint 0 errors (pre-existing
+  warnings only). Human verification (TR-14): compare block numbers to the live summary, confirm as-of,
+  copy and read the share text.
+  **TR-10F undo + sent terminal complete 2026-12-02:** `TermlyReportPanel` mirrors the monthly
+  undo state machine — regenerate captures the previous editor content (incl. a typed first draft
+  with no row) as `undoNarrative`; `undoRestores = isDirty ? savedNarrative : undoNarrative`;
+  header Undo shows only when `!isSent` and a baseline exists; §2.6 confirmation; undo restores
+  into the editor as an unsaved edit, switches to Editor, clears the baseline, toasts "Perubahan
+  dibatalkan. Simpan untuk menyimpan."; a successful save clears the baseline; never a server call.
+  Sent state (A10) is terminal: no editor/generate/review/send/refresh/undo, sent date + terminal
+  copy. 11 new tests; termly suite 159/159, full suite 567/567, typecheck clean, prettier clean,
+  lint 0 errors (pre-existing complexity warnings only). Human verification (TR-14): dirty → undo →
+  save; regenerate → undo; sent report shows no actions.
+  **TR-10E post-term evidence refresh UI complete 2026-12-02:** `TermlyReportPanel` gained an
+  `aggregatedAt` prop (client passes the parsed snapshot's value). **Perbarui bukti** shows for any
+  edited, unsent report after term end regardless of snapshot completeness (TR-04 R-4 override) —
+  helper line is A17 "Perbarui bukti untuk menghitung ulang…" when incomplete and A18 "Data sudah
+  mencakup seluruh periode batch · data per {date}" when complete; §2.6 confirmation; success adopts
+  `draft` + the refreshed `aggregatedAt` locally (the loader can lag one render) while leaving the
+  local editor text untouched (the server never writes the narrative), toasts, `router.refresh()`;
+  refusals toast the server message verbatim. Unedited AI drafts with an incomplete post-term
+  snapshot get the A16 regenerate banner, never the refresh button; complete snapshots show neither
+  banner nor button for them (R-4/R-6 boundary: refresh is an edited-report control). Sent reports
+  show nothing. Self-review caught one bug (refresh overwrote unsaved local editor text — fixed).
+  Termly suite 148/148, full suite 556/556, typecheck clean, prettier clean, lint 0 errors. Human
+  verification (TR-14): refresh a manual report after term end, narrative survives, review reset.
+  **TR-10D review/send UI complete 2026-12-02:** `TermlyReportPanel` gained `persistedTier`,
+  `snapshotFullTerm` and `termEnded` (client derives them from the loader's `parsedSnapshot` — D2/D4,
+  never a live aggregation). Pure `reviewBlockedReason` (empty narrative → invalid snapshot →
+  assisted+unedited, TR-09B order) and `sendBlockedReason` (term ended → not reviewed → invalid
+  snapshot → not full-term → empty narrative → dirty, TR-09C order per TR-04 R-1). Review shows only
+  on a saved, clean, unsent draft (A9b) and is replaced by "Laporan sudah direview." once reviewed;
+  send is a right-pinned `ConfirmationDialog` with the monthly copy; each control renders only its
+  first failing guard's message; send success adopts the returned narrative/status/flags (terminal
+  preview never shows text typed during the in-flight send); refusal toasts the server message
+  verbatim; sent hides every lifecycle control, no report hides review/send (R-6). Termly suite
+  135/135, full suite 543/543, typecheck clean, lint 0 errors. Independent review: 3 findings fixed
+  (empty-narrative guard, send narrative adoption, dirty masking earlier guards). Human verification
+  (TR-14): review → blocked send before term end → send after term end, message distinguishes the
+  blocker.
+  **TR-10C AI generation UI complete 2026-12-02:** `TermlyReportPanel` gained `tier`,
+  `generationOpen` and `generationOpensOn` props; one derived disabled reason in TR-08 guard order
+  (D1 window **before** manual tier — a closed window reports the date, not the tier); outline
+  "Buat Draft dengan AI" / "Regenerate" button with the reason line beneath; monthly-precedence
+  `ConfirmationDialog` when dirty/edited/reviewed; success adopts `narrative`/`reportStatus`/
+  `isEdited` + `router.refresh()`; failure toasts the server message and leaves the editor
+  untouched; sent shows no control. Save and the editor are blocked while generating — the
+  generation upsert has no compare-and-set, so a racing save would be silently overwritten (review
+  blocker, fixed). The D1 helper moved from the client's tier line into the panel (single copy, R-2
+  string) — it previously appeared even in the manual tier. No undo baseline yet (TR-10F). Termly
+  suite 117/117, full suite 525/525, typecheck clean, lint 0 errors. Human verification (TR-14):
+  generate in the final month, regenerate an edited report, confirm the confirmation and resulting
+  draft state.
+  **TR-10B narrative editor + manual save complete 2026-11-23:** `TermlyReportPanel` is now a
+  client component — Editor/Pratinjau tabs over a `Textarea` (placeholder "Tulis laporan untuk
+  orang tua di sini"), `isDirty = narrative !== savedNarrative`, save appears only while dirty and
+  is disabled while saving or when the text is empty. `saveTermlyReportNarrative` (TR-09A) wired
+  with sonner toasts + `handleActionError` messages; success adopts the returned row (`hasReport`,
+  `reportStatus`, `isEdited`, `sentAt`) as the new baseline, then `router.refresh()`. A no-op save
+  keeps the edited text dirty so the panel never claims a save. Sent reports render
+  `NarrativePreview` only (no tabs, no save). `TermlyKidReportClient` now passes `kidId`/`termId`;
+  kid prop type gained `id`. New `report-panel.test.tsx` (7 tests). Full suite 512/512, typecheck
+  clean, lint 0 errors. Not done (later slices): undo (TR-10F), generation (TR-10C), review/send
+  (TR-10D), refresh (TR-10E).
+  **TR-10A page loader + read-only workspace complete 2026-11-23:** `getKidTermlyReportPage`
+  (requested term → term containing today → latest ended/ongoing term, **never a future term by
+  default**; returns `parseTermlyReportSnapshot` result plus a loader-owned `snapshotInvalid`); real
+  `/dashboard/report/kid/[id]/termly` page (metadata, `maxDuration = 120`, canonicalizing redirect,
+  no-enrollment `EmptyState`); `TermlyKidReportClient` (term selector over enrolled terms, live
+  summary with coverage + caveat, counts, all nonzero co-occurrence pairs, runs, themes, live tier
+  badge + assisted/manual explainer, D1 text, A3/A4b copy) and `TermlyReportPanel` shell (status,
+  edited badge, sent date, `NarrativePreview`, snapshot-invalid state). Monthly final-month CTA now
+  links here. `NarrativePreview` moved to `features/report/components/` (2 consumers). 28 new tests;
+  full suite 505/505, typecheck clean, lint 0 errors. Dev walk recorded (dev-session login): final
+  month Batch II (82%, Manual, D1 1 Des 2026), post-term Batch I approved copy, missing/invalid
+  `termId` → 307 to resolved term. Deferred: A2 `loading.tsx` skeleton (no `loading.tsx` exists
+  anywhere yet — unassigned to any packet), shared kid-header extraction from monthly (working
+  code). No mutations in this slice.
+  **TR-09D evidence refresh complete 2026-11-23:** `refreshTermlyReportEvidence` (post-term only;
+  row exists, not sent, `isEdited === true` else `TermlyRegenerateRequiredError`; aggregates full
+  term; replaces `aggregation` + `aggregatedAt`, resets to `draft`/`reviewedAt: null`; narrative
+  untouched). `updateTermlyReport` gained `aggregation` in `values` (only the refresh path passes
+  it); in-memory store updated. Owner-gated action. 8 lifecycle tests; termly suite 128/128 green,
+  typecheck clean, lint 0 errors. Full suite 477/477 (the 4 previously red tests were branch-caused
+  by the route move — stale mock export + stale `/monthly` link and redirect — and are fixed on this
+  branch; they were mislabeled pre-existing). Known limitation: refresh reads DCRs through
+  `getDcrsWithObservationsByKidAndMonth`, so a kid whose enrollment was removed after term end cannot
+  refresh (`KidNotEnrolledError`).
+  **TR-09C send complete 2026-11-23:** `markTermlyReportSent` enforces the packet guard order
+  (unknown term → `ReportNotFoundError`; `today <= term.endDate` → `TermNotEndedError`; missing →
+  `ReportNotFoundError`; sent → `ReportAlreadySentError`; not reviewed → `ReportNotReviewedError`;
+  invalid snapshot → `TermlySnapshotInvalidError`; `period.end !== term.endDate` →
+  `TermlySnapshotStaleError`; empty narrative → `ReportEmptyError`), then writes
+  `sent`+`sentAt`+`sentBy`. `updateTermlyReport` gained an optional `expectedStatus`
+  compare-and-set (comparison-only callers unchanged) so a concurrent narrative save that reverts
+  review (D3) cannot be overtaken; a refused write re-reads and re-classifies the guard. Owner-gated
+  `sendTermlyReport` action takes `sentBy` from the session id only. New `TermNotEndedError`,
+  `TermlySnapshotStaleError`. 13 lifecycle tests + repo SQL test + in-memory store contract; 120
+  termly tests green, typecheck/prettier clean, eslint 0 errors. Full suite 465/469 (4 pre-existing
+  failures out of campaign scope). **Open copy question for TR-10D:** unknown term surfaces
+  "Laporan tidak ditemukan" (shared class; packet forbids changing shared wording) — the UI should
+  decide whether to special-case the batch message. **TR-09B review complete 2026-11-23** (commit `1f3e823`):
+  `markTermlyReportReviewed` loads the row (missing → `ReportNotFoundError`, sent →
+  `ReportAlreadySentError`), refuses an empty narrative, parses the persisted snapshot
+  (`parseTermlyReportSnapshot` → `TermlySnapshotInvalidError`, no write), then gates on
+  `snapshot.coverage.tier` (D4 — never a live recomputation): `assisted` + `!isEdited` →
+  `TermlyReviewRequiresEditError`; `manual`/`full` allowed. Writes only
+  `reportStatus: reviewed` + `reviewedAt`; a null update (concurrent send) → `ReportAlreadySentError`.
+  Owner-gated `reviewTermlyReport` action with the shared `{kidId, termId}` schema. New
+  `TermlyReviewRequiresEditError`; `ReportNotFoundError` internal message generalized to
+  "Report not found" (it is now used by termly too; all call sites only assert `instanceof`).
+  11 lifecycle tests (`tests/integration/report/termly/review-lifecycle.test.ts`, incl. the
+  aggregation collaborator asserted uncalled); 106 termly tests green, typecheck clean, lint 0
+  errors. Full suite 451 passed / 4 pre-existing failures (out of campaign scope). **TR-09A manual save complete 2026-11-23** (commit `f7e3f37`):
+  `saveTermlyReportNarrative` service (term-start guard, sent refusal, unchanged-content no-op,
+  edit invalidates review D3, first save writes a zero-safe snapshot with `isEdited: true`; skips
+  §3.2 steps 3–4 but keeps live enrollment) + owner-gated action with a `min(1)` narrative schema.
+  Returns `{ report, changed }` — the no-op message keys off `changed`, not the persisted
+  `isEdited`. 10 lifecycle tests (`tests/integration/report/termly/manual-save-lifecycle.test.ts`);
+  95 termly tests green, typecheck/prettier clean, lint 0 errors. **TR-08 generation complete 2026-11-23**:
+  `MIN_PRESENT_OBSERVATIONS = 10` applied (`constants.ts`, narrowed to `number`; dead `null` branch
+  removed); `generationOpensOn(term)` in `termly/aggregation.ts` (D1: later of term start and the
+  first of the term-end month); `FutureTermReportError`/`TermlyGenerationNotOpenError`/
+  `TermlyInsufficientCoverageError` added; `termly/services.ts` `generateTermlyReport` (guard order
+  §3.2 + D1 after term-start, sent checked before the provider call, tier from this call's
+  aggregation, evidence + snapshot share one `aggregatedAt`, upsert writes both, empty upsert →
+  concurrent send); `termly/actions.ts` owner-gated `generateTermlyReport`. 85 tests green in the
+  packet's set (12 new lifecycle tests); typecheck/prettier clean; lint 0 errors. **Open owner
+  question carried forward:** `hasKidEnrollment` filters only `deletedAt`, so a `waiting`/`cancelled`
+  enrollment is reportable — fixing it changes monthly too, so it needs an explicit decision.
+  **TR-05A snapshot parser complete 2026-11-20** (commit `8c86f36`): `src/features/report/kid/termly/validation.ts`
+  adds `termlyReportSnapshotSchema` (zod, mirrors `TermlyReportSnapshot` incl. `coverage.tier`,
+  `coOccurrence.pairs`, `patterns` runs, `provenance`) and
+  `parseTermlyReportSnapshot` — never throws, `{ ok: true; snapshot } | { ok: false }`, logs only the
+  failing schema path. `TermlySnapshotInvalidError` added to `business-error.ts`. `TermlyEligibilityTier`
+  moved to `termly/constants.ts` as `TERMLY_ELIGIBILITY_TIER`/`_VALUES` (re-exported by `types.ts`).
+  69 tests green in `tests/unit/features/report/termly`; typecheck/lint/prettier exit 0. Consumer
+  packets (TR-09B/09C/10A/11B/12A) already reference the parser; none wired yet — they own that work.
+  **TR-07 AI layer complete 2026-11-20:** `generateReportModel` moved to
+  `src/features/report/ai/model.ts` (monthly now imports it there); `termly/ai/{output.schema,prompt,generate}.ts`
+  built (`TERMLY_PROVIDER_TIMEOUT_MS = 90_000`, `maxRetries: 1`); `formatTermlyDraft` added to
+  `report/utils/format.ts` (four headings, empty-section/subsection omission, blank-bullet filtering).
+  67 tests green in the packet's set; typecheck exit 0. Prompt forbids the §1 "Must avoid" items and
+  returns empty values instead of dropping keys (all four schema keys required by the provider). TR-04 G3 approved 2026-11-20
+  (R-1…R-7; R-4 overridden — refresh available for any unsent post-term report), so the UI slices
+  are unblocked once TR-05A → TR-08 land.
+  The campaign plan is 21 slices (`docs/engineering/SEQUENTIAL_BACKLOG.md`, D1–D10 deltas; TR-00A
+  decomposition: TR-05A added, TR-10 split into TR-10A–TR-10F, TR-06 merged into TR-08).
 
 1. TR-07, TR-05A, TR-08, TR-09A/B/C/D, TR-10A/B/C/D/E/F, TR-11B, TR-12A, TR-12B, TR-13A, TR-13B, TR-14 **complete and human-accepted** (G8 2026-12-03). Ready to ship.
 2. Ship: PR via `/ship-it`, then merge and cleanup. Branch migration `0011_known_blade.sql` ships with the PR; the owner applies it to shared/production (agent will not). Optional dev cleanup: `bun --env-file=.env.local temp/smoke-termly.ts cleanup`.
