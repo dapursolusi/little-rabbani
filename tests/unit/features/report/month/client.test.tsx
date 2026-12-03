@@ -809,7 +809,12 @@ describe('MonthlyReportClient final month', () => {
       }),
     });
 
-    expect(screen.getByText(/laporan triwulanan/)).toBeDefined();
+    expect(
+      screen.getByText(/Bulan terakhir batch menggunakan laporan triwulanan/)
+    ).toBeDefined();
+    expect(
+      screen.getByRole('link', { name: 'Buka laporan triwulanan' })
+    ).toBeDefined();
   });
 
   it('offers no monthly generation action in the final month', () => {

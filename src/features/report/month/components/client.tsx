@@ -427,7 +427,17 @@ export default function MonthlyReportListClient({
           {overview.isFinalMonth && (
             <p className="rounded-lg border bg-muted p-3 text-sm text-muted-foreground">
               Bulan terakhir batch menggunakan laporan triwulanan, bukan laporan
-              bulanan.
+              bulanan.{' '}
+              <Link
+                href={`/dashboard/report/term?termId=${currentTermId}${
+                  currentClassSessionId
+                    ? `&classSessionId=${currentClassSessionId}`
+                    : ''
+                }`}
+                className="font-medium underline underline-offset-4"
+              >
+                Buka laporan triwulanan
+              </Link>
             </p>
           )}
 
