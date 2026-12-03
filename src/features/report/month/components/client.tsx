@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { ClassSession } from '@/features/class-session/types';
-import * as kidReportAction from '@/features/report/kid/actions';
+import * as kidReportAction from '@/features/report/kid/monthly/actions';
 import { ClassReportKid, ClassReportOverview } from '@/features/report/types';
 import { buildReportableMonths } from '@/features/report/utils';
 import { Term } from '@/features/term/types';
@@ -21,8 +21,6 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { toast } from 'sonner';
 
 import { EmptyState } from '@/components/empty-state';
-import ClassSessionSelector from '@/components/features/class-session/class-session-selector';
-import TermSelector from '@/components/features/term/term-selector';
 import { getStatusBadge } from '@/components/get-status-badge';
 import { ConfirmDialog } from '@/components/sections/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -44,6 +42,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+
+import { TermAndClassSessionSelector } from '../../components/term-class-selector';
 
 interface MonthlyReportClientProps {
   terms: Term[];
@@ -192,7 +192,7 @@ function ChildItem({
   onRetry?: () => void;
   retryDisabled?: boolean;
 }) {
-  const href = `/dashboard/report/kid/${kid.kidId}?termId=${termId}&month=${month}`;
+  const href = `/dashboard/report/kid/${kid.kidId}/monthly?termId=${termId}&month=${month}`;
   const generatedInBatch =
     batchEntry?.status === 'success' || batchEntry?.status === 'skipped';
 
@@ -266,7 +266,7 @@ function ChildItem({
   );
 }
 
-export default function MonthlyReportClient({
+export default function MonthlyReportListClient({
   terms,
   classSessions,
   currentTermId,
@@ -402,24 +402,16 @@ export default function MonthlyReportClient({
 
   return (
     <div>
-      <TermSelector
-        terms={terms}
-        value={currentTermId || undefined}
-        onValueChange={(termId) => {
-          // A month and class belong to a term; drop stale selections with it.
-          const params = new URLSearchParams(window.location.search);
-          params.delete('month');
-          params.delete('classSessionId');
-          params.set('termId', termId);
-          router.push(`?${params.toString()}`);
+      <TermAndClassSessionSelector
+        termProps={{
+          terms,
+          value: currentTermId,
         }}
-      />
-      <ClassSessionSelector
-        classSessions={classSessions}
-        value={currentClassSessionId}
-        onValueChange={(classSessionId) =>
-          pushParam({ key: 'classSessionId', value: classSessionId, router })
-        }
+        csProps={{
+          classSessions,
+          value: currentClassSessionId,
+        }}
+        router={router}
       />
       {term && <MonthSelector term={term} currentMonth={currentMonth} />}
 
@@ -435,7 +427,17 @@ export default function MonthlyReportClient({
           {overview.isFinalMonth && (
             <p className="rounded-lg border bg-muted p-3 text-sm text-muted-foreground">
               Bulan terakhir batch menggunakan laporan triwulanan, bukan laporan
-              bulanan.
+              bulanan.{' '}
+              <Link
+                href={`/dashboard/report/term?termId=${currentTermId}${
+                  currentClassSessionId
+                    ? `&classSessionId=${currentClassSessionId}`
+                    : ''
+                }`}
+                className="font-medium underline underline-offset-4"
+              >
+                Buka laporan triwulanan
+              </Link>
             </p>
           )}
 

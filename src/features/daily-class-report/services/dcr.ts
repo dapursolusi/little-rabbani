@@ -47,6 +47,14 @@ export async function getObservationCountsByKidForMonth(input: {
   return await dcrRepo.findObservationCountsByKid(input);
 }
 
+export async function getObservationCountsByKidSessions(input: {
+  classSessionIds: string[];
+  startDate: string;
+  endDate: string;
+}) {
+  return await dcrRepo.findObservationCountsByKidSessions(input);
+}
+
 export async function getDcrsWithObservationsByKidAndMonth(input: {
   kidId: string;
   termId: string;

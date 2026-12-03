@@ -1,6 +1,12 @@
 import { dcrService } from '@/features/daily-class-report/services';
 import * as kidEnrollmentService from '@/features/kid-enrollment/services';
 import * as kidService from '@/features/kid/services';
+import * as monthlyKidReportRepo from '@/features/report/kid/monthly/repositories';
+import {
+  ClassReportKid,
+  ClassReportOverview,
+  ClassReportOverviewParams,
+} from '@/features/report/types';
 import { monthWindowInTerm } from '@/features/report/utils';
 import * as termService from '@/features/term/services';
 import { observationAggregator } from '@/utils/aggregate';
@@ -16,13 +22,7 @@ import {
 } from '@/lib/errors';
 import { isoYearMonthSchema, uuidSchema } from '@/lib/validation/common.schema';
 
-import * as kidReportRepo from '../kid/repositories';
-import {
-  ClassReportKid,
-  ClassReportOverview,
-  ClassReportOverviewParams,
-  MonthlyKidReportParams,
-} from '../types';
+import { MonthlyKidReportParams } from '../kid/monthly/types';
 
 const classOverviewSchema = z.object({
   termId: uuidSchema,
@@ -135,7 +135,7 @@ export async function getClassMonthlyReportOverview(
         return [sessionId, counts] as const;
       })
     ),
-    kidReportRepo.findManyByTermMonth({ termId, yearMonth, kidIds }),
+    monthlyKidReportRepo.findManyByTermMonth({ termId, yearMonth, kidIds }),
   ]);
   const countsByClassId = new Map(countsByClass);
   const reportByKidId = new Map(

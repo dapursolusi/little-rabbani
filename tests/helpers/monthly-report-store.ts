@@ -1,7 +1,7 @@
 import {
   MONTHLY_REPORT_STATUS,
   MonthlyReportStatus,
-} from '@/features/report/constants';
+} from '@/features/report/kid/monthly/constants';
 
 /**
  * In-memory stand-in for the `monthly_kid_report` repository. Mirrors the

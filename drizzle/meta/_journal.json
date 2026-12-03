@@ -78,6 +78,13 @@
       "when": 1794195819227,
       "tag": "0010_neat_black_widow",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796217319108,
+      "tag": "0011_known_blade",
+      "breakpoints": true
     }
   ]
 }

@@ -10,7 +10,7 @@ vi.mock('ai', () => ({
   generateText: mocks.generateText,
   Output: { object: (config: unknown) => config },
 }));
-vi.mock('@/features/report/kid/ai/model', () => ({
+vi.mock('@/features/report/ai/model', () => ({
   generateReportModel: { modelId: 'test-model' },
 }));
 
@@ -29,7 +29,7 @@ beforeEach(() => {
 describe('generateMonthlyReportDraft — bounded provider call', () => {
   it('passes the evidence as the prompt and returns the structured output', async () => {
     const { generateMonthlyReportDraft } =
-      await import('@/features/report/kid/ai/generate');
+      await import('@/features/report/kid/monthly/ai/generate');
 
     const result = await generateMonthlyReportDraft({ child: { name: 'A' } });
 
@@ -43,7 +43,7 @@ describe('generateMonthlyReportDraft — bounded provider call', () => {
 
   it('bounds the provider call with a total timeout inside the function budget', async () => {
     const { generateMonthlyReportDraft } =
-      await import('@/features/report/kid/ai/generate');
+      await import('@/features/report/kid/monthly/ai/generate');
 
     await generateMonthlyReportDraft({ child: {} });
 
@@ -55,7 +55,7 @@ describe('generateMonthlyReportDraft — bounded provider call', () => {
 
   it('caps retries so a failing provider cannot multiply the request time', async () => {
     const { generateMonthlyReportDraft } =
-      await import('@/features/report/kid/ai/generate');
+      await import('@/features/report/kid/monthly/ai/generate');
 
     await generateMonthlyReportDraft({ child: {} });
 

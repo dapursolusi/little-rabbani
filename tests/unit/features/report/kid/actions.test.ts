@@ -4,8 +4,8 @@ import {
   reviewMonthlyReport,
   saveMonthlyReportNarrative,
   sendMonthlyReport,
-} from '@/features/report/kid/actions';
-import * as kidReportService from '@/features/report/kid/services';
+} from '@/features/report/kid/monthly/actions';
+import * as monthlyKidReportService from '@/features/report/kid/monthly/services';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -22,7 +22,7 @@ vi.mock('@/lib/auth', () => ({
   auth: { api: { getSession: mocks.getSession } },
 }));
 // Service layer is the collaborator boundary — auth must be enforced above it.
-vi.mock('@/features/report/kid/services', () => ({
+vi.mock('@/features/report/kid/monthly/services', () => ({
   generateMonthlyReport: mocks.generate,
   generateMonthlyReportIfMissing: mocks.generateIfMissing,
   saveMonthlyReportNarrative: mocks.save,
@@ -87,15 +87,21 @@ describe('monthly report actions — server-side authorization', () => {
         success: false,
         message: 'Anda harus masuk untuk mengubah laporan',
       });
-      expect(kidReportService.generateMonthlyReport).not.toHaveBeenCalled();
       expect(
-        kidReportService.generateMonthlyReportIfMissing
+        monthlyKidReportService.generateMonthlyReport
       ).not.toHaveBeenCalled();
       expect(
-        kidReportService.saveMonthlyReportNarrative
+        monthlyKidReportService.generateMonthlyReportIfMissing
       ).not.toHaveBeenCalled();
-      expect(kidReportService.markMonthlyReportReviewed).not.toHaveBeenCalled();
-      expect(kidReportService.markMonthlyReportSent).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.saveMonthlyReportNarrative
+      ).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.markMonthlyReportReviewed
+      ).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.markMonthlyReportSent
+      ).not.toHaveBeenCalled();
     }
   );
 });
@@ -114,15 +120,21 @@ describe('monthly report actions — owner-only', () => {
         success: false,
         message: 'Akses ditolak. Hanya Owner yang dapat mengubah laporan.',
       });
-      expect(kidReportService.generateMonthlyReport).not.toHaveBeenCalled();
       expect(
-        kidReportService.generateMonthlyReportIfMissing
+        monthlyKidReportService.generateMonthlyReport
       ).not.toHaveBeenCalled();
       expect(
-        kidReportService.saveMonthlyReportNarrative
+        monthlyKidReportService.generateMonthlyReportIfMissing
       ).not.toHaveBeenCalled();
-      expect(kidReportService.markMonthlyReportReviewed).not.toHaveBeenCalled();
-      expect(kidReportService.markMonthlyReportSent).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.saveMonthlyReportNarrative
+      ).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.markMonthlyReportReviewed
+      ).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.markMonthlyReportSent
+      ).not.toHaveBeenCalled();
     }
   );
 });
@@ -221,7 +233,9 @@ describe('monthly report actions — input validation', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) expect(result.message).toBe('Data tidak valid');
-      expect(kidReportService.generateMonthlyReport).not.toHaveBeenCalled();
+      expect(
+        monthlyKidReportService.generateMonthlyReport
+      ).not.toHaveBeenCalled();
     }
   );
 
@@ -232,7 +246,9 @@ describe('monthly report actions — input validation', () => {
     });
 
     expect(result.success).toBe(false);
-    expect(kidReportService.saveMonthlyReportNarrative).not.toHaveBeenCalled();
+    expect(
+      monthlyKidReportService.saveMonthlyReportNarrative
+    ).not.toHaveBeenCalled();
   });
 
   it('ignores a client-supplied sentBy on save — it is not part of the action contract', async () => {
@@ -242,7 +258,9 @@ describe('monthly report actions — input validation', () => {
       ...({ sentBy: 'attacker' } as object),
     });
 
-    expect(kidReportService.saveMonthlyReportNarrative).toHaveBeenCalledWith({
+    expect(
+      monthlyKidReportService.saveMonthlyReportNarrative
+    ).toHaveBeenCalledWith({
       ...PARAMS,
       narrative: 'x',
     });

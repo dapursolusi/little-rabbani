@@ -1,5 +1,5 @@
-import { MONTHLY_REPORT_STATUS } from '@/features/report/constants';
-import * as kidReportAction from '@/features/report/kid/actions';
+import * as kidReportAction from '@/features/report/kid/monthly/actions';
+import { MONTHLY_REPORT_STATUS } from '@/features/report/kid/monthly/constants';
 import MonthlyReportClient from '@/features/report/month/components/client';
 import { ClassReportKid, ClassReportOverview } from '@/features/report/types';
 import {
@@ -20,7 +20,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/contexts/ongoing-term', () => ({
   useOngoingTerm: () => ({ ongoingTerm: null, isLoading: false }),
 }));
-vi.mock('@/features/report/kid/actions', () => ({
+vi.mock('@/features/report/kid/monthly/actions', () => ({
   generateMonthlyReportForBatch: vi.fn(),
 }));
 vi.mock('sonner', () => ({
@@ -247,7 +247,7 @@ describe('MonthlyReportClient child rows', () => {
 
     const link = screen.getByText('Buka laporan').closest('a');
     expect(link?.getAttribute('href')).toBe(
-      `/dashboard/report/kid/${KID.kidId}?termId=${TERM.id}&month=2026-10`
+      `/dashboard/report/kid/${KID.kidId}/monthly?termId=${TERM.id}&month=2026-10`
     );
   });
 
@@ -266,7 +266,7 @@ describe('MonthlyReportClient child rows', () => {
 
     const link = screen.getByText('Buat laporan').closest('a');
     expect(link?.getAttribute('href')).toBe(
-      `/dashboard/report/kid/${KID.kidId}?termId=${TERM.id}&month=2026-10`
+      `/dashboard/report/kid/${KID.kidId}/monthly?termId=${TERM.id}&month=2026-10`
     );
   });
 
@@ -809,7 +809,12 @@ describe('MonthlyReportClient final month', () => {
       }),
     });
 
-    expect(screen.getByText(/laporan triwulanan/)).toBeDefined();
+    expect(
+      screen.getByText(/Bulan terakhir batch menggunakan laporan triwulanan/)
+    ).toBeDefined();
+    expect(
+      screen.getByRole('link', { name: 'Buka laporan triwulanan' })
+    ).toBeDefined();
   });
 
   it('offers no monthly generation action in the final month', () => {

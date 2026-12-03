@@ -1,3 +1,5 @@
+import { formatDate } from '@/utils/date';
+
 import { AppError } from './app-error';
 
 // Kid
@@ -81,7 +83,7 @@ export class ReportAlreadySentError extends AppError {
 
 export class ReportNotFoundError extends AppError {
   constructor() {
-    super('Monthly report not found', 'Laporan tidak ditemukan');
+    super('Report not found', 'Laporan tidak ditemukan');
   }
 }
 
@@ -99,6 +101,81 @@ export class ReportNotReviewedError extends AppError {
     super(
       'Monthly report has not been reviewed',
       'Laporan harus direview terlebih dahulu sebelum dikirim'
+    );
+  }
+}
+
+// Termly Kid Report
+
+export class TermNotEndedError extends AppError {
+  constructor() {
+    super(
+      'Term has not ended yet',
+      'Batch belum berakhir. Laporan dapat dikirim setelah batch selesai.'
+    );
+  }
+}
+
+export class TermlySnapshotStaleError extends AppError {
+  constructor() {
+    super(
+      'Termly report snapshot does not cover the full term',
+      'Data laporan belum mencakup seluruh periode batch. Perbarui atau buat ulang laporan sebelum mengirim.'
+    );
+  }
+}
+
+export class TermlySnapshotInvalidError extends AppError {
+  constructor() {
+    super(
+      'Termly report snapshot is invalid',
+      'Data ringkasan laporan tidak valid. Buat ulang laporan untuk memperbaikinya.'
+    );
+  }
+}
+
+export class TermlyRegenerateRequiredError extends AppError {
+  constructor() {
+    super(
+      'AI-generated termly report must be regenerated, not refreshed',
+      'Laporan hasil AI perlu dibuat ulang, bukan diperbarui, agar narasi sesuai data terbaru.'
+    );
+  }
+}
+
+export class TermlyReviewRequiresEditError extends AppError {
+  constructor() {
+    super(
+      'Assisted-tier termly report must be edited before review',
+      'Laporan ini perlu diedit guru terlebih dahulu sebelum direview'
+    );
+  }
+}
+
+export class FutureTermReportError extends AppError {
+  constructor() {
+    super(
+      'Cannot report on a term that has not started',
+      'Laporan belum bisa dibuat untuk batch yang belum berjalan'
+    );
+  }
+}
+
+/** D1: generation opens in the term's final calendar month (or at term start). */
+export class TermlyGenerationNotOpenError extends AppError {
+  constructor(opensOn: string) {
+    super(
+      'Termly generation window is not open yet',
+      `Laporan AI dapat dibuat mulai ${formatDate(opensOn)}.`
+    );
+  }
+}
+
+export class TermlyInsufficientCoverageError extends AppError {
+  constructor() {
+    super(
+      'Termly coverage is insufficient for AI generation',
+      'Data observasi belum cukup untuk draft AI. Tulis laporan secara manual.'
     );
   }
 }

@@ -23,13 +23,13 @@ export default function ClassSessionSelector({
   onValueChange?: (val: string) => void;
 }) {
   const [internalValue, setInternalValue] = useState<string>(
-    defaultValue ?? classSessions[0]?.id ?? ''
+    defaultValue ?? 'all'
   );
-  const selectedClassSessionId = value ?? internalValue;
+  const selectedClassSessionId = value || internalValue;
   const handleValueChange = (classSessionId: string | null) => {
     if (!classSessionId) return null;
 
-    if (!value) {
+    if (value === undefined) {
       setInternalValue(classSessionId);
     }
 
@@ -44,20 +44,20 @@ export default function ClassSessionSelector({
         Sesi Kelas
       </Label>
       <Select
-        id="class-session-select"
         onValueChange={handleValueChange}
-        value={selectedClassSessionId ?? 'Pilih Sesi Kelas'}
+        value={selectedClassSessionId ?? 'all'}
       >
-        <SelectTrigger className="w-full">
+        <SelectTrigger id="class-session-select" className="w-full">
           <SelectValue>
-            {selectedClassSessionId
-              ? classSessions.find((cs) => cs.id === selectedClassSessionId)
-                  ?.name
-              : 'Pilih Semua Sesi Kelas'}
+            {(value) =>
+              value === 'all'
+                ? 'Semua Sesi Kelas'
+                : classSessions.find((cs) => cs.id === value)?.name
+            }
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">Pilih Semua Sesi Kelas</SelectItem>
+          <SelectItem value="all">Semua Sesi Kelas</SelectItem>
           {classSessions.map((cs) => (
             <SelectItem key={cs.id} value={cs.id}>
               {cs.name}

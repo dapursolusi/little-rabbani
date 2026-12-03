@@ -57,7 +57,7 @@ export type ActionError =
       fieldErrors: Record<string, string[]>;
     }
   | {
-      type: 'not_found' | 'conflict' | 'internal';
+      type: 'not_found' | 'conflict' | 'insufficient' | 'internal';
       message?: string;
       fieldErrors?: never;
     };

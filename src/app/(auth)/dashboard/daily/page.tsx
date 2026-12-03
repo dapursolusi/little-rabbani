@@ -14,31 +14,36 @@ export default async function DailyClassReportPage({
   const { classSessionId } = await searchParams;
   const todayDate = getLocalDateString();
 
-  const [
-    classSessions,
-    themes,
-    enrolledKids,
-    existingDCRs,
-    defaultReportTemplate,
-  ] = await Promise.all([
-    classSessionService.getClassSessions(),
-    themeService.getThemes(),
-    kidEnrollmentService.getCurrentTermEnrolledKidsByClassSession(
-      classSessionId ?? ''
-    ),
-    dcrService.getDCRs({
-      date: { year: Number(todayDate.slice(0, 4)) },
-      classSessionId,
-    }),
-    reportTemplateAction.getDefaultTemplate(),
-  ]);
+  const classSessions = await classSessionService.getClassSessions();
+
+  // A missing or unknown class id is the page's initial state, not an error:
+  // it must never reach a service (which throws) or the DB as a filter.
+  const selectedClassSessionId =
+    classSessionId && classSessions.some((cs) => cs.id === classSessionId)
+      ? classSessionId
+      : undefined;
+
+  const [themes, enrolledKids, existingDCRs, defaultReportTemplate] =
+    await Promise.all([
+      themeService.getThemes(),
+      selectedClassSessionId
+        ? kidEnrollmentService.getCurrentTermEnrolledKidsByClassSession(
+            selectedClassSessionId
+          )
+        : [],
+      dcrService.getDCRs({
+        date: { year: Number(todayDate.slice(0, 4)) },
+        classSessionId: selectedClassSessionId,
+      }),
+      reportTemplateAction.getDefaultTemplate(),
+    ]);
 
   return (
     <DailyClassReportClient
       classSessions={classSessions}
       themes={themes.items}
       enrolledKids={enrolledKids}
-      defaultClassSessionId={classSessionId}
+      defaultClassSessionId={selectedClassSessionId}
       existingDCRs={existingDCRs}
       defaultReportTemplate={defaultReportTemplate.content ?? ''}
     />

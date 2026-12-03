@@ -23,8 +23,15 @@ Auto-generated from `src/app/` directory structure.
     report/
       kid/
         [id]/
-          page.tsx
+          monthly/
+            page.tsx
+          termly/
+            page.tsx
+      loaders/
+        page-context.ts
       month/
+        page.tsx
+      term/
         page.tsx
     settings/
       page.tsx

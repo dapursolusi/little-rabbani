@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import KidReportPage from '@/app/(auth)/dashboard/report/kid/[id]/page';
+import KidReportPage from '@/app/(auth)/dashboard/report/kid/[id]/monthly/page';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -18,11 +18,11 @@ vi.mock('next/navigation', () => ({
     throw Object.assign(new Error('NEXT_REDIRECT'), { url });
   }),
 }));
-vi.mock('@/features/report/kid/services', () => ({
+vi.mock('@/features/report/kid/monthly/services', () => ({
   getKidMonthlyReportPage: mocks.getKidMonthlyReportPage,
 }));
-vi.mock('@/features/report/kid/components/client', () => ({
-  default: () => null,
+vi.mock('@/features/report/kid/monthly/components/client', () => ({
+  MonthlyKidReportClient: () => null,
 }));
 
 const KID_ID = 'b3c1d2e4-0000-4000-8000-000000000001';
@@ -115,7 +115,7 @@ describe('KidReportPage read wiring', () => {
     );
 
     expect(vi.mocked(redirect)).toHaveBeenCalledWith(
-      `/dashboard/report/kid/${KID_ID}?termId=${TERM.id}&month=2026-09`
+      `/dashboard/report/kid/${KID_ID}/monthly?termId=${TERM.id}&month=2026-09`
     );
   });
 

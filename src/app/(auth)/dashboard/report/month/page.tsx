@@ -1,12 +1,13 @@
 import { redirect } from 'next/navigation';
 
-import * as classSessionService from '@/features/class-session/services';
-import MonthlyReportClient from '@/features/report/month/components/client';
+import { SelectTermMessage } from '@/features/report/components/select-term-message';
+import MonthlyReportListClient from '@/features/report/month/components/client';
 import * as monthlyReportService from '@/features/report/month/services';
 import { buildReportableMonths } from '@/features/report/utils';
-import * as termService from '@/features/term/services';
 
 import { baseMetadata } from '@/lib/metadata';
+
+import { resolveReportPageContext } from '../loaders/page-context';
 
 export const metadata = { ...baseMetadata, title: 'Laporan Bulanan' };
 
@@ -14,7 +15,7 @@ export const metadata = { ...baseMetadata, title: 'Laporan Bulanan' };
 // same bounded generation budget as the individual page.
 export const maxDuration = 120;
 
-export default async function MonthlyReportPage({
+export default async function MonthlyReportListPage({
   searchParams,
 }: {
   searchParams: Promise<{
@@ -25,38 +26,13 @@ export default async function MonthlyReportPage({
 }) {
   const { termId, classSessionId, month } = await searchParams;
 
-  const [terms, classSessions, currentTerm] = await Promise.all([
-    termService.getTerms(),
-    classSessionService.getClassSessions(),
-    termService.checkCurrentTerm(),
-  ]);
-
-  // A class id that is not one of this school's sessions is treated as absent;
-  // it must never reach the DB as a filter or throw past the page.
-  const selectedClassSessionId =
-    classSessionId && classSessions?.some((cs) => cs.id === classSessionId)
-      ? classSessionId
-      : undefined;
-
-  // Missing required param → canonicalize the URL (never render half-scoped).
-  if (!termId && currentTerm) {
-    const params = new URLSearchParams({ termId: currentTerm.id });
-    if (selectedClassSessionId) {
-      params.set('classSessionId', selectedClassSessionId);
-    }
-    redirect(`/dashboard/report/month?${params.toString()}`);
-  }
-
-  const term = terms?.find((t) => t.id === termId);
-  if (!term) {
-    return (
-      <div className="mx-auto max-w-300">
-        <p className="text-center font-semibold">
-          Pilih batch terlebih dahulu!
-        </p>
-      </div>
-    );
-  }
+  const { terms, classSessions, selectedClassSessionId, term } =
+    await resolveReportPageContext({
+      termId,
+      classSessionId,
+      redirectPath: '/dashboard/report/month',
+    });
+  if (!term) return <SelectTermMessage />;
 
   // Month: only reportable (already started) months of the selected term. An
   // invalid or future month falls back to the latest reportable one.
@@ -100,7 +76,7 @@ export default async function MonthlyReportPage({
       <p className="pb-4 text-center font-semibold">
         Laporan Bulanan Orang Tua
       </p>
-      <MonthlyReportClient
+      <MonthlyReportListClient
         terms={terms ?? []}
         classSessions={classSessions ?? []}
         currentTermId={term.id}
