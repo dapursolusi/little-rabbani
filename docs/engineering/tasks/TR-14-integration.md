@@ -86,19 +86,22 @@ one child with sparse data.
       explicitly attributed to pre-existing issues and accepted).
 - [x] Both termly pages export `metadata`; no placeholder components remain.
 - [x] Reindexing completed and noted.
-- [ ] Human smoke test executed and recorded (or explicitly pending with the reason). — pending
-      owner execution.
+- [x] Human smoke test executed and recorded (or explicitly pending with the reason). — executed
+      2026-12-03 against seeded Sesi Sore smoke kids (full/assisted/manual/no-data); all 8 steps
+      confirmed. Temporarily set Batch II `endDate` to 2027-03-31 (before-final-month), 2026-12-31
+      (final month), and 2026-12-02 (after term end), restoring 2026-12-31 afterwards. Monthly
+      final-month notice gained a working "Buka laporan triwulanan" link (`3148dc2`).
 - [x] `temp/working-memory.md` updated.
 
 ## Required approvals and gates
 
-| Gate                           | Required? | Owner                                        | Evidence               | Status           |
-| ------------------------------ | --------- | -------------------------------------------- | ---------------------- | ---------------- |
-| Intent and scope               | Yes       | Human                                        | This packet            | approved (TR-00) |
-| Migration content              | Yes       | Agent verifies; Human authorizes application | Generated SQL          | pending          |
-| Quality evidence               | Yes       | Agent                                        | Commands above         | pending          |
-| Human acceptance (G8)          | Yes       | Human                                        | Smoke-test result      | pending          |
-| Production/migration execution | Yes       | Human                                        | Explicit authorization | pending          |
+| Gate                           | Required? | Owner                                        | Evidence               | Status                            |
+| ------------------------------ | --------- | -------------------------------------------- | ---------------------- | --------------------------------- |
+| Intent and scope               | Yes       | Human                                        | This packet            | approved (TR-00)                  |
+| Migration content              | Yes       | Agent verifies; Human authorizes application | Generated SQL          | verified; application pending     |
+| Quality evidence               | Yes       | Agent                                        | Commands above         | passed                            |
+| Human acceptance (G8)          | Yes       | Human                                        | Smoke-test result      | approved 2026-12-03               |
+| Production/migration execution | Yes       | Human                                        | Explicit authorization | pending (owner action at ship)    |
 
 ## Execution plan and stop conditions
 
@@ -109,7 +112,7 @@ one child with sparse data.
 
 ## Completion
 
-- Status: agent-side complete 2026-12-02 — human smoke test (G8) and migration application pending.
+- Status: human smoke test passed 2026-12-03 — implementation and acceptance complete; migration application is the owner's ship-time action.
 - Delivery evidence:
   - Migration generated once: `drizzle/0011_known_blade.sql` (+ `meta/0011_snapshot.json` + journal
     entry). SQL matches spec §7: `termly_report_status` enum, `termly_kid_report` (13 columns incl.
@@ -124,7 +127,9 @@ one child with sparse data.
     never parse `aggregation`; four batch outcomes classified only in the batch action and mapped
     only in `report/term/components/client.tsx`.
   - Reindexed: `graphify update . --force` (3848 nodes), `codegraph index` (5384 nodes).
-- Human verification handoff: the smoke-test checklist above; results to be recorded here after the
-  owner runs it.
-- Working-memory update: campaign status → agent-complete, human smoke pending.
-- Next action: human smoke test, then PR via the project ship flow (`/ship-it`), merge and cleanup.
+- Human verification handoff: completed 2026-12-03 — all 8 smoke steps confirmed by the owner
+  (batch four outcomes, tiers, review gate, send block/success, terminal sent state, guardian block
+  and share, monthly final-month link).
+- Working-memory update: campaign status → accepted, ready to ship.
+- Next action: PR via the project ship flow (`/ship-it`), then merge and cleanup. Owner applies
+  the migration to shared/production when shipping.
